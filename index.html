@@ -177,6 +177,7 @@ body.touch #miniw .nt{display:none}
 body.touch #help{display:none}
 #help .hpad{display:none}body.padUI #help .hpad{display:block}body.padUI #help>div:not(.hpad){display:none}
 body.padUI .gpf{outline:3px solid #ffcf4a!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,207,74,.25)!important}
+body.padUI .gpf.gpe{outline-color:#5ee07a!important;box-shadow:0 0 0 6px rgba(94,224,122,.35)!important}
 #mCross{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;display:none;z-index:6}#mCross::before,#mCross::after{content:"";position:absolute;background:#ffcf4a;box-shadow:0 0 3px #000}#mCross::before{left:16px;top:0;width:2px;height:34px}#mCross::after{top:16px;left:0;height:2px;width:34px}body.padUI #mCross.on{display:block}
 </style>
 <div id="help" class="glass">
@@ -329,7 +330,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <h2 class="ih">Klawiatura i mysz</h2>
       <p>W / ↑ – gaz, S / ↓ – hamulec (na postoju przytrzymaj – wsteczny), spacja – pełny hamulec<br>Shift – szybka jazda (bez Shift maks. 90 km/h; tryb w Ustawieniach)<br>A / D / ← / → – skręt, Z / X – kierunkowskazy<br>L – światła, E – silnik, T – tankowanie, V – widok, C – reset kamery<br>M – mapa, J – zlecenia, P – ustawienia, R – na drogę, F – pełny ekran, Esc – zamknij<br>Mysz: przeciągnij – rozglądanie, kółko – zoom</p>
       <h2 class="ih">Pad (Xbox)</h2>
-      <p>RT – gaz, LT – hamulec, lewa gałka – skręt, prawa gałka – rozglądanie<br>X – światła, Y – silnik, krzyżak ◀ ▶ – kierunkowskazy<br>View – mapa, Menu – zlecenia, A – przyciski na postoju (tankowanie: przytrzymaj A)<br>RS – widok, LS – reset kamery, RB – szybka jazda (gdy włączona opcja)<br>W menu: krzyżak – wybór, A – naciśnij, B – wróć, LB / RB – zakładki</p>
+      <p>RT – gaz, LT – hamulec, lewa gałka – skręt, prawa gałka – rozglądanie<br>X – światła, Y – silnik, krzyżak ◀ ▶ – kierunkowskazy<br>View – mapa, Menu – zlecenia, A – przyciski na postoju (tankowanie: przytrzymaj A)<br>RS – widok, LS – reset kamery, RB – szybka jazda (gdy włączona opcja)<br>W menu: krzyżak – wybór, A – naciśnij, B – wróć, LB / RB – zakładki<br>Pola z wartością (suwak, lista, liczba): A – edycja (zielona ramka), ◀ ▶ – zmiana, A albo B – koniec edycji</p>
       <h2 class="ih">Telefon (poziomo)</h2>
       <p>Lewy kciuk – pad skrętu, prawy – suwaki Gaz i Hamulec (Max – 100%)<br>Przeciągnij po ekranie – rozglądanie<br>Ustawienia – sterowanie przechylaniem telefonu (hamulec przechodzi na lewo)<br>Dotknij mapy na ekranie motocykla – pełna mapa i trasa, paska zleceń – Zlecenia<br>Na stacji i po zatrzymaniu przyciski pojawiają się same</p>
       <h2 class="ih">VR (Quest)</h2>
@@ -367,7 +368,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
         <div class="tiltrow"><button id="tCal">Wyzeruj środek</button><label class="chk"><input type="checkbox" id="tInv"> Odwróć kierunek</label></div></div>
       <div class="grp"><label>Klawiatura: wolna i szybka jazda (jak chodzenie / bieganie)</label>
       <div class="seg"><button id="mUnl" class="on">Shift – szybciej</button><button id="mLock">Shift – wolniej</button><button id="mOff">Bez ograniczeń</button></div>
-      <div id="mRow"><div class="modrow"><span>Wolna jazda – maks. prędkość</span><input id="modSpdIn" type="text" inputmode="numeric" autocomplete="off"><i>km/h</i></div><div class="modrow"><span>Hamulec S / ↓ – maks. siła</span><input id="modBrkIn" type="text" inputmode="numeric" autocomplete="off"><i>%</i></div></div>
+      <div id="mRow"><div class="modrow"><span>Wolna jazda – maks. prędkość</span><input id="modSpdIn" data-step="5" type="text" inputmode="numeric" autocomplete="off"><i>km/h</i></div><div class="modrow"><span>Hamulec S / ↓ – maks. siła</span><input id="modBrkIn" data-step="5" type="text" inputmode="numeric" autocomplete="off"><i>%</i></div></div>
       <p class="adm">W wolnej jeździe gaz sam odpuszcza przy ustawionej prędkości, a hamulec S / ↓ nie przekracza ustawionej siły. Spacja zawsze daje pełny hamulec.</p>
       <label class="chk"><input type="checkbox" id="mPad"> Ograniczenia także dla pada i ekranu dotykowego (na padzie przytrzymany RB działa jak Shift)</label>
       <p class="adm" id="padInfo">🎮 Pad: –</p></div>
@@ -1839,7 +1840,7 @@ function padLayer() {
   if (PADB.act && !$('act').hidden) return { roots: [$('act')], k: 'act' };
   PADB.act = false; return null;
 }
-function padFocus(e) { if (PADB.el && PADB.el !== e) PADB.el.classList.remove('gpf'); PADB.el = e; if (e) { e.classList.add('gpf'); try { e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {} } }
+function padFocus(e) { if (PADB.el && PADB.el !== e) { PADB.el.classList.remove('gpf'); if (PADB.edit) padEdit(false); } PADB.el = e; if (e) { e.classList.add('gpf'); try { e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {} } }
 function padFirst(L) {
   const els = padEls(L.roots); if (!els.length) return null;
   for (const id of L.pref || []) { const e = $(id); if (e && els.includes(e)) return e; }
@@ -1849,19 +1850,41 @@ function padFirst(L) {
 function padNav(L, dx, dy) {
   const els = padEls(L.roots), cur = PADB.el && els.includes(PADB.el) ? PADB.el : null;
   if (!cur) { padFocus(padFirst(L)); return; }
-  const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let best = null, bs = 1e9;
+  /* najpierw elementy „w tym samym rzędzie / kolumnie” (zachodzą na siebie w osi prostopadłej), potem najbliższe w danym kierunku */
+  const R = e => (e.closest('label, .modrow, .cfgr') || e).getBoundingClientRect();
+  const a = R(cur), acx = a.left + a.width / 2, acy = a.top + a.height / 2; let best = null, bs = 1e9;
+  const late = e => dy > 0 && !cur.closest('.brow') && !!e.closest('.brow'); /* dolne przyciski dopiero po wszystkich kolumnach */
   for (const e of els) {
-    if (e === cur) continue; const b = e.getBoundingClientRect(), ex = b.left + b.width / 2 - ax, ey = b.top + b.height / 2 - ay;
-    const along = ex * dx + ey * dy, side = Math.abs(ex * dy) + Math.abs(ey * dx); if (along <= 4) continue;
-    const sc = along + side * 2.5; if (sc < bs) { bs = sc; best = e; }
+    if (e === cur || late(e)) continue; const b = R(e), bcx = b.left + b.width / 2, bcy = b.top + b.height / 2;
+    if ((dx ? (bcx - acx) * dx : (bcy - acy) * dy) <= 4) continue;
+    const edge = Math.max(0, dx > 0 ? b.left - a.right : dx < 0 ? a.left - b.right : dy > 0 ? b.top - a.bottom : a.top - b.bottom);
+    const gap = dx ? Math.max(0, b.top - a.bottom, a.top - b.bottom) : Math.max(0, b.left - a.right, a.left - b.right);
+    const off = dx ? Math.abs(bcy - acy) : Math.abs(bcx - acx);
+    if (gap > 0 && (dy || edge < gap)) continue; /* góra / dół tylko w tej samej kolumnie; w bok – w stożku 45° */
+    const sc = gap > 0 ? 1e5 + edge + gap * 3 : edge + off * .3;
+    if (sc < bs) { bs = sc; best = e; }
   }
+  /* koniec kolumny: w dół → początek następnej kolumny, w górę → koniec poprzedniej (bez zakładek) */
+  if (!best && dy) {
+    const col = (cur.closest('.grp') || cur).getBoundingClientRect();
+    for (const e of els) {
+      if (e === cur || late(e) || e.closest('.utabs, #ovTabs')) continue; const b = R(e);
+      if (dy > 0 ? b.left < col.right - 4 : b.right > col.left + 4) continue;
+      const sc = Math.round((dy > 0 ? b.left - col.right : col.left - b.right) / 60) * 1e5 + (dy > 0 ? b.top : -b.bottom);
+      if (sc < bs) { bs = sc; best = e; }
+    }
+  }
+  if (!best && dy > 0) for (const e of els) { if (!late(e)) continue; const b = R(e), sc = Math.abs(b.top - a.bottom) + Math.abs(b.left + b.width / 2 - acx) * .3; if (sc < bs) { bs = sc; best = e; } }
   if (best) padFocus(best);
 }
+const padEditable = e => !!e && ((e.tagName === 'INPUT' && !['checkbox', 'button', 'submit'].includes(e.type)) || e.tagName === 'SELECT');
+function padEdit(on) { if (PADB.edit) PADB.edit.classList.remove('gpe'); PADB.edit = on ? PADB.el : null; if (PADB.edit) PADB.edit.classList.add('gpe'); }
 function padAdjust(e, d) {
   if (!e) return false;
   if (e.type === 'range') { const s = +e.step || 1; e.value = clamp(+e.value + d * s, +e.min, +e.max); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); return true; }
   if (e.tagName === 'SELECT') { e.selectedIndex = clamp(e.selectedIndex + d, 0, e.options.length - 1); e.dispatchEvent(new Event('change', { bubbles: true })); return true; }
   if (e.id && e.id.startsWith('cfg_')) { const r = CFG_UI.find(q => 'cfg_' + q[0] === e.id); if (r) { CFG[r[0]] = clamp(Math.round((CFG[r[0]] + d * r[5]) * 1000) / 1000, r[3], r[4]); applyCfg(); return true; } }
+  if (e.tagName === 'INPUT' && e.dataset.step) { const s = +e.dataset.step; e.value = Math.round(+String(e.value).replace(',', '.') + d * s); e.dispatchEvent(new Event('change', { bubbles: true })); return true; }
   if (e.tagName === 'INPUT' && (e.type === 'number' || e.type === 'text') && e.step) { const s = +e.step || 1; e.value = Math.round((+String(e.value).replace(',', '.') + d * s) * 1000) / 1000; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); return true; }
   return false;
 }
@@ -1884,18 +1907,20 @@ function padTick(now) {
   $('mCross').classList.toggle('on', !!(L && L.k === 'mapM'));
   if (L) {
     PADB.tank = false;
-    if (PADB.key !== L.k || !PADB.el || !padEls(L.roots).includes(PADB.el)) { if (PADB.key !== L.k) PADB.aRel = !cur[0]; PADB.key = L.k; padFocus(padFirst(L)); }
+    if (PADB.key !== L.k || !PADB.el || !padEls(L.roots).includes(PADB.el)) { if (PADB.key !== L.k) PADB.aRel = !cur[0]; PADB.key = L.k; padEdit(false); padFocus(padFirst(L)); }
     /* kierunki z powtarzaniem: krzyżak albo lewa gałka */
     const D = { u: [0, -1, cur[12] || ly < -.6], d: [0, 1, cur[13] || ly > .6], l: [-1, 0, cur[14] || lx < -.6], r: [1, 0, cur[15] || lx > .6] };
     for (const [k, [dx, dy, on]] of Object.entries(D)) {
       if (!on) { PADB.rep[k] = 0; continue; }
       let fire = false; if (!PADB.rep[k]) { PADB.rep[k] = .38; fire = true; } else { PADB.rep[k] -= rdt; if (PADB.rep[k] <= 0) { PADB.rep[k] = .11; fire = true; } }
-      if (fire && !(dx && padAdjust(PADB.el, dx))) padNav(L, dx, dy);
+      if (!fire) continue;
+      /* tryb edycji pola (A – wejdź / wyjdź, B – wyjdź): strzałki zmieniają wartość; poza nim tylko przechodzą między elementami */
+      if (PADB.edit) padAdjust(PADB.edit, dx || (PADB.edit.tagName === 'SELECT' ? dy : -dy)); else padNav(L, dx, dy);
     }
-    if (pr(0) && PADB.el) { const e = PADB.el; if (!(e.tagName === 'INPUT' && e.type !== 'checkbox') && e.tagName !== 'SELECT') e.click(); }
+    if (pr(0) && PADB.el) { const e = PADB.el; if (padEditable(e)) padEdit(!PADB.edit); else e.click(); }
     if (!cur[0]) PADB.aRel = true;
     if (L.k === 'act' && PADB.el && PADB.el.id === 'bTank') PADB.tank = cur[0] && PADB.aRel;
-    if (pr(1)) padBack(L);
+    if (pr(1)) { if (PADB.edit) padEdit(false); else padBack(L); }
     if (L.k.startsWith('map') && (pr(4) || pr(5))) { const T = ['map', 'jobs', 'set'], i = T.indexOf(L.k === 'mapS' ? 'set' : L.k === 'mapJ' ? 'jobs' : 'map'); setOvTab(T[(i + (pr(5) ? 1 : 2)) % 3]); }
     if ((pr(8) || pr(9)) && MAP.open) openMap(false);
     if (L.k === 'act') { if (pr(2)) setLights((lightMode + 1) % 3); if (pr(3)) toggleEngine(); if (pr(8)) openMap(true); if (pr(9)) openMap(true, 'jobs'); }
@@ -1907,7 +1932,7 @@ function padTick(now) {
     } else if (ry) { const sc = L.roots[L.roots.length - 1], box = [sc, ...sc.querySelectorAll('*')].find(e => e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)); if (box) box.scrollTop += ry * 900 * rdt; }
     return;
   }
-  if (PADB.el) { PADB.el.classList.remove('gpf'); PADB.el = null; PADB.key = ''; } PADB.tank = false;
+  if (PADB.el) { padEdit(false); PADB.el.classList.remove('gpf'); PADB.el = null; PADB.key = ''; } PADB.tank = false;
   /* jazda */
   if (pr(0) && !$('act').hidden) { PADB.act = true; return; }
   if (pr(2)) setLights((lightMode + 1) % 3);
@@ -2017,7 +2042,7 @@ $('bReset').addEventListener('click', () => { resetNear(); openMap(false); });
 $('bLights').addEventListener('click', () => setLights((lightMode + 1) % 3));
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v42';
+const GAME_VER = 'v43';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
