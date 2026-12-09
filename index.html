@@ -235,7 +235,8 @@ body.absOn .slider.brake,body.absOn .full.brake{box-shadow:0 0 0 3px #f5c542}.sl
 .big.alt{margin-top:10px;background:rgba(255,255,255,.14);border:1px solid var(--line)}
 .slot{padding:8px 0;border-top:1px solid var(--line)}.slot:first-child{border-top:0}
 .slot b{font-size:17px}.slot .si{font-size:15px;opacity:.85;line-height:1.3}
-.sbtns{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;margin-top:6px}
+.sbtns{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;margin-top:6px}body:not(.admin) .sbtns{grid-template-columns:1.4fr 1fr}
+body:not(.admin) .adm-only{display:none!important}
 .sbtns button,#paneSave .row button{min-height:42px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.1);font-size:15px;font-weight:700}
 .sbtns button:disabled{opacity:.35;cursor:not-allowed}.sbtns .sv{background:rgba(43,157,85,.6)}.sbtns .ld{background:rgba(47,125,246,.6)}
 #codeIn,#cfgCode{display:block;width:100%;margin-top:4px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font:14px/1.3 ui-monospace,monospace;resize:vertical;touch-action:auto;user-select:text;-webkit-user-select:text}
@@ -267,7 +268,7 @@ body.absOn .slider.brake,body.absOn .full.brake{box-shadow:0 0 0 3px #f5c542}.sl
 .cfg input.chg{border-color:#f0955a;background:rgba(240,149,90,.18)}
 #jobs{z-index:6;touch-action:auto}#jobs.inMap{z-index:9;padding-top:64px}#jobs .card{width:min(1140px,100%)}
 .jcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 34px}
-.jtabs{margin:6px 0 0;flex-wrap:wrap}.jtabs button{font-size:15px;min-height:40px;padding:4px 6px 6px;white-space:nowrap}.jtabs button i{font-style:normal;opacity:.7;font-weight:600}
+.jtabs{margin:6px 0 0;flex-wrap:wrap}.jtabs button{font-size:15px;min-height:40px;padding:4px 6px 6px;white-space:nowrap}.jtabs button i{font-style:normal;opacity:.7;font-weight:600}.utabs button:disabled{opacity:.25;cursor:default}
 .jsort{margin:6px 0 0!important;font-size:13px!important;opacity:.6}
 #jobs .brow{max-width:520px;margin-left:auto}#jobs .brow button{flex:1}
 #jobs .adm{margin:6px 0 4px;font-size:15px;opacity:.85}
@@ -365,7 +366,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
 </div>
 <div id="world" class="ovl" hidden>
   <div class="card glass">
-    <div class="utabs"><button id="tabGame" class="on">Ustawienia</button><button id="tabSave">Zapisane gry</button><button id="tabWorld" class="proto">Konfiguracja świata</button></div>
+    <div class="utabs"><button id="tabGame" class="on">Ustawienia</button><button id="tabSave">Zapisane gry</button><button id="tabWorld" class="proto adm-only">Narzędzia administracyjne</button></div>
     <div id="paneGame" class="pane">
       <div class="tiltset grp"><label>Sterowanie na telefonie</label>
         <div class="seg"><button id="cPad" class="on">Pad skrętu</button><button id="cTilt">Przechylanie telefonu</button></div>
@@ -386,17 +387,19 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <label class="chk"><input type="checkbox" id="fpsChk"> Licznik FPS</label></div>
       <div class="grp"><label class="chk"><input type="checkbox" id="vrLeanChk"> VR: kamera przechyla się z motocyklem</label>
       <div class="row" id="vrRow" hidden><button id="bVR">Wejdź w VR</button></div></div>
+      <div class="grp"><label>Narzędzia administracyjne</label>
+      <label class="chk"><input type="checkbox" id="admChk"> Pokaż narzędzia administracyjne (konfiguracja świata, kody gier, dziennik gry)</label></div>
       <div class="grp"><label>Pomoc</label>
       <div class="row hrow"><button id="wAbout">O grze</button><button id="wCtl">Sterowanie</button></div></div>
     </div>
     <div id="paneSave" class="pane" hidden>
-      <div class="grp"><p class="adm">Gra zapisuje się sama na bieżąco (także pozycja) i po powrocie wznawia się w tym samym miejscu – na poboczu, z wyłączonym silnikiem. 4 miejsca to 4 osobne gry. „Kod” kopiuje grę jako tekst – kopia zapasowa albo przeniesienie na inne urządzenie.</p>
+      <div class="grp"><p class="adm">Gra zapisuje się sama na bieżąco (także pozycja) i po powrocie wznawia się w tym samym miejscu – na poboczu, z wyłączonym silnikiem. 4 miejsca to 4 osobne gry.<span class="adm-only"> „Kod” kopiuje grę jako tekst – kopia zapasowa albo przeniesienie na inne urządzenie.</span></p>
       <div id="slots"></div></div>
-      <div class="grp"><label>Dziennik gry</label>
+      <div class="grp adm-only"><label>Dziennik gry</label>
       <p class="adm">Zapisuje od początku tej gry: zlecenia, zderzenia i uszkodzenia, tankowanie, naprawy i koszty, odpoczynek, komunikaty i co 2 km stan motocykla. Skopiuj i wklej Claude'owi.</p>
       <div class="row"><button id="logCopy">Kopiuj dziennik</button><button id="logClear">Wyczyść dziennik</button></div>
       <textarea id="logOut" rows="3" readonly placeholder="Tu pojawi się dziennik, jeśli schowek nie zadziała."></textarea></div>
-      <div class="grp"><label>Wczytaj z kodu (do wolnego miejsca)<textarea id="codeIn" rows="2" placeholder="Wklej kod gry…"></textarea></label>
+      <div class="grp adm-only"><label>Wczytaj z kodu (do wolnego miejsca)<textarea id="codeIn" rows="2" placeholder="Wklej kod gry…"></textarea></label>
       <div class="row"><button id="codeLoad">Wczytaj z kodu</button></div></div>
     </div>
     <div id="paneWorld" class="pane" hidden>
@@ -2046,7 +2049,7 @@ $('bReset').addEventListener('click', () => { resetNear(); openMap(false); });
 $('bLights').addEventListener('click', () => setLights((lightMode + 1) % 3));
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v44';
+const GAME_VER = 'v45';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2159,6 +2162,9 @@ function setTab(t) { for (const [n, pn, tb] of [['game', 'paneGame', 'tabGame'],
 $('tabGame').addEventListener('click', () => setTab('game')); $('tabWorld').addEventListener('click', () => setTab('world')); $('tabSave').addEventListener('click', () => setTab('save'));
 const pref = (k, d) => { try { const v = localStorage.getItem('mg_' + k); return v === null ? d : v; } catch (_) { return d; } };
 const setPref = (k, v) => { try { localStorage.setItem('mg_' + k, v); } catch (_) {} };
+const ADM = { on: pref('admin', '0') === '1' };
+function setAdmin(on) { ADM.on = on; document.body.classList.toggle('admin', on); $('admChk').checked = on; setPref('admin', on ? '1' : '0'); if (!on && !$('paneWorld').hidden) setTab('game'); }
+setAdmin(ADM.on); $('admChk').addEventListener('change', e => setAdmin(e.target.checked));
 /* modyfikator Shift: 'unlock' – Shift zdejmuje ograniczenie, 'lock' – Shift je zakłada, 'off' – bez ograniczeń */
 Object.assign(MOD, { mode: ['unlock', 'lock', 'off'].includes(pref('modMode', 'unlock')) ? pref('modMode', 'unlock') : 'unlock',
   spd: clamp(+pref('modSpd', 90) || 90, 10, 250), brk: clamp(+pref('modBrk', 60) || 60, 10, 100), pad: pref('modPad', '0') === '1' });
@@ -2821,7 +2827,7 @@ function renderSaves() {
     h += '<div class="slot' + (act ? ' act' : '') + '"><b>Gra ' + i + (act ? ' · aktywna' : '') + '</b><div class="si">' + (d ? slotText(d) : 'pusto') + '</div><div class="sbtns">' +
       (act ? '<button class="sv" data-a="fresh" data-i="' + i + '">Zacznij od nowa</button>'
         : '<button class="' + (d ? 'ld' : 'sv') + '" data-a="' + (d ? 'play' : 'new') + '" data-i="' + i + '">' + (d ? 'Graj' : 'Nowa gra tutaj') + '</button>') +
-      '<button data-a="code" data-i="' + i + '"' + (d ? '' : ' disabled') + '>Kod</button>' +
+      '<button class="adm-only" data-a="code" data-i="' + i + '"' + (d ? '' : ' disabled') + '>Kod</button>' +
       '<button data-a="del" data-i="' + i + '"' + (d && !act ? '' : ' disabled') + '>Usuń</button></div></div>';
   }
   $('slots').innerHTML = h;
@@ -2930,7 +2936,7 @@ $('rvGo').addEventListener('click', () => {
    próba czasowa (przejazd przez punkty kontrolne na skrzyżowaniach; złoto / srebro / brąz).
    Terminy liczone w czasie gry (zegar biegnie też poza grą). Spóźnienie = −50%, drugie tyle czasu = zlecenie przepada.
    Rezygnacja kosztuje % zapłaty; upadek = utrata ładunku (i przerwana próba). */
-const JOBS = { tab: 'all', list: [], offers: [], clock: 0, earned: 0, done: 0, seq: 1, genAt: null, open: false, fragile: false, lastReal: 0 };
+const JOBS = { tab: '', list: [], offers: [], clock: 0, earned: 0, done: 0, seq: 1, genAt: null, open: false, fragile: false, lastReal: 0 };
 const JT = { parcel: { i: '📦', n: 'Paczka', s: 'Paczki' }, house: { i: '🏠', n: 'Dostawa pod dom', s: 'Pod dom' }, fragile: { i: '🥚', n: 'Delikatny ładunek', s: 'Delikatne' }, trial: { i: '⏱️', n: 'Próba czasowa', s: 'Próby' } };
 const kmTxt = z => 'km ' + (z / 1000).toFixed(1).replace('.', ',');
 const ptStation = s => ({ kind: 'st', k: s.k, m: s.m, x: s.x, z: s.z, name: 'Stacja ' + roadName(0, s.k) + ', ' + kmTxt(s.z) });
@@ -3115,10 +3121,12 @@ function renderJobs() {
   }
   $('jAct').innerHTML = h || '<div class="jempty">Brak – wybierz ofertę z listy ofert.</div>';
   /* zakładki rodzajów ofert + sortowanie: odległość do odbioru / startu, potem długość trasy, potem zapłata (malejąco) */
-  const dist = o => Math.hypot(st.x - o.from.x, st.z - o.from.z), cnt = t => JOBS.offers.filter(o => t === 'all' || o.type === t).length;
-  if (JOBS.tab !== 'all' && !JT[JOBS.tab]) JOBS.tab = 'all';
-  $('jTabs').innerHTML = ['all', 'parcel', 'house', 'fragile', 'trial'].map(t => '<button data-jt="' + t + '"' + (JOBS.tab === t ? ' class="on"' : '') + '>' + (t === 'all' ? 'Wszystkie' : JT[t].i + ' ' + JT[t].s) + ' <i>' + cnt(t) + '</i></button>').join('');
-  const offs = JOBS.offers.filter(o => JOBS.tab === 'all' || o.type === JOBS.tab).map(o => [o, dist(o)])
+  const dist = o => Math.hypot(st.x - o.from.x, st.z - o.from.z), cnt = t => JOBS.offers.filter(o => o.type === t).length;
+  const TT = ['parcel', 'house', 'fragile', 'trial'];
+  if (!JT[JOBS.tab] || !cnt(JOBS.tab)) JOBS.tab = TT.find(t => cnt(t)) || JOBS.tab || 'parcel'; /* pusta zakładka → pierwsza z ofertami */
+  if (!JT[JOBS.tab]) JOBS.tab = 'parcel';
+  $('jTabs').innerHTML = TT.map(t => '<button data-jt="' + t + '"' + (JOBS.tab === t ? ' class="on"' : '') + (cnt(t) ? '' : ' disabled') + '>' + JT[t].i + ' ' + JT[t].s + ' <i>' + cnt(t) + '</i></button>').join('');
+  const offs = JOBS.offers.filter(o => o.type === JOBS.tab).map(o => [o, dist(o)])
     .sort((a, b) => Math.abs(a[1] - b[1]) > 50 ? a[1] - b[1] : Math.abs(a[0].len - b[0].len) > 50 ? a[0].len - b[0].len : b[0].pay - a[0].pay).map(x => x[0]);
   h = '';
   for (const o of offs) {
