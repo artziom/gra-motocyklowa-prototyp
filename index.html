@@ -237,6 +237,13 @@ body.absOn .slider.brake,body.absOn .full.brake{box-shadow:0 0 0 3px #f5c542}.sl
 .slot b{font-size:17px}.slot .si{font-size:15px;opacity:.85;line-height:1.3}
 .sbtns{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;margin-top:6px}body:not(.admin) .sbtns{grid-template-columns:1.4fr 1fr}
 body:not(.admin) .adm-only{display:none!important}
+body:not(.admin) #help,body:not(.helpOn) #help{display:none!important}
+/* elementy narzędzi administracyjnych – fioletowe, gdy widoczne */
+body.admin .grp.adm-only{border-left:3px solid #a07cff;padding-left:10px}
+body.admin .row button.adm-only,body.admin .sbtns button.adm-only{border:1px solid #a07cff!important;background:rgba(160,124,255,.2)!important;color:#e2d6ff}
+body.admin p.adm-only,body.admin span.adm-only{color:#cdb8ff}
+#world .admg label{color:#cdb8ff}#world .admg .chk input{accent-color:#a07cff}
+#paneSave:not([hidden]){columns:auto;column-rule:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0 34px}#paneSave .grp{flex:0 1 400px;min-width:0}
 .sbtns button,#paneSave .row button{min-height:42px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.1);font-size:15px;font-weight:700}
 .sbtns button:disabled{opacity:.35;cursor:not-allowed}.sbtns .sv{background:rgba(43,157,85,.6)}.sbtns .ld{background:rgba(47,125,246,.6)}
 #codeIn,#cfgCode{display:block;width:100%;margin-top:4px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font:14px/1.3 ui-monospace,monospace;resize:vertical;touch-action:auto;user-select:text;-webkit-user-select:text}
@@ -374,9 +381,9 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <div class="grp"><label>Klawiatura: wolna i szybka jazda (jak chodzenie / bieganie)</label>
       <div class="seg"><button id="mUnl" class="on">Shift – szybciej</button><button id="mLock">Shift – wolniej</button><button id="mOff">Bez ograniczeń</button></div>
       <div id="mRow"><div class="modrow"><span>Wolna jazda – maks. prędkość</span><input id="modSpdIn" data-step="5" type="text" inputmode="numeric" autocomplete="off"><i>km/h</i></div><div class="modrow"><span>Hamulec S / ↓ – maks. siła</span><input id="modBrkIn" data-step="5" type="text" inputmode="numeric" autocomplete="off"><i>%</i></div></div>
-      <p class="adm">W wolnej jeździe gaz sam odpuszcza przy ustawionej prędkości, a hamulec S / ↓ nie przekracza ustawionej siły. Spacja zawsze daje pełny hamulec.</p>
+      <p class="adm adm-only">W wolnej jeździe gaz sam odpuszcza przy ustawionej prędkości, a hamulec S / ↓ nie przekracza ustawionej siły. Spacja zawsze daje pełny hamulec.</p>
       <label class="chk"><input type="checkbox" id="mPad"> Ograniczenia także dla pada i ekranu dotykowego (na padzie przytrzymany RB działa jak Shift)</label>
-      <p class="adm" id="padInfo">🎮 Pad: –</p></div>
+      <p class="adm adm-only" id="padInfo">🎮 Pad: –</p></div>
       <div class="grp"><label>Nawigacja GPS (minimapa)</label>
       <div class="seg"><button id="gpsColor" class="on">Kolorowa</button><button id="gpsDark">Przezroczysta – tylko drogi</button></div>
       <label>Widok</label>
@@ -385,9 +392,9 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <label class="chk"><input type="checkbox" id="fsChk"> Pełny ekran</label>
       <label class="chk"><input type="checkbox" id="bloomChk"> Poświata (bloom)</label>
       <label class="chk"><input type="checkbox" id="fpsChk"> Licznik FPS</label></div>
-      <div class="grp"><label class="chk"><input type="checkbox" id="vrLeanChk"> VR: kamera przechyla się z motocyklem</label>
-      <div class="row" id="vrRow" hidden><button id="bVR">Wejdź w VR</button></div></div>
-      <div class="grp"><label>Narzędzia administracyjne</label>
+      <div class="grp" id="vrGrp" hidden><label class="chk"><input type="checkbox" id="vrLeanChk"> VR: kamera przechyla się z motocyklem</label>
+      <div class="row" id="vrRow"><button id="bVR">Wejdź w VR</button></div></div>
+      <div class="grp admg"><label>Narzędzia administracyjne</label>
       <label class="chk"><input type="checkbox" id="admChk"> Pokaż narzędzia administracyjne (konfiguracja świata, kody gier, dziennik gry)</label></div>
       <div class="grp"><label>Pomoc</label>
       <div class="row hrow"><button id="wAbout">O grze</button><button id="wCtl">Sterowanie</button></div></div>
@@ -395,16 +402,18 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
     <div id="paneSave" class="pane" hidden>
       <div class="grp"><p class="adm">Gra zapisuje się sama na bieżąco (także pozycja) i po powrocie wznawia się w tym samym miejscu – na poboczu, z wyłączonym silnikiem. 4 miejsca to 4 osobne gry.<span class="adm-only"> „Kod” kopiuje grę jako tekst – kopia zapasowa albo przeniesienie na inne urządzenie.</span></p>
       <div id="slots"></div></div>
-      <div class="grp adm-only"><label>Dziennik gry</label>
+      <div class="grp adm-only"><div><label>Dziennik gry</label>
       <p class="adm">Zapisuje od początku tej gry: zlecenia, zderzenia i uszkodzenia, tankowanie, naprawy i koszty, odpoczynek, komunikaty i co 2 km stan motocykla. Skopiuj i wklej Claude'owi.</p>
       <div class="row"><button id="logCopy">Kopiuj dziennik</button><button id="logClear">Wyczyść dziennik</button></div>
       <textarea id="logOut" rows="3" readonly placeholder="Tu pojawi się dziennik, jeśli schowek nie zadziała."></textarea></div>
-      <div class="grp adm-only"><label>Wczytaj z kodu (do wolnego miejsca)<textarea id="codeIn" rows="2" placeholder="Wklej kod gry…"></textarea></label>
-      <div class="row"><button id="codeLoad">Wczytaj z kodu</button></div></div>
+      <div><label>Wczytaj z kodu (do wolnego miejsca)<textarea id="codeIn" rows="2" placeholder="Wklej kod gry…"></textarea></label>
+      <div class="row"><button id="codeLoad">Wczytaj z kodu</button></div></div></div>
     </div>
     <div id="paneWorld" class="pane" hidden>
       <div class="grp"><p class="protoNote">🧪 Sekcja prototypu – tylko do testów, w gotowej grze jej nie będzie.</p>
       <p class="adm">Ustawienia administracyjne – zmieniają świat gry, a nie sposób grania. Docelowo ta konfiguracja będzie jedna, na serwerze.</p></div>
+      <div class="grp"><label>Interfejs</label>
+      <label class="chk"><input type="checkbox" id="helpChk"> Ściąga klawiszy / pada w lewym górnym rogu (widok zza, komputer)</label></div>
       <div class="grp"><label>Czas w grze</label>
       <div class="seg"><button id="tmSrv" class="on">Z serwera (wspólny)</button><button id="tmMan">Ręcznie (test)</button></div>
       <p id="calInfo" class="adm"></p>
@@ -425,7 +434,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <div class="grp"><label>Kod konfiguracji<textarea id="cfgCode" rows="2" placeholder="Wklej kod konfiguracji…"></textarea></label>
       <div class="row"><button id="cfgCopy">Kopiuj kod</button><button id="cfgLoad">Wczytaj kod</button><button id="cfgReset">Domyślne</button></div></div>
     </div>
-    <div class="row brow"><button id="bReset">Wróć na drogę</button><button id="wClose" class="play">Graj dalej</button></div>
+    <div class="row brow"><button id="bReset" class="adm-only">Wróć na drogę</button><button id="wClose" class="play">Graj dalej</button></div>
   </div>
 </div>
 <div id="fps" class="glass" hidden>– FPS</div>
@@ -2049,7 +2058,7 @@ $('bReset').addEventListener('click', () => { resetNear(); openMap(false); });
 $('bLights').addEventListener('click', () => setLights((lightMode + 1) % 3));
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v45';
+const GAME_VER = 'v46';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2163,6 +2172,8 @@ $('tabGame').addEventListener('click', () => setTab('game')); $('tabWorld').addE
 const pref = (k, d) => { try { const v = localStorage.getItem('mg_' + k); return v === null ? d : v; } catch (_) { return d; } };
 const setPref = (k, v) => { try { localStorage.setItem('mg_' + k, v); } catch (_) {} };
 const ADM = { on: pref('admin', '0') === '1' };
+function setHelp(on) { document.body.classList.toggle('helpOn', on); $('helpChk').checked = on; setPref('help', on ? '1' : '0'); }
+setHelp(pref('help', '0') === '1'); $('helpChk').addEventListener('change', e => setHelp(e.target.checked));
 function setAdmin(on) { ADM.on = on; document.body.classList.toggle('admin', on); $('admChk').checked = on; setPref('admin', on ? '1' : '0'); if (!on && !$('paneWorld').hidden) setTab('game'); }
 setAdmin(ADM.on); $('admChk').addEventListener('change', e => setAdmin(e.target.checked));
 /* modyfikator Shift: 'unlock' – Shift zdejmuje ograniczenie, 'lock' – Shift je zakłada, 'off' – bez ograniczeń */
@@ -3098,7 +3109,7 @@ function renderJobs() {
   if (offersStale()) genOffers();
   const L = JOBS.list, moving = Math.abs(st.v) > .5, full = L.length >= jobMax();
   $('jInfo').innerHTML = 'Aktywne: <b>' + L.length + '/' + jobMax() + '</b> · zarobione w tej grze: <b>' + zl(JOBS.earned) + '</b> (' + JOBS.done + ' ' + plural(JOBS.done, 'zlecenie', 'zlecenia', 'zleceń') + ')' +
-    (moving ? '<br>Zatrzymaj się, żeby przyjąć zlecenie.' : '') + '<br>Terminy liczą się w czasie gry (doba = ' + fmtNum(CFG.dayMin) + ' min) – zegar biegnie także, gdy gra jest zamknięta.';
+    (moving ? '<br>Zatrzymaj się, żeby przyjąć zlecenie.' : '') + '<span class="adm-only"><br>Terminy liczą się w czasie gry (doba = ' + fmtNum(CFG.dayMin) + ' min) – zegar biegnie także, gdy gra jest zamknięta.</span>';
   const pts = (a, b) => a.name + ' → ' + b.name;
   let h = '';
   for (const j of L) {
@@ -3273,7 +3284,7 @@ renderer.xr.addEventListener('sessionend', () => {
   camera.fov = fpv ? 72 : 62; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); camInit = false;
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
 });
-const showVR = ok => { $('goVR').hidden = $('vrRow').hidden = !ok; if (!ok && XR_UA) $('vrHelp').textContent = vrBlocked; };
+const showVR = ok => { $('goVR').hidden = $('vrGrp').hidden = !ok; if (!ok && XR_UA) $('vrHelp').textContent = vrBlocked; };
 if (navigator.xr && navigator.xr.isSessionSupported) navigator.xr.isSessionSupported('immersive-vr').then(showVR).catch(() => showVR(false)); else showVR(false);
 $('goVR').addEventListener('click', enterVR); $('bVR').addEventListener('click', enterVR);
 
