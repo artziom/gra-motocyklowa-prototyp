@@ -259,6 +259,10 @@ body.admin p.adm-only,body.admin span.adm-only{color:#cdb8ff}
 #world .card{width:min(1140px,100%)}
 #world .pane{columns:310px 3;column-gap:32px;column-rule:1px solid rgba(255,255,255,.08)}
 #world .grp{break-inside:avoid;padding-bottom:6px}
+/* zakładka Ustawienia: stałe kolumny (nie przeskakują po pokazaniu / ukryciu elementów) */
+#paneGame:not([hidden]){columns:auto;column-rule:none;display:grid;grid-template-columns:1fr;gap:0 32px}
+@media (min-width:720px){#paneGame:not([hidden]){grid-template-columns:1fr 1fr}#paneGame .scol:nth-child(2){border-left:1px solid rgba(255,255,255,.08);padding-left:16px;margin-left:-16px}#paneGame .scol:nth-child(3){grid-column:1/-1}}
+@media (min-width:1078px){#paneGame:not([hidden]){grid-template-columns:1fr 1fr 1fr}#paneGame .scol:nth-child(3){grid-column:auto;border-left:1px solid rgba(255,255,255,.08);padding-left:16px;margin-left:-16px}}
 #world .cfgh{margin-top:6px!important}
 #world .brow,#jobs .brow{justify-content:center;max-width:none;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}#world .brow button,#jobs .brow button{flex:0 1 260px}
 #world label{display:block;margin-top:12px;font-size:17px;font-weight:700}
@@ -375,6 +379,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
   <div class="card glass">
     <div class="utabs"><button id="tabGame" class="on">Ustawienia</button><button id="tabSave">Zapisane gry</button><button id="tabWorld" class="proto adm-only">Narzędzia administracyjne</button></div>
     <div id="paneGame" class="pane">
+      <div class="scol">
       <div class="tiltset grp"><label>Sterowanie na telefonie</label>
         <div class="seg"><button id="cPad" class="on">Pad skrętu</button><button id="cTilt">Przechylanie telefonu</button></div>
         <div class="tiltrow"><button id="tCal">Wyzeruj środek</button><label class="chk"><input type="checkbox" id="tInv"> Odwróć kierunek</label></div></div>
@@ -384,6 +389,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <p class="adm adm-only">W wolnej jeździe gaz sam odpuszcza przy ustawionej prędkości, a hamulec S / ↓ nie przekracza ustawionej siły. Spacja zawsze daje pełny hamulec.</p>
       <label class="chk"><input type="checkbox" id="mPad"> Ograniczenia także dla pada i ekranu dotykowego (na padzie przytrzymany RB działa jak Shift)</label>
       <p class="adm adm-only" id="padInfo">🎮 Pad: –</p></div>
+      </div><div class="scol">
       <div class="grp"><label>Nawigacja GPS (minimapa)</label>
       <div class="seg"><button id="gpsColor" class="on">Kolorowa</button><button id="gpsDark">Przezroczysta – tylko drogi</button></div>
       <label>Widok</label>
@@ -392,12 +398,14 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <label class="chk"><input type="checkbox" id="fsChk"> Pełny ekran</label>
       <label class="chk"><input type="checkbox" id="bloomChk"> Poświata (bloom)</label>
       <label class="chk"><input type="checkbox" id="fpsChk"> Licznik FPS</label></div>
+      </div><div class="scol">
       <div class="grp" id="vrGrp" hidden><label class="chk"><input type="checkbox" id="vrLeanChk"> VR: kamera przechyla się z motocyklem</label>
       <div class="row" id="vrRow"><button id="bVR">Wejdź w VR</button></div></div>
       <div class="grp admg"><label>Narzędzia administracyjne</label>
       <label class="chk"><input type="checkbox" id="admChk"> Pokaż narzędzia administracyjne (konfiguracja świata, kody gier, dziennik gry)</label><p class="adm adm-only" id="admLeft"></p></div>
       <div class="grp"><label>Pomoc</label>
       <div class="row hrow"><button id="wAbout">O grze</button><button id="wCtl">Sterowanie</button></div></div>
+      </div>
     </div>
     <div id="paneSave" class="pane" hidden>
       <div class="grp"><p class="adm">Gra zapisuje się sama na bieżąco (także pozycja) i po powrocie wznawia się w tym samym miejscu – na poboczu, z wyłączonym silnikiem. 4 miejsca to 4 osobne gry.<span class="adm-only"> „Kod” kopiuje grę jako tekst – kopia zapasowa albo przeniesienie na inne urządzenie.</span></p>
@@ -2058,7 +2066,7 @@ $('bReset').addEventListener('click', () => { resetNear(); openMap(false); });
 $('bLights').addEventListener('click', () => setLights((lightMode + 1) % 3));
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v48';
+const GAME_VER = 'v49';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
