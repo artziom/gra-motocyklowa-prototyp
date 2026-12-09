@@ -107,11 +107,13 @@ body.fpv #miniw,body:not(.touch) #miniw{display:none}
 #dash2d{position:fixed;top:auto;right:auto;height:auto;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:min(500px,46vw);aspect-ratio:1024/448;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:3;cursor:pointer}
 body.fpv #dash2d{display:none}
 body.touch #dash2d{top:max(8px,env(safe-area-inset-top));bottom:auto;width:min(50vw,520px)}body.touch.tilt #dash2d{left:max(110px,calc(env(safe-area-inset-left) + 96px))}
-#dash2d{touch-action:none}#miniw,#act,#navb,#slipw,#hit{display:none!important}
-#bIgn{position:fixed;top:max(10px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 70px);z-index:3}
-#bLights,#bIgn{width:58px;height:48px;min-width:0!important;min-height:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#8a969c}#bLights svg{width:30px;height:30px}#bIgnCv{width:48px;height:36px;border-radius:5px}
-#bLights.l1{color:#46d27a}#bLights.l2{color:#4aa3ff;box-shadow:none}#bLights.l0{opacity:1}#bIgn{color:#ff4a32}#bIgn.on{color:#46d27a}
-body:not(.touch) #bLights,body:not(.touch) #bIgn,body.fpv #bLights,body.fpv #bIgn{display:none!important}
+#dash2d{touch-action:none}.mgrow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;flex-wrap:wrap}.mgrow input{flex:1;min-width:120px}.mgrow b{min-width:44px;text-align:right}#miniw,#act,#navb,#slipw,#hit{display:none!important}
+#bIgn,#bHorn{position:fixed;top:max(10px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 70px);z-index:3}#bHorn{right:calc(max(12px,env(safe-area-inset-right)) + 140px)}
+#bLights,#bIgn,#bHorn{touch-action:none;width:58px;height:48px;min-width:0!important;min-height:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#8a969c}#bLights svg,#bIgn svg,#bHorn svg{width:30px;height:30px}#bIgn .x{display:none}#bIgn.stop .x{display:inline}#bIgn{color:#d8dde0}#bIgn.on{color:#46d27a}#bIgn.stop{color:#ff4a32}#bIgn.crank{color:#f5c542}#bHorn.on{color:#fff}
+#blk{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 126px);display:none;gap:8px;z-index:3}body.touch #blk{display:flex}body.touch.tilt #blk{left:max(110px,calc(env(safe-area-inset-left) + 96px));bottom:max(18px,env(safe-area-inset-bottom))}
+#blk button{touch-action:none;width:60px;height:44px;min-width:0;min-height:0;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#8a969c}#blk svg{width:26px;height:26px}#blk button.on{color:#46d27a}#blk button.hz.on{color:#ff8a2a}
+#bLights.l1{color:#46d27a}#bLights.l2{color:#4aa3ff;box-shadow:none}#bLights.l0{opacity:1}
+body:not(.touch) #bLights,body:not(.touch) #bIgn,body:not(.touch) #bHorn,body.fpv #bLights,body.fpv #bIgn,body.fpv #bHorn{display:none!important}
 #bLights{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-height:44px;min-width:96px;padding:0 14px;border-radius:12px;font-size:17px;font-weight:700;z-index:3}
 #bLights.l2{box-shadow:inset 0 0 0 2px #4aa3ff}#bLights.l0{opacity:.75}
 body.touch #bLights{min-height:40px;min-width:84px;font-size:15px}body.fpv #bLights{display:none}
@@ -144,7 +146,7 @@ body.touch #spd{font-size:40px}
 <div id="hit" hidden>Kolizja!</div>
 <div id="note" class="glass" hidden></div>
 <div id="slipw" class="glass" hidden>Poślizg <i><em id="slipb"></em></i></div>
-<button id="bLights" class="glass" aria-label="Światła"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 5c4.5 0 8.5 3 8.5 7s-4 7-8.5 7c-1.3 0-2-3-2-7s.7-7 2-7z" fill="currentColor"/><path d="M9 7.5H3M9 11H3M9 14.5H3M9 18H3"/></svg></button><button id="bIgn" class="glass" aria-label="Zapłon – silnik wł./wył."><canvas id="bIgnCv" width="96" height="72"></canvas></button>
+<button id="bHorn" class="glass" aria-label="Klakson"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h4l9-5v16l-9-5H3z"/><path d="M19.5 8.5q2 3.5 0 7" fill="none"/></svg></button><button id="bLights" class="glass" aria-label="Światła"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 5c4.5 0 8.5 3 8.5 7s-4 7-8.5 7c-1.3 0-2-3-2-7s.7-7 2-7z" fill="currentColor"/><path d="M9 7.5H3M9 11H3M9 14.5H3M9 18H3"/></svg></button><button id="bIgn" class="glass" aria-label="Zapłon: dotknij – STOP / bieg, przytrzymaj – rozrusznik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4.5A7.5 7.5 0 1 1 5 9"/><path d="M8.5 2.5L12 4.5 9.5 8" stroke-linejoin="round"/><path class="x" d="M3.5 20.5L20.5 3.5"/></svg></button>
 <canvas id="dash2d" width="1024" height="448" aria-label="Ekran motocykla – kliknij mapę, żeby ją otworzyć"></canvas>
 <div id="miniw" class="glass">
   <div class="mrow mtopr"><span><b id="clock">17:30</b> <span id="seasonL">zima</span></span><b id="money">300 zł</b></div>
@@ -188,16 +190,17 @@ body.padUI .gpf.gpe{outline-color:#5ee07a!important;box-shadow:0 0 0 6px rgba(94
 </style>
 <div id="help" class="glass">
   <div class="hpad"><b>Pad:</b> RT gaz · LT hamulec · lewa gałka skręt · RB szybciej (gdy włączone w Ustawieniach)</div>
-  <div class="hpad">Prawa gałka – rozglądanie (wciśnij: widok) · <b>X</b> światła · <b>Y</b> silnik · krzyżak ◀ ▶ kierunkowskazy</div>
+  <div class="hpad">Prawa gałka – rozglądanie (wciśnij: widok) · <b>Y</b> STOP (trzymaj: rozrusznik) · <b>X</b> światła (trzymaj: PASS)</div>
+  <div class="hpad">Krzyżak ◀ ▶ kierunkowskazy · ▲ drogowe/mijania · ▼ awaryjne · <b>LB</b> klakson</div>
   <div class="hpad"><b>A</b> przyciski na postoju (stacja, zlecenie) · <b>View</b> mapa · <b>Menu</b> zlecenia</div>
   <div class="hpad">W menu: krzyżak / gałka – wybór, <b>A</b> – wybierz, ◀ ▶ – zmień wartość, <b>B</b> – wróć, <b>LB</b> <b>RB</b> – zakładki</div>
   <div><kbd>W</kbd> <kbd>↑</kbd> gaz &nbsp; <kbd>S</kbd> <kbd>↓</kbd> hamulec &nbsp; <kbd>␣</kbd> pełny hamulec</div>
   <div id="helpMod"></div>
-  <div><kbd>A</kbd> <kbd>D</kbd> <kbd>←</kbd> <kbd>→</kbd> skręt &nbsp; <kbd>L</kbd> światła &nbsp; <kbd>V</kbd> widok</div>
+  <div><kbd>A</kbd> <kbd>D</kbd> <kbd>←</kbd> <kbd>→</kbd> skręt &nbsp; <kbd>L</kbd> światła &nbsp; <kbd>B</kbd> drogowe &nbsp; <kbd>Q</kbd> PASS &nbsp; <kbd>V</kbd> widok</div>
   <div><kbd>P</kbd> ustawienia &nbsp; <span class="adm-only"><kbd>R</kbd> na drogę</span> &nbsp; <kbd>F</kbd> pełny ekran</div>
-  <div><kbd>E</kbd> silnik wł./wył. &nbsp; <kbd>T</kbd> tankowanie (przytrzymaj)</div>
+  <div><kbd>E</kbd> rozrusznik (trzymaj) &nbsp; <kbd>K</kbd> STOP &nbsp; <kbd>T</kbd> tankowanie &nbsp; <kbd>C</kbd> awaryjne &nbsp; <kbd>H</kbd> klakson</div>
   <div><kbd>M</kbd> mapa (albo kliknij mapę na ekranie motocykla) &nbsp; <kbd>Z</kbd> <kbd>X</kbd> kierunkowskazy</div>
-  <div><kbd>J</kbd> zlecenia (albo kliknij pasek zleceń na ekranie motocykla)</div>
+  <div><kbd>J</kbd> zlecenia (albo kliknij etykietę zlecenia na ekranie motocykla)</div>
 </div>
 
 <style>
@@ -222,6 +225,7 @@ body.absOn .slider.brake,body.absOn .full.brake{box-shadow:0 0 0 3px #f5c542}.sl
 </style>
 <div id="touch">
   <div id="steer" class="glass" aria-label="Skręt"><div id="knob"></div></div>
+  <div id="blk"><button class="glass" data-b="-1" aria-label="Kierunkowskaz w lewo"><svg viewBox="0 0 24 24"><path d="M3 12l9-7v14z" fill="currentColor"/></svg></button><button class="glass hz" data-b="0" aria-label="Światła awaryjne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 3.5L21.5 20h-19z"/><path d="M12 9.5L16 17H8z"/></svg></button><button class="glass" data-b="1" aria-label="Kierunkowskaz w prawo"><svg viewBox="0 0 24 24"><path d="M21 12l-9-7v14z" fill="currentColor"/></svg></button></div>
   <div id="tiltInd" class="glass" aria-hidden="true"><i id="tiltKnob"></i></div>
   <div id="pedals">
     <div class="pcol bc"><button class="full brake" data-k="brake">Max</button><div class="slider brake glass" data-k="brake"><div class="fill"></div><span>Hamulec</span><b>0%</b></div></div>
@@ -350,13 +354,13 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
     </div>
     <div id="infoCtl" hidden>
       <h2 class="ih">Klawiatura i mysz</h2>
-      <p>W / ↑ – gaz, S / ↓ – hamulec (na postoju przytrzymaj – wsteczny), spacja – pełny hamulec<br>Shift – szybka jazda (bez Shift maks. 90 km/h; tryb w Ustawieniach)<br>A / D / ← / → – skręt, Z / X – kierunkowskazy<br>L – światła, E – silnik, T – tankowanie, V – widok, C – reset kamery<br>1–9 – przyciski na ekranie motocykla na postoju (tankowanie: przytrzymaj)<br>M – mapa, J – zlecenia, P – ustawienia, <span class="adm-only">R – na drogę (narzędzia administracyjne), </span>F – pełny ekran, Esc – zamknij<br>Mysz: przeciągnij – rozglądanie, kółko – zoom</p>
+      <p>W / ↑ – gaz, S / ↓ – hamulec (na postoju przytrzymaj – wsteczny), spacja – pełny hamulec<br>Shift – szybka jazda (bez Shift maks. 90 km/h; tryb w Ustawieniach)<br>A / D / ← / → – skręt, Z / X – kierunkowskazy<br>E (przytrzymaj) – rozrusznik, K – wyłącznik STOP, T – tankowanie (przy zgaszonym silniku)<br>L – światła wł./wył., B – drogowe / mijania, Q (przytrzymaj) – mignięcie drogowymi (PASS)<br>C – światła awaryjne, H – klakson, V – widok, Home – reset kamery<br>1–9 – przyciski na ekranie motocykla na postoju (tankowanie: przytrzymaj)<br>M – mapa, J – zlecenia, P – ustawienia, <span class="adm-only">R – na drogę (narzędzia administracyjne), </span>F – pełny ekran, Esc – zamknij<br>Mysz: przeciągnij – rozglądanie, kółko – zoom</p>
       <h2 class="ih">Pad (Xbox)</h2>
-      <p>RT – gaz, LT – hamulec, lewa gałka – skręt, prawa gałka – rozglądanie<br>X – światła, Y – silnik, krzyżak ◀ ▶ – kierunkowskazy<br>View – mapa, Menu – zlecenia, A – przyciski na postoju (tankowanie: przytrzymaj A)<br>RS – widok, LS – reset kamery, RB – szybka jazda (gdy włączona opcja)<br>W menu: krzyżak – wybór, A – naciśnij, B – wróć, LB / RB – zakładki<br>Pola z wartością (suwak, lista, liczba): A – edycja (zielona ramka), ◀ ▶ – zmiana, A albo B – koniec edycji</p>
+      <p>RT – gaz, LT – hamulec, lewa gałka – skręt, prawa gałka – rozglądanie<br>Y – wyłącznik STOP, Y przytrzymaj – rozrusznik; X – światła wł./wył., X przytrzymaj – PASS<br>Krzyżak ▲ – drogowe / mijania, ▼ – awaryjne, ◀ ▶ – kierunkowskazy, LB – klakson<br>View – mapa, Menu – zlecenia, A – przyciski na postoju (tankowanie: przytrzymaj A)<br>RS – widok, LS – reset kamery, RB – szybka jazda (gdy włączona opcja)<br>W menu: krzyżak – wybór, A – naciśnij, B – wróć, LB / RB – zakładki<br>Pola z wartością (suwak, lista, liczba): A – edycja (zielona ramka), ◀ ▶ – zmiana, A albo B – koniec edycji</p>
       <h2 class="ih">Telefon (poziomo)</h2>
-      <p>Lewy kciuk – pad skrętu, prawy – suwaki Gaz i Hamulec (Max – 100%)<br>Przeciągnij po ekranie – rozglądanie<br>Ustawienia – sterowanie przechylaniem telefonu (hamulec przechodzi na lewo)<br>Dotknij mapy na ekranie motocykla – pełna mapa i trasa, paska zleceń – Zlecenia<br>Zapłon i światła: przyciski na kierownicy (widok z oczu) albo w prawym górnym rogu (widok zza)<br>Na stacji i po zatrzymaniu przyciski pojawiają się na ekranie motocykla zamiast mapy</p>
+      <p>Lewy kciuk – pad skrętu, prawy – suwaki Gaz i Hamulec (Max – 100%)<br>Przeciągnij po ekranie – rozglądanie<br>Ustawienia – sterowanie przechylaniem telefonu (hamulec przechodzi na lewo)<br>Dotknij mapy na ekranie motocykla – pełna mapa i trasa, etykiety zlecenia – Zlecenia<br>Widok z oczu: manetki na kierownicy – lewa: PASS, drogowe / mijania, kierunkowskazy, awaryjne, klakson; prawa: wyłącznik STOP, światła wł./wył., rozrusznik (przytrzymaj)<br>Widok zza (prawy górny róg): zapłon – dotknij: STOP / bieg, przytrzymaj: rozrusznik; światła – dotknij: mignięcie drogowymi, przytrzymaj: zmiana trybu; klakson<br>Nad padem skrętu (przy przechylaniu – obok hamulca): ◀ ⚠ ▶ – kierunkowskazy i awaryjne<br>Na stacji i po zatrzymaniu przyciski pojawiają się na ekranie motocykla zamiast mapy</p>
       <h2 class="ih">VR (Quest)</h2>
-      <p id="vrHelp" class="vrh">Quest 3: przytrzymaj grip prawego kontrolera – to chwyt manetki; obróć nadgarstek do siebie – gaz (albo prawa gałka w przód). Prawy spust – hamulec, lewy spust – tylny hamulec, lewa gałka – skręt. A – światła, B – przechył kamery z motocyklem, X – na drogę / jedź jeszcze raz, Y – silnik wł./wył., lewy grip – tankowanie przy dystrybutorze. Głowa: rozglądasz się naturalnie; przytrzymaj przycisk Meta, żeby wycentrować widok.</p>
+      <p id="vrHelp" class="vrh">Quest 3: przytrzymaj grip prawego kontrolera – to chwyt manetki; obróć nadgarstek do siebie – gaz (albo prawa gałka w przód). Prawy spust – hamulec, lewy spust – tylny hamulec, lewa gałka – skręt. A – światła, B – przechył kamery z motocyklem, X – na drogę / jedź jeszcze raz, Y – wyłącznik STOP (przytrzymaj – rozrusznik), lewy grip – tankowanie przy dystrybutorze. Głowa: rozglądasz się naturalnie; przytrzymaj przycisk Meta, żeby wycentrować widok.</p>
     </div>
     <div class="row"><button id="infoClose">Wróć</button></div>
   </div>
@@ -427,7 +431,9 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <div class="grp"><p class="protoNote">🧪 Sekcja prototypu – tylko do testów, w gotowej grze jej nie będzie.</p>
       <p class="adm">Ustawienia administracyjne – zmieniają świat gry, a nie sposób grania. Docelowo ta konfiguracja będzie jedna, na serwerze.</p></div>
       <div class="grp"><label>Interfejs</label>
-      <label class="chk"><input type="checkbox" id="helpChk"> Ściąga klawiszy / pada w lewym górnym rogu (widok zza, komputer)</label></div>
+      <label class="chk"><input type="checkbox" id="helpChk"> Ściąga klawiszy / pada w lewym górnym rogu (widok zza, komputer)</label>
+      <label class="mgrow">Rozmiar manetek na kierownicy <input type="range" id="mgSize" min="60" max="200" step="10"> <b id="mgSizeV"></b></label>
+      <label class="mgrow">Przybliżenie kierownicy (widok z oczu) <input type="range" id="mgZoom" min="0" max="100" step="5"> <b id="mgZoomV"></b></label></div>
       <div class="grp"><label>Czas w grze</label>
       <div class="seg"><button id="tmSrv" class="on">Z serwera (wspólny)</button><button id="tmMan">Ręcznie (test)</button></div>
       <p id="calInfo" class="adm"></p>
@@ -1281,12 +1287,12 @@ const dcv = document.createElement('canvas'); dcv.width = 1024; dcv.height = 448
 const dctx = dcv.getContext('2d'), dtex = new THREE.CanvasTexture(dcv); dtex.colorSpace = THREE.SRGBColorSpace;
 const dash = new THREE.Mesh(new THREE.PlaneGeometry(.46, .2), new THREE.MeshBasicMaterial({ map: dtex, toneMapped: false }));
 dash.position.set(0, 1.27, -.06); dash.rotation.set(.62, Math.PI, 0); fork.add(dash);
-const lbCv = document.createElement('canvas'); lbCv.width = 160; lbCv.height = 112; const lbTex = new THREE.CanvasTexture(lbCv); lbTex.colorSpace = THREE.SRGBColorSpace;
-const lightBtn = new THREE.Mesh(new THREE.PlaneGeometry(.085, .06), new THREE.MeshBasicMaterial({ map: lbTex, toneMapped: false }));
-lightBtn.position.set(.33, 1.2, -.02); lightBtn.rotation.set(.62, Math.PI, 0); fork.add(lightBtn);
-const igCv = document.createElement('canvas'); igCv.width = 160; igCv.height = 112; const igTex = new THREE.CanvasTexture(igCv); igTex.colorSpace = THREE.SRGBColorSpace;
-const ignBtn = new THREE.Mesh(new THREE.PlaneGeometry(.085, .06), new THREE.MeshBasicMaterial({ map: igTex, toneMapped: false }));
-ignBtn.position.set(-.33, 1.2, -.02); ignBtn.rotation.set(.62, Math.PI, 0); fork.add(ignBtn);
+/* manetki kierownicy (0.24.0): lewa – PASS, drogowe/mijania, kierunkowskazy, awaryjne, klakson; prawa – ENGINE STOP, światła, rozrusznik */
+const mgLCv = document.createElement('canvas'); mgLCv.width = 360; mgLCv.height = 288; const mgLTex = new THREE.CanvasTexture(mgLCv); mgLTex.colorSpace = THREE.SRGBColorSpace;
+const mgRCv = document.createElement('canvas'); mgRCv.width = 360; mgRCv.height = 288; const mgRTex = new THREE.CanvasTexture(mgRCv); mgRTex.colorSpace = THREE.SRGBColorSpace;
+const mgL = new THREE.Mesh(new THREE.PlaneGeometry(.15, .12), new THREE.MeshBasicMaterial({ map: mgLTex, toneMapped: false, transparent: true }));
+const mgR = new THREE.Mesh(new THREE.PlaneGeometry(.15, .12), new THREE.MeshBasicMaterial({ map: mgRTex, toneMapped: false, transparent: true }));
+mgL.position.set(.325, 1.2, -.02); mgL.rotation.set(.62, Math.PI, 0); mgR.position.set(-.325, 1.2, -.02); mgR.rotation.set(.62, Math.PI, 0); fork.add(mgL, mgR);
 /* przełącznik ENGINE STOP jak w motocyklu: czerwony kołyskowy, u góry ⊘ (stop), na dole ↻ (praca) */
 function runSym(g, x, y, r, col, cross) {
   g.strokeStyle = g.fillStyle = col; g.lineWidth = r * .28; g.lineCap = 'round';
@@ -1294,29 +1300,6 @@ function runSym(g, x, y, r, col, cross) {
   const a = -Math.PI * .35, hx = x + Math.cos(a) * r, hy = y + Math.sin(a) * r;
   g.beginPath(); g.moveTo(hx + r * .55, hy - r * .05); g.lineTo(hx - r * .2, hy - r * .5); g.lineTo(hx - r * .1, hy + r * .45); g.closePath(); g.fill();
   if (cross) { g.beginPath(); g.moveTo(x - r * 1.25, y + r * 1.25); g.lineTo(x + r * 1.25, y - r * 1.25); g.stroke(); }
-}
-function drawIgnSwitch(g, W, H, on) {
-  g.clearRect(0, 0, W, H); g.fillStyle = '#16191b'; g.fillRect(0, 0, W, H);
-  const sx = W * .58, sw = W * .32, sy = H * .1, sh = H * .8;
-  runSym(g, W * .24, H * .28, H * .12, on ? 'rgba(255,255,255,.35)' : '#ffffff', true);
-  runSym(g, W * .24, H * .72, H * .12, on ? '#ffffff' : 'rgba(255,255,255,.35)', false);
-  g.fillStyle = '#050607'; g.fillRect(sx - 5, sy - 5, sw + 10, sh + 10);
-  g.fillStyle = '#b81d17'; g.fillRect(sx, sy, sw, sh);
-  /* wciśnięta połowa ciemniejsza: wył. = góra (stop), wł. = dół (praca) */
-  g.fillStyle = 'rgba(0,0,0,.38)'; g.fillRect(sx, on ? sy + sh / 2 : sy, sw, sh / 2);
-  g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(sx, on ? sy : sy + sh / 2, sw, 3);
-  g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; for (let i = 1; i < 9; i++) { const y = sy + sh * i / 9; g.beginPath(); g.moveTo(sx + 6, y); g.lineTo(sx + sw - 6, y); g.stroke(); }
-}
-function drawIgnBtn() {
-  drawIgnBtn.s = st.engine; drawIgnSwitch(igCv.getContext('2d'), 160, 112, st.engine); igTex.needsUpdate = true;
-  const c = $('bIgnCv'); if (c) drawIgnSwitch(c.getContext('2d'), c.width, c.height, st.engine);
-}
-function drawLightBtn() {
-  const g = lbCv.getContext('2d'), m = lightMode, col = m === 2 ? '#4aa3ff' : m === 1 ? '#46d27a' : '#6b7780';
-  g.fillStyle = '#121a1f'; g.fillRect(0, 0, 160, 112); g.strokeStyle = col; g.lineWidth = 8; g.strokeRect(4, 4, 152, 104);
-  g.fillStyle = col; g.beginPath(); g.moveTo(98, 26); g.quadraticCurveTo(58, 26, 58, 56); g.quadraticCurveTo(58, 86, 98, 86); g.closePath(); g.fill();
-  g.lineWidth = 7; g.lineCap = 'round'; for (let i = 0; i < 3; i++) { const y = 38 + i * 18, d = m === 2 ? 0 : 10; g.beginPath(); g.moveTo(110, y); g.lineTo(138, y + d); g.stroke(); }
-  lbTex.needsUpdate = true;
 }
 /* reflektor: mijania / drogowe */
 const headL = new THREE.SpotLight(0xfff3dd, 0, 75, .52, .3, 1.2);
@@ -1330,7 +1313,7 @@ const HEAD_I = [[0, 0], [75, 0], [150, 120]];
 let lightMode = 1;
 const LIGHT_NAMES = ['Światła: wył.', 'Mijania', 'Drogowe'];
 function setLights(m) {
-  lightMode = m; $('bLights').title = ['Światła: wył.', 'Mijania', 'Drogowe'][m]; $('bLights').className = 'glass l' + m; if (typeof drawLightBtn === 'function') drawLightBtn();
+  lightMode = m; if (m && typeof LIGHT === 'object') LIGHT.hi = m === 2; $('bLights').title = ['Światła: wył.', 'Mijania', 'Drogowe'][m];
   headL.intensity = HEAD_I[m][0]; headH.intensity = HEAD_I[m][1];
   /* drogowe: snop mijania sięga dalej i płynnie przechodzi w daleki snop – bez przerwy */
   /* bliski snop zostaje bez zmian – drogowe tylko dokładają światło od motocykla w dal */
@@ -1963,18 +1946,19 @@ function padAct(cur, pr, lx, ly) {
   if (it.tank) PADB.tank = cur[0] && PADB.aRel; else if (pr(0) && PADB.aRel && it.fn) { it.fn(); hudT = 1; }
   if (!cur[0]) PADB.aRel = true;
   if (pr(1)) { PADB.act = false; hudT = 1; }
-  if (pr(2)) setLights((lightMode + 1) % 3); if (pr(3)) toggleEngine(); if (pr(8)) openMap(true); if (pr(9)) openMap(true, 'jobs');
+  if (pr(8)) openMap(true); if (pr(9)) openMap(true, 'jobs');
 }
 function padTick(now) {
   const rdt = clamp((now - (PADB.last || now)) / 1000, 0, .1); PADB.last = now;
   const gp = renderer.xr.isPresenting ? null : getPad();
-  if (!gp) { PADB.prev = []; PADB.tank = false; return; }
+  if (!gp) { PADB.prev = []; PADB.tank = false; PADB.y = PADB.x = PADB.lb = false; return; }
   const cur = []; for (let i = 0; i < 17; i++) { const b = gp.buttons[i]; cur[i] = !!(b && (b.pressed || b.value > .5)); }
   const ax = i => { const v = gp.axes[i] || 0; return Math.abs(v) > .18 ? (v - Math.sign(v) * .18) / .82 : 0; };
   const lx = ax(0), ly = ax(1), rx = ax(2), ry = ax(3), lt = gp.buttons[6] ? gp.buttons[6].value : 0, rt = gp.buttons[7] ? gp.buttons[7].value : 0;
   if (cur.some(Boolean) || Math.abs(lx) + Math.abs(ly) + Math.abs(rx) + Math.abs(ry) > 0) document.body.classList.add('padUI');
   const old = PADB.prev, pr = i => cur[i] && !old[i]; PADB.prev = cur;
   const L = padLayer();
+  { const drv = !L || L.k === 'act'; PADB.y = drv && cur[3]; PADB.x = drv && cur[2]; PADB.lb = drv && cur[4]; if (!L) { if (pr(12)) hiLo(); if (pr(13)) toggleHazard(); } }
   $('mCross').classList.toggle('on', !!(L && L.k === 'mapM'));
   if (L) {
     PADB.tank = false;
@@ -1995,7 +1979,7 @@ function padTick(now) {
     if (pr(1)) { if (PADB.edit) padEdit(false); else padBack(L); }
     if (L.k.startsWith('map') && (pr(4) || pr(5))) { const T = ['map', 'jobs', 'set'], i = T.indexOf(L.k === 'mapS' ? 'set' : L.k === 'mapJ' ? 'jobs' : 'map'); setOvTab(T[(i + (pr(5) ? 1 : 2)) % 3]); }
     if ((pr(8) || pr(9)) && MAP.open) openMap(false);
-    if (L.k === 'act') { if (pr(2)) setLights((lightMode + 1) % 3); if (pr(3)) toggleEngine(); if (pr(8)) openMap(true); if (pr(9)) openMap(true, 'jobs'); }
+    if (L.k === 'act') { if (pr(8)) openMap(true); if (pr(9)) openMap(true, 'jobs'); }
     if (L.k === 'mapM') {
       if (rx || ry) { MAP.cx -= rx * 700 * rdt / MAP.scale; MAP.cz -= ry * 700 * rdt / MAP.scale; drawMap(); }
       if (rt > .1 || lt > .1) MAP.zoomC(Math.exp((rt - lt) * rdt * 1.6));
@@ -2007,8 +1991,6 @@ function padTick(now) {
   if (PADB.el) { padEdit(false); PADB.el.classList.remove('gpf'); PADB.el = null; PADB.key = ''; } PADB.tank = false;
   /* jazda */
   if (pr(0) && ACT.show) { PADB.act = true; PADB.aRel = false; ACT.sel = 0; hudT = 1; return; }
-  if (pr(2)) setLights((lightMode + 1) % 3);
-  if (pr(3)) toggleEngine();
   if (pr(8)) openMap(true);
   if (pr(9)) openMap(true, 'jobs');
   if (pr(11)) toggleView();
@@ -2036,9 +2018,10 @@ function blinkTick(dt) {
     if (Math.abs(dy) > .9) B.turned = true;
     if (B.turned && Math.abs(st.lean) < .08) B.d = 0;
   }
-  const ph = B.d !== 0 && (B.t * 1.5) % 1 < .5;
-  mIndL.emissiveIntensity = B.d < 0 && ph ? 4 : .5; mIndR.emissiveIntensity = B.d > 0 && ph ? 4 : .5;
-  if (ph !== B.ph) { B.ph = ph; if (B.d && actx && soundOn && actx.state === 'running') { try { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'square'; o.frequency.value = ph ? 1400 : 1000; g.gain.setValueAtTime(.025, actx.currentTime); g.gain.exponentialRampToValueAtTime(.0005, actx.currentTime + .04); o.connect(g); g.connect(master || actx.destination); o.start(); o.stop(actx.currentTime + .05); } catch (_) {} } }
+  if (hazard && !B.d) B.t += dt;
+  const ph = (B.d !== 0 || hazard) && (B.t * 1.5) % 1 < .5;
+  mIndL.emissiveIntensity = (B.d < 0 || hazard) && ph ? 4 : .5; mIndR.emissiveIntensity = (B.d > 0 || hazard) && ph ? 4 : .5;
+  if (ph !== B.ph) { B.ph = ph; if ((B.d || hazard) && actx && soundOn && actx.state === 'running') { try { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'square'; o.frequency.value = ph ? 1400 : 1000; g.gain.setValueAtTime(.025, actx.currentTime); g.gain.exponentialRampToValueAtTime(.0005, actx.currentTime + .04); o.connect(g); g.connect(master || actx.destination); o.start(); o.stop(actx.currentTime + .05); } catch (_) {} } }
 }
 function readPad() {
   try {
@@ -2057,14 +2040,16 @@ addEventListener('keydown', e => {
   if (/^Digit[1-9]$/.test(e.code) && ACT.show && running && !MAP.open && !GAR.open) { const it = ACT.items[+e.code[5] - 1]; if (it) { if (it.tank) ACT.kt = e.code; else if (it.fn) it.fn(); hudT = 1; } }
   if (!$('info').hidden) { if (e.code === 'Escape') openInfo(false); return; }
   if (e.code === 'KeyR' && ADM.on && !st.crashed && !FAT.mode) resetNear();
-  if (e.code === 'KeyC') resetCam();
+  if (e.code === 'Home') resetCam();
+  if (e.code === 'KeyC') toggleHazard();
+  if (e.code === 'KeyK') killToggle();
+  if (e.code === 'KeyB') hiLo();
   if (e.code === 'KeyM') openMap(!MAP.open);
   if (e.code === 'KeyZ') setBlink(-1);
   if (e.code === 'KeyX') setBlink(1);
   if (e.code === 'KeyV') toggleView();
-  if (e.code === 'KeyL') setLights((lightMode + 1) % 3);
+  if (e.code === 'KeyL') lightsOnOff();
   if (e.code === 'KeyP') toggleWorld();
-  if (e.code === 'KeyE') toggleEngine();
   if (e.code === 'KeyJ') { if (MAP.open && JOBS.open) openMap(false); else openMap(true, 'jobs'); }
   if (e.code === 'Escape' && MAP.open) openMap(false);
   if (e.code === 'Escape' && GAR.open) openGarage(false);
@@ -2078,17 +2063,18 @@ const cvs = renderer.domElement;
 const devRay = new THREE.Raycaster(), devP = new THREE.Vector2(); let tapX = 0, tapY = 0;
 cvs.addEventListener('pointerdown', e => { tapX = e.clientX; tapY = e.clientY;
   if (!fpv) return; const r = cvs.getBoundingClientRect(); devP.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); devRay.setFromCamera(devP, camera);
-  const h = devRay.intersectObject(dash, false)[0], q = h && h.uv ? dashHit(h.uv.x * 1024, (1 - h.uv.y) * 448) : null;
+  const h = devRay.intersectObjects([dash, mgL, mgR], false)[0];
+  if (h && h.object !== dash) { const m = h.uv ? mgHit(h.object, h.uv) : null; if (m) { e.stopImmediatePropagation(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} if (m.hold) { hold(m.hold, 'ptr', true); MG.ptr = m.hold; } else m.fn(); } return; }
+  const q = h && h.uv ? dashHit(h.uv.x * 1024, (1 - h.uv.y) * 448) : null;
   if (q) { e.stopImmediatePropagation(); if (q.tank) { fpvTank = true; tankTouch = true; hudT = 1; } } });
-addEventListener('pointerup', () => { if (fpvTank) { fpvTank = false; tankTouch = false; } });
+addEventListener('pointerup', () => { if (fpvTank) { fpvTank = false; tankTouch = false; } if (MG.ptr) { hold(MG.ptr, 'ptr', false); MG.ptr = null; } });
+addEventListener('pointercancel', () => { if (MG.ptr) { hold(MG.ptr, 'ptr', false); MG.ptr = null; } });
 cvs.addEventListener('click', e => {
   if (!fpv || Math.hypot(e.clientX - tapX, e.clientY - tapY) > 10) return;
   const r = cvs.getBoundingClientRect(); devP.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
   devRay.setFromCamera(devP, camera);
-  const h = devRay.intersectObjects([dash, lightBtn, ignBtn], false)[0]; if (!h) return;
-  if (h.object === lightBtn) { setLights((lightMode + 1) % 3); try { navigator.vibrate && navigator.vibrate(15); } catch (_) {} }
-  else if (h.object === ignBtn) { toggleEngine(); try { navigator.vibrate && navigator.vibrate(15); } catch (_) {} }
-  else if (h.uv) dashTap(h.uv.x * 1024, (1 - h.uv.y) * 448);
+  const h = devRay.intersectObjects([dash, mgL, mgR], false)[0]; if (!h || h.object !== dash) return;
+  if (h.uv) dashTap(h.uv.x * 1024, (1 - h.uv.y) * 448);
 });cvs.addEventListener('pointerdown', e => { if (dragId !== null) return; dragId = e.pointerId; dragX = e.clientX; dragY = e.clientY; try { cvs.setPointerCapture(e.pointerId); } catch (_) {} });
 cvs.addEventListener('pointermove', e => { if (e.pointerId !== dragId) return; camOff -= (e.clientX - dragX) * .006; camPitch = clamp(camPitch + (e.clientY - dragY) * .004, .04, 1.1); dragX = e.clientX; dragY = e.clientY; lastCamT = performance.now(); });
 const endDrag = e => { if (e.pointerId === dragId) { dragId = null; lastCamT = performance.now(); } };
@@ -2116,10 +2102,15 @@ for (const sl of document.querySelectorAll('.slider')) {
 }
 $('vEyes').addEventListener('click', () => { if (!fpv) toggleView(); }); $('vBack').addEventListener('click', () => { if (fpv) toggleView(); });
 $('bReset').addEventListener('click', () => { resetNear(); openMap(false); });
-$('bLights').addEventListener('click', () => setLights((lightMode + 1) % 3)); $('bIgn').addEventListener('click', () => toggleEngine());
+for (const [id, k] of [['bIgn', 'ign'], ['bLights', 'lt'], ['bHorn', 'horn']]) {
+  const b = $(id), on = e => { e.preventDefault(); if (k === 'horn') hold('horn', 'ui', true); else PTR[k] = true; try { b.setPointerCapture(e.pointerId); } catch (_) {} };
+  const off = () => { if (k === 'horn') hold('horn', 'ui', false); else PTR[k] = false; };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+}
+for (const b of document.querySelectorAll('#blk button')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = +b.dataset.b; if (d) setBlink(d); else toggleHazard(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v54', GAME_SEMVER = '0.23.17';
+const GAME_VER = 'v55', GAME_SEMVER = '0.24.0';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2398,6 +2389,7 @@ const gWrench = g => g.fill(P_WRENCH);
 const gCup = g => { g.fill(P_CUP); g.stroke(P_CUPS); };
 const gLamp = hi => g => { g.fill(P_LAMP); g.lineWidth = 2.3; g.beginPath(); for (const y of [6.5, 10, 13.5, 17]) { g.moveTo(9, y); g.lineTo(2, y + (hi ? 0 : 3)); } g.stroke(); };
 const gAbs = g => { g.lineWidth = 2; g.beginPath(); g.arc(12, 12, 7.5, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(12, 12, 11, Math.PI * .72, Math.PI * 1.28); g.stroke(); g.beginPath(); g.arc(12, 12, 11, -Math.PI * .28, Math.PI * .28); g.stroke(); g.font = '800 7.5px "Barlow Condensed", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ABS', 12, 12.4); };
+const gHaz = g => { g.lineWidth = 2.2; g.beginPath(); g.moveTo(12, 2.5); g.lineTo(22.5, 21); g.lineTo(1.5, 21); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(12, 9.5); g.lineTo(16.5, 17.5); g.lineTo(7.5, 17.5); g.closePath(); g.stroke(); };
 const gSlip = g => { g.lineWidth = 2.6; g.beginPath(); g.arc(12, 8, 5.5, 0, Math.PI * 2); g.stroke(); g.lineWidth = 2; g.beginPath(); for (const x0 of [6, 14]) { g.moveTo(x0, 15.5); g.bezierCurveTo(x0 + 4, 17, x0 - 3, 19.5, x0 + 2.5, 22.5); } g.stroke(); };
 function turnArrow(g, x, y, s, k, col) {
   g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = g.fillStyle = col; g.lineWidth = .13; g.lineCap = 'round'; g.lineJoin = 'round';
@@ -2429,7 +2421,7 @@ function actItems() {
 }
 function drawDash() {
   const g = dctx, F = w => w + ' "Barlow Condensed", system-ui, sans-serif', W_ = 1024, H_ = 448, now = performance.now();
-  DH = []; g.textBaseline = 'alphabetic'; if (drawIgnBtn.s !== st.engine) { drawIgnBtn(); const b = $('bIgn'); if (b) b.classList.toggle('on', st.engine); }
+  DH = []; g.textBaseline = 'alphabetic';
   g.fillStyle = '#05080a'; g.fillRect(0, 0, W_, H_); g.fillStyle = '#0c1317'; g.fillRect(8, 8, W_ - 16, H_ - 16);
   /* pasek statusu: godzina, pora roku, zmęczenie, pogoda, saldo */
   g.fillStyle = '#eaf6ff'; g.font = F('700 34px'); g.textAlign = 'left'; g.fillText(fmtT(W.time) + '  ' + SEASONS[CAL.season], 24, 48);
@@ -2449,7 +2441,7 @@ function drawDash() {
   const f = st.fuel / FUEL.cap, low = st.fuel < 2;
   { const S = 10, sh = (170 - (S - 1) * 4) / S; for (let i = 0; i < S; i++) { g.fillStyle = f * S > i + .15 ? (low ? '#ff4a32' : '#c3cdd2') : 'rgba(255,255,255,.09)'; g.fillRect(500, 290 - (i + 1) * sh - i * 4, 40, sh); } }
   g.fillStyle = '#eaf6ff'; g.font = F('600 22px'); g.textAlign = 'center'; g.fillText(st.fuel.toFixed(1) + ' l', 520, 318);
-  if (BLINK.d && (BLINK.t * 1.5) % 1 < .5) { g.fillStyle = '#46d27a'; const ar = (x, d) => { g.beginPath(); g.moveTo(x + (d < 0 ? 0 : 34), 158); g.lineTo(x + (d < 0 ? 34 : 0), 138); g.lineTo(x + (d < 0 ? 34 : 0), 178); g.closePath(); g.fill(); }; ar(BLINK.d < 0 ? 414 : 456, BLINK.d); }
+  if ((BLINK.d || hazard) && (BLINK.t * 1.5) % 1 < .5) { g.fillStyle = '#46d27a'; const ar = (x, d) => { g.beginPath(); g.moveTo(x + (d < 0 ? 0 : 34), 158); g.lineTo(x + (d < 0 ? 34 : 0), 138); g.lineTo(x + (d < 0 ? 34 : 0), 178); g.closePath(); g.fill(); }; if (BLINK.d < 0 || hazard) ar(414, -1); if (BLINK.d > 0 || hazard) ar(456, 1); }
   if (MOD.slow) { g.textAlign = 'left'; g.font = F('600 22px'); g.fillStyle = MOD.act ? '#f5c542' : 'rgba(234,246,255,.55)'; g.fillText('maks. ' + MOD.spd, 408, 222); }
   /* spalanie · zasięg (czerwony, gdy nie starczy do celu trasy / stacji przed tobą) */
   { const cons = Math.abs(st.v) > 2 ? (st.lphS / (Math.abs(st.v) * 3.6) * 100).toFixed(1) + ' l/100 km' : st.lphS.toFixed(1) + ' l/h', rt = 'zasięg ' + fmtRng(rangeM()), sh = rngShort();
@@ -2458,13 +2450,14 @@ function drawDash() {
   /* kontrolki – ikonki (świeci tylko to, co ważne) */
   { const DIM = 'rgba(255,255,255,.17)', blinkF = (simT * 6 | 0) % 2 === 0, sl = Math.max(Math.abs(st.slip) / .62, st.over * 1.5), dl = dmgLevel();
     const K = [
-      ['eng', gEngine, st.engine ? DIM : '#ff4a32'],
-      ['lights', lightMode === 2 ? gLamp(true) : gLamp(false), lightMode === 2 ? '#4aa3ff' : lightMode === 1 ? '#46d27a' : DIM],
+      ['eng', gEngine, st.engine ? DIM : ENG.cranking ? '#f5c542' : '#ff4a32'],
+      ['lights', gLamp(lightEff() === 2), lightEff() === 2 ? '#4aa3ff' : lightEff() === 1 ? '#46d27a' : DIM],
+      ['haz', gHaz, hazard ? ((BLINK.t * 1.5) % 1 < .5 ? '#ff4a32' : 'rgba(255,74,50,.3)') : DIM],
       ['dmg', gWrench, dl === 2 ? '#ff4a32' : dl ? '#f5a020' : DIM],
       ['fuel', gPump, low ? (st.fuel < 1 && !blinkF ? 'rgba(245,197,66,.35)' : '#f5c542') : DIM],
       ['slip', gSlip, sl >= .18 ? (sl > .6 ? (blinkF ? '#ff4a32' : 'rgba(255,74,50,.35)') : '#f5c542') : DIM]];
     if (hasABS()) { const bad = DMG.abs <= 20, act = st.absT > 0; K.splice(2, 0, ['abs', gAbs, bad ? '#f5a020' : act ? ((simT * 8 | 0) % 2 ? '#f5c542' : 'rgba(245,197,66,.35)') : DIM]); }
-    let kx = 52; for (const [, fn, col, tap] of K) { glyph(g, kx, 396, 52, col, fn); if (tap) DH.push({ x: kx - 36, y: 356, w: 72, h: 82, fn: tap }); kx += 78; } }
+    const step = Math.min(78, 470 / (K.length - 1)); let kx = 48; for (const [, fn, col] of K) { glyph(g, kx, 396, K.length > 7 ? 46 : 52, col, fn); kx += step; } }
   /* prawa część: mapa albo przyciski na postoju */
   const mx = 580, my = 76, mw = W_ - mx - 20, mh = H_ - my - 20;
   ACT.items = actItems(); if (ACT.sel >= ACT.items.length) ACT.sel = Math.max(0, ACT.items.length - 1);
@@ -2519,13 +2512,151 @@ function drawDash() {
   if (now < NOTES.flash && ((now / 150) | 0) % 2 === 0) { g.strokeStyle = '#ff4a32'; g.lineWidth = 10; g.strokeRect(5, 5, W_ - 10, H_ - 10); }
   dtex.needsUpdate = true;
 }
+/* ===== manetki kierownicy (0.24.0): ENGINE STOP, rozrusznik, światła, drogowe, PASS, kierunkowskazy, awaryjne, klakson ===== */
+const ENG = { run: true, crank: 0, need: .8, cranking: false, was: false, chugT: 0 };   /* run = przełącznik ENGINE STOP w pozycji „bieg” */
+const LIGHT = { hi: false, flashT: 0 };
+const HOLD = { crank: {}, pass: {}, horn: {} };
+const held = k => { for (const s in HOLD[k]) if (HOLD[k][s]) return true; return false; };
+const hold = (k, src, on) => { HOLD[k][src] = !!on; };
+let hazard = false;
+const MG = { size: +pref('mgSize', '100') / 100, zoom: +pref('mgZoom', '0') / 100, sig: '', ptr: null, T: {}, horn: null };
+const PTR = { ign: false, lt: false };
+function lightEff() { return held('pass') || LIGHT.flashT > 0 ? 2 : lightMode; }
+function lightsOnOff() { if (!running) return; setLights(lightMode ? 0 : (LIGHT.hi ? 2 : 1)); }
+function hiLo() { if (!running) return; LIGHT.hi = !LIGHT.hi; if (lightMode) setLights(LIGHT.hi ? 2 : 1); }
+function toggleHazard() { if (!running) return; hazard = !hazard; if (hazard) BLINK.t = 0; }
+function killToggle(v) {
+  if (!running || st.crashed) return;
+  ENG.run = v === undefined ? !ENG.run : v;
+  if (!ENG.run && st.engine) st.engine = false;
+}
+/* szansa, że rozrusznik zaskoczy w jednej próbie (~0,8 s): stan silnika + mróz */
+function startP() {
+  const c = clamp(DMG.engine / 100, 0, 1), t = airTemp();
+  let p = c >= .6 ? .95 : c >= .2 ? .35 + (c - .2) / .4 * .6 : .05 + c / .2 * .3;
+  if (t < 0) p *= t < -5 ? .6 : .75;
+  return p;
+}
+/* przytrzymanie / dotknięcie (pad, telefon, VR): krótko = tap, dłużej = hold */
+function TH(id, down, now, ms, tap, h1, h0) {
+  const s = MG.T[id] || (MG.T[id] = { d: false, t: 0, h: false });
+  if (down && !s.d) { s.d = true; s.t = now; s.h = false; }
+  else if (down && s.d && !s.h && now - s.t > ms) { s.h = true; if (h1) h1(); }
+  else if (!down && s.d) { s.d = false; if (s.h) { if (h0) h0(); } else if (tap) tap(); }
+}
+function chug() {
+  if (!actx || !soundOn || actx.state !== 'running') return;
+  try { const t0 = actx.currentTime, o = actx.createOscillator(), g = actx.createGain(), f = actx.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.value = 48 + Math.random() * 14; f.type = 'lowpass'; f.frequency.value = 420;
+    g.gain.setValueAtTime(.09, t0); g.gain.exponentialRampToValueAtTime(.0005, t0 + .1); o.connect(f); f.connect(g); g.connect(master || actx.destination); o.start(t0); o.stop(t0 + .11); } catch (_) {}
+}
+function hornSound(on) {
+  if (!actx) return;
+  try {
+    if (!MG.horn) { const g = actx.createGain(), f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2200; g.gain.value = 0; f.connect(g); g.connect(master || actx.destination);
+      for (const fr of [415, 520]) { const o = actx.createOscillator(); o.type = 'square'; o.frequency.value = fr; o.connect(f); o.start(); } MG.horn = g; }
+    MG.horn.gain.setTargetAtTime(on && soundOn ? .045 : 0, actx.currentTime, .015);
+  } catch (_) {}
+}
+function ctrlTick(dt, now) {
+  const live = running && !st.crashed && !MAP.open && !GAR.open && !FAT.mode && !renderer.xr.isPresenting;
+  /* klawiatura: E – rozrusznik, Q – PASS, H – klakson (przytrzymaj) */
+  hold('crank', 'key', live && keys.KeyE); hold('pass', 'key', live && keys.KeyQ); hold('horn', 'key', live && keys.KeyH);
+  /* pad: Y krótko – STOP, trzymaj – rozrusznik; X krótko – światła, trzymaj – PASS; LB – klakson */
+  TH('padY', live && PADB.y, now, 300, () => killToggle(), () => hold('crank', 'padY', true), () => hold('crank', 'padY', false));
+  TH('padX', live && PADB.x, now, 300, lightsOnOff, () => hold('pass', 'padX', true), () => hold('pass', 'padX', false));
+  hold('horn', 'pad', live && PADB.lb);
+  /* telefon (widok zza): zapłon – dotknij: STOP / bieg, przytrzymaj: rozrusznik; światła – dotknij: mignięcie drogowymi, przytrzymaj: tryb */
+  TH('ign', live && PTR.ign, now, 300, () => killToggle(), () => { if (!ENG.run && !st.engine) ENG.run = true; hold('crank', 'ign', true); }, () => hold('crank', 'ign', false));
+  TH('lt', live && PTR.lt, now, 450, () => { if (lightMode < 2) LIGHT.flashT = .45; }, () => setLights((lightMode + 1) % 3), null);
+  if (!live) { for (const k in HOLD) for (const s in HOLD[k]) if (s !== 'vr') HOLD[k][s] = false; }
+  LIGHT.flashT = Math.max(0, LIGHT.flashT - dt);
+  /* rozrusznik */
+  if (st.engine) ENG.run = true;
+  const want = held('crank') && running && !st.crashed && !FAT.mode;
+  if (want && !ENG.was && !st.engine) { if (!ENG.run) note('Wyłącznik STOP – przestaw na bieg'); else if (st.fuel <= 0) note('Bak jest pusty'); }
+  ENG.was = want;
+  ENG.cranking = want && !st.engine && ENG.run && st.fuel > 0;
+  if (ENG.cranking) {
+    ENG.crank += dt; ENG.chugT -= dt; if (ENG.chugT <= 0) { ENG.chugT = .11; chug(); }
+    if (ENG.crank >= ENG.need) { ENG.crank = 0; ENG.need = .6 + Math.random() * .4; if (Math.random() < startP()) { st.engine = true; st.rpm = 0; st.dry = false; hudT = 1; } }
+  } else { ENG.crank = 0; ENG.need = .8; }
+  hornSound(held('horn') && !MAP.open && !GAR.open);
+  /* telefon: kolory przycisków */
+  { const b = $('bIgn'); b.classList.toggle('on', st.engine); b.classList.toggle('stop', !ENG.run); b.classList.toggle('crank', ENG.cranking);
+    $('bLights').className = 'glass l' + lightEff(); $('bHorn').classList.toggle('on', held('horn'));
+    const ph = (BLINK.t * 1.5) % 1 < .5; for (const e of document.querySelectorAll('#blk button')) { const d = +e.dataset.b; e.classList.toggle('on', d ? BLINK.d === d || (hazard && ph) : hazard); } }
+  drawMG();
+}
+/* ===== rysunek manetek (płótna 360×288, regiony w tych współrzędnych) ===== */
+function mgLamp(g, x, y, s, col, hi) { glyph(g, x, y, s, col, gLamp(hi)); }
+function mgRun(g, x, y, r, col, cross) { runSym(g, x, y, r, col, cross); }
+function mgBtn(g, x, y, w, h, fill, r = 10) { g.fillStyle = '#050607'; rrect(g, x - 3, y - 3, w + 6, h + 6, r + 2); g.fill(); g.fillStyle = fill; rrect(g, x, y, w, h, r); g.fill(); }
+function drawMG() {
+  const ph = (BLINK.t * 1.5) % 1 < .5, eff = lightEff();
+  const sig = [ENG.run, st.engine, ENG.cranking, lightMode, LIGHT.hi, eff, held('horn'), held('pass'), BLINK.d, hazard, (BLINK.d || hazard) && ph].join();
+  if (sig === MG.sig) return; MG.sig = sig;
+  const DIM = 'rgba(255,255,255,.28)', GRN = '#46d27a', BLU = '#4aa3ff', RED = '#ff4a32', ORG = '#ff9a2a';
+  /* lewa manetka */
+  { const g = mgLCv.getContext('2d'); g.clearRect(0, 0, 360, 288); g.fillStyle = '#16191b'; rrect(g, 0, 0, 360, 288, 34); g.fill();
+    const R = mgL.userData.R = [];
+    /* PASS */
+    mgBtn(g, 16, 14, 96, 60, held('pass') ? '#55606a' : '#33383c'); g.fillStyle = held('pass') ? BLU : '#d8dde0'; g.font = '800 26px "Barlow Condensed", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('PASS', 64, 45);
+    R.push({ x: 16, y: 14, w: 96, h: 60, hold: 'pass' });
+    /* drogowe / mijania – kołyska */
+    mgBtn(g, 136, 14, 70, 110, '#2b2f33'); g.fillStyle = '#3c4248'; rrect(g, 136, LIGHT.hi ? 14 : 69, 70, 55, 10); g.fill();
+    mgLamp(g, 262, 42, 46, lightMode && LIGHT.hi ? BLU : DIM, true); mgLamp(g, 262, 98, 46, lightMode && !LIGHT.hi ? GRN : DIM, false);
+    R.push({ x: 136, y: 14, w: 160, h: 55, fn: () => { if (!LIGHT.hi) hiLo(); } }, { x: 136, y: 69, w: 160, h: 55, fn: () => { if (LIGHT.hi) hiLo(); } });
+    /* kierunkowskazy – suwak */
+    mgBtn(g, 16, 142, 222, 64, '#2f3438'); g.fillStyle = '#4a5056'; rrect(g, 110 + (BLINK.d || 0) * 34, 146, 34, 56, 6); g.fill();
+    const lOn = (BLINK.d < 0 || hazard) && ph, rOn = (BLINK.d > 0 || hazard) && ph;
+    g.fillStyle = lOn ? GRN : BLINK.d < 0 ? 'rgba(70,210,122,.45)' : DIM; g.beginPath(); g.moveTo(30, 174); g.lineTo(64, 154); g.lineTo(64, 194); g.closePath(); g.fill();
+    g.fillStyle = rOn ? GRN : BLINK.d > 0 ? 'rgba(70,210,122,.45)' : DIM; g.beginPath(); g.moveTo(224, 174); g.lineTo(190, 154); g.lineTo(190, 194); g.closePath(); g.fill();
+    R.push({ x: 16, y: 142, w: 74, h: 64, fn: () => setBlink(-1) }, { x: 90, y: 142, w: 74, h: 64, fn: () => { BLINK.d = 0; } }, { x: 164, y: 142, w: 74, h: 64, fn: () => setBlink(1) });
+    /* awaryjne */
+    mgBtn(g, 258, 142, 86, 64, hazard && ph ? '#e2562a' : '#b8241f'); g.strokeStyle = '#fff'; g.lineWidth = 4; g.lineJoin = 'round'; g.beginPath(); g.moveTo(301, 154); g.lineTo(323, 194); g.lineTo(279, 194); g.closePath(); g.stroke();
+    R.push({ x: 258, y: 142, w: 86, h: 64, fn: toggleHazard });
+    /* klakson */
+    mgBtn(g, 16, 222, 328, 54, held('horn') ? '#5a636b' : '#3a3f44', 16); g.fillStyle = '#d8dde0'; g.beginPath(); g.moveTo(150, 242); g.lineTo(162, 242); g.lineTo(190, 230); g.lineTo(190, 268); g.lineTo(162, 256); g.lineTo(150, 256); g.closePath(); g.fill();
+    g.strokeStyle = '#d8dde0'; g.lineWidth = 3.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(200, 238); g.quadraticCurveTo(210, 249, 200, 260); g.stroke();
+    R.push({ x: 16, y: 222, w: 328, h: 54, hold: 'horn' });
+    mgLTex.needsUpdate = true; }
+  /* prawa manetka */
+  { const g = mgRCv.getContext('2d'); g.clearRect(0, 0, 360, 288); g.fillStyle = '#16191b'; rrect(g, 0, 0, 360, 288, 34); g.fill();
+    const R = mgR.userData.R = [];
+    /* ENGINE STOP */
+    mgRun(g, 52, 46, 18, ENG.run ? DIM : RED, true); mgRun(g, 52, 118, 18, ENG.run ? (st.engine ? GRN : '#d8dde0') : DIM, false);
+    g.fillStyle = '#050607'; g.fillRect(100, 10, 92, 146); g.fillStyle = '#b81d17'; g.fillRect(105, 15, 82, 136);
+    g.fillStyle = 'rgba(0,0,0,.38)'; g.fillRect(105, ENG.run ? 83 : 15, 82, 68); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(105, ENG.run ? 15 : 83, 82, 3);
+    g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; for (let i = 1; i < 10; i++) { const y = 15 + 136 * i / 10; g.beginPath(); g.moveTo(112, y); g.lineTo(180, y); g.stroke(); }
+    R.push({ x: 16, y: 10, w: 180, h: 73, fn: () => killToggle(false) }, { x: 16, y: 83, w: 180, h: 73, fn: () => killToggle(true) });
+    /* światła wł. / wył. */
+    mgBtn(g, 222, 14, 54, 120, '#2b2f33'); g.fillStyle = '#3c4248'; rrect(g, 222, lightMode ? 14 : 74, 54, 60, 10); g.fill();
+    mgLamp(g, 316, 44, 40, lightMode ? GRN : DIM, false); g.strokeStyle = lightMode ? DIM : '#d8dde0'; g.lineWidth = 4; g.beginPath(); g.arc(316, 104, 13, 0, Math.PI * 2); g.stroke();
+    R.push({ x: 210, y: 14, w: 140, h: 60, fn: () => { if (!lightMode) lightsOnOff(); } }, { x: 210, y: 74, w: 140, h: 60, fn: () => { if (lightMode) lightsOnOff(); } });
+    /* rozrusznik */
+    mgBtn(g, 100, 176, 244, 98, ENG.cranking ? '#c8ced3' : '#9aa0a6', 18);
+    const sc = ENG.cranking ? '#1c5a2e' : '#2a2e31'; g.strokeStyle = sc; g.lineWidth = 5; g.beginPath(); g.arc(222, 225, 28, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = sc; g.beginPath(); g.moveTo(227, 203); g.lineTo(211, 228); g.lineTo(223, 228); g.lineTo(216, 248); g.lineTo(234, 220); g.lineTo(222, 220); g.closePath(); g.fill();
+    R.push({ x: 100, y: 176, w: 244, h: 98, hold: 'crank' });
+    mgRTex.needsUpdate = true; }
+}
+function mgHit(mesh, uv) { const x = uv.x * 360, y = (1 - uv.y) * 288; for (const r of mesh.userData.R || []) if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return r; return null; }
+function mgPlace() {
+  const s = MG.size; for (const [m, sd] of [[mgL, 1], [mgR, -1]]) { m.scale.setScalar(s); m.position.set(sd * (.25 + .075 * s), 1.2 - .02 * (s - 1), -.02); }
+  $('mgSizeV').textContent = Math.round(s * 100) + '%'; $('mgZoomV').textContent = Math.round(MG.zoom * 100) + '%';
+}
+$('mgSize').value = Math.round(MG.size * 100); $('mgZoom').value = Math.round(MG.zoom * 100);
+$('mgSize').addEventListener('input', e => { MG.size = +e.target.value / 100; setPref('mgSize', e.target.value); mgPlace(); });
+$('mgZoom').addEventListener('input', e => { MG.zoom = +e.target.value / 100; setPref('mgZoom', e.target.value); mgPlace(); });
+mgPlace();
 function updateCamera(dt) {
   if (renderer.xr.isPresenting) { updateVRCam(); return; }
   if (dragId === null && performance.now() - lastCamT > 1800) camOff *= Math.exp(-dt * 1.8);
   const sp = Math.abs(st.v), shake = st.rumble ? .006 : st.off && !st.air ? Math.min(.05, sp * .002) : 0;
   if (fpv && !st.crashed) {
     bike.updateMatrixWorld(true);
-    camera.position.copy(body.localToWorld(V.set(0, 1.56, .1)));
+    camera.position.copy(body.localToWorld(V.set(0, 1.56 - MG.zoom * .22, .1 + MG.zoom * .32)));
     camera.position.x += (Math.random() - .5) * shake; camera.position.y += (Math.random() - .5) * shake;
     camera.rotation.set(st.pitch * .8 - .17 - (camPitch - .26) * .8, st.yaw + Math.PI + camOff, -(st.lean + st.wLean) * .75, 'YXZ');
     const f = 72 + Math.min(sp, 50) * .3; if (Math.abs(camera.fov - f) > .05) { camera.fov += (f - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); }
@@ -3464,7 +3595,7 @@ function readVR(dt) {
   const A = edge('A', val(RC_, 4) > .5), B = edge('B', val(RC_, 5) > .5), X = edge('X', val(LC_, 4) > .5);
   if (st.crashed) { if ((A || X) && st.crashT > 1.6) restart(); }
   else { if (A) setLights((lightMode + 1) % 3); if (X) resetNear(); }
-  const Y = edge('Y', val(LC_, 5) > .5); if (Y && !st.crashed) toggleEngine(); vr.tank = val(LC_, 1) > .5;
+  TH('vrY', !st.crashed && val(LC_, 5) > .5, performance.now(), 300, () => killToggle(), () => { ENG.run = true; hold('crank', 'vr', true); }, () => hold('crank', 'vr', false)); vr.tank = val(LC_, 1) > .5;
   if (B) setVrLean(!vr.lean);
   const buzz = (src, a, ms) => { try { const h = src && src.gamepad.hapticActuators && src.gamepad.hapticActuators[0]; if (h) h.pulse(a, ms); } catch (_) {} };
   vr.hapT -= dt;
@@ -3529,7 +3660,7 @@ function frame(now) {
   document.body.classList.toggle('absOn', st.absT > 0);
   mThr.style.width = (thr * 100) + '%'; mBrk.style.width = (brk * 100) + '%'; vr.thr = thr; vr.brk = brk;
   st.tankHold = !!(keys.KeyT || ACT.kt || tankTouch || PADB.tank || (renderer.xr.isPresenting && vr.tank));
-  if (st.tankHold && st.pump && st.engine && Math.abs(st.v) < .5) st.engine = false; /* tankowanie samo gasi silnik */
+  if (st.tankHold && st.pump && st.engine) { if (!ACT.tw) note('Wyłącz silnik'); ACT.tw = true; st.tankHold = false; } else if (!st.tankHold) ACT.tw = false; /* tankowanie tylko przy zgaszonym silniku */
   { const gi = gearInfo(st.v), tg = !st.engine || st.crashed ? 0 : Math.abs(st.v) < .5 ? 1300 + thr * 2600 : 1600 + gi.r * 8400 + (st.over > .05 && thr > .3 ? 1500 : 0);
     st.rpm += (tg - st.rpm) * Math.min(1, dt * (st.engine ? 7 : 2.5)); st.lphS += (st.lph - st.lphS) * Math.min(1, dt * 3); }
   if (running && !st.engine && !st.crashed && thr > .3 && hintT <= 0 && !st.pump) { hintT = 4; note(st.fuel > 0 ? 'Silnik wyłączony' : 'Bak jest pusty.'); }
@@ -3543,10 +3674,10 @@ function frame(now) {
   body.position.y = st.susp;
   fork.rotation.y = -st.steer * (.45 - .35 * sstep(3, 20, Math.abs(st.v)));
   wheelR.rotation.x = wheelF.rotation.x = st.wr;
-  { const lf = DMG.lights <= 0 ? 0 : clamp(DMG.lights / 50, .25, 1) * (DMG.lights < 30 && Math.random() < .08 ? .2 : 1); headL.intensity = HEAD_I[lightMode][0] * lf; headH.intensity = HEAD_I[lightMode][1] * lf; }
+  { const lf = DMG.lights <= 0 ? 0 : clamp(DMG.lights / 50, .25, 1) * (DMG.lights < 30 && Math.random() < .08 ? .2 : 1); const le = lightEff(); headL.intensity = HEAD_I[le][0] * lf; headH.intensity = HEAD_I[le][1] * lf; mLamp.emissiveIntensity = le ? 3 : .3; }
   mTail.emissiveIntensity = .6 + nightF * 1.5 + brk * 3;
   sun.position.copy(bike.position).addScaledVector(sunL, 150); sun.target.position.copy(bike.position);
-  blinkTick(dt); logTick(); jobBeams(); fatigueVisual(); applySky(); updateCamera(dt); camera.getWorldPosition(camW); updateDeco(dt); updatePrecip(dt); updateHud(dt); updateAudio(thr);
+  blinkTick(dt); ctrlTick(dt, performance.now()); logTick(); jobBeams(); fatigueVisual(); applySky(); updateCamera(dt); camera.getWorldPosition(camW); updateDeco(dt); updatePrecip(dt); updateHud(dt); updateAudio(thr);
   if (renderer.xr.isPresenting) renderer.render(scene, camera); else composer.render(dt);
 }
 addEventListener('resize', () => { if (renderer.xr.isPresenting) return; renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
