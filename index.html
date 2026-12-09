@@ -2087,7 +2087,7 @@ $('bReset').addEventListener('click', () => { resetNear(); openMap(false); });
 $('bLights').addEventListener('click', () => setLights((lightMode + 1) % 3));
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v50', GAME_SEMVER = '0.23.13';
+const GAME_VER = 'v51', GAME_SEMVER = '0.23.14';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2300,10 +2300,10 @@ function noteKind(t) {
   const lv = /💥|Zderzenie|czerwonym|STOP|rozbity|przepadł|Spóźnienie|zgasł|Brak pieniędzy|pusty|Zasypiasz|zaśniesz|nieudana|Brak paliwa/.test(t) ? 'red'
     : /Rezerwa|ucierpiał|senny|Kleją|zmęczony|Zatrzymaj|Za mało|Nie udało|Brak stacji|nierozpoznany|Brak zgody|nie odpowiada|nie pozwala|Zjedź|wyłączony/.test(t) ? 'amb'
     : /Meta!|Przyjęto|Dostarcz|Odebran|Wyspany|Dotarłeś|\+\d|Start!|Zapłacono|Punkt \d|podłączony/.test(t) ? 'ok' : 'inf';
-  const m = t.match(/^(\p{Extended_Pictographic}️?)\s*/u);
-  const ic = m ? m[1] : /paliw|Bak|Rezerwa|tank/i.test(t) ? '⛽' : /zmęcz|senny|Kleją|Zasypiasz|zaśniesz|drzem|kaw[ay]|Wyspany|wypocz|sen\b/i.test(t) ? '😴'
-    : /zleceni|ładun|Próba|Punkt|Meta|Start!|Przyjęto|Dostar|Odebr|Spóźnienie/.test(t) ? '📦' : /czerwonym|STOP/.test(t) ? '🚦' : /celu|trasy|stacji w pobliżu/.test(t) ? '🧭' : /[Ss]ilnik/.test(t) ? '🔑' : 'ℹ️';
-  return { lv, ic, t: m ? t.slice(m[0].length) : t };
+  const m = t.match(/^(\p{Extended_Pictographic})\uFE0F?\s*/u), E = { '💥': 'warn', '🎮': 'pad', '📦': 'pkg', '⛽': 'pump' };
+  const ic = m && E[m[1]] ? E[m[1]] : /Zderzenie|kolizj/i.test(t) ? 'warn' : /paliw|Bak|Rezerwa|tank/i.test(t) ? 'pump' : /zmęcz|senny|Kleją|Zasypiasz|zaśniesz|drzem|kaw[ay]|Wyspany|wypocz|sen\b/i.test(t) ? 'cup'
+    : /Próba|Punkt|Meta|Start!/.test(t) ? 'watch' : /zleceni|ładun|Przyjęto|Dostar|Odebr|Spóźnienie/.test(t) ? 'pkg' : /czerwonym|STOP/.test(t) ? 'traffic' : /celu|trasy|stacji w pobliżu/.test(t) ? 'flag' : /[Ss]ilnik/.test(t) ? 'power' : /[Pp]ad/.test(t) ? 'pad' : 'info';
+  return { lv, ic, t: (m ? t.slice(m[0].length) : t).replace(/\p{Extended_Pictographic}\uFE0F?\s?/gu, '') };
 }
 function noteDing(lv) {
   if (lv === 'inf' || !actx || !soundOn || actx.state !== 'running') return;
@@ -2328,6 +2328,37 @@ const P_PUMP = new Path2D('M4 4.5A1.5 1.5 0 0 1 5.5 3h7A1.5 1.5 0 0 1 14 4.5V21H
 const P_WRENCH = new Path2D('M14.7 6.3a4.2 4.2 0 0 0-5.5 5.5L2.8 18.2l3 3 6.4-6.4a4.2 4.2 0 0 0 5.5-5.5l-2.7 2.7-2.4-.6-.6-2.4z');
 const P_LAMP = new Path2D('M13 5c4.5 0 8.5 3 8.5 7s-4 7-8.5 7c-1.3 0-2-3-2-7s.7-7 2-7z');
 const P_CUP = new Path2D('M3.5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z'), P_CUPS = new Path2D('M15.5 10.5h1.5a2.5 2.5 0 0 1 0 5h-1.5M7.5 2.5c-1 1.5 1 2.5 0 4.5M11.5 2.5c-1 1.5 1 2.5 0 4.5M3 21.5h15');
+const ICO = Object.fromEntries(Object.entries({
+  pump: 'M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10M14 8h1.5a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3',
+  pkg: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5M8 5.3l8 4.5',
+  house: 'M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6',
+  egg: 'M12 21c-4 0-6.5-2.8-6.5-6.8C5.5 9.5 8.5 3 12 3s6.5 6.5 6.5 11.2c0 4-2.5 6.8-6.5 6.8z',
+  watch: 'M5 13a7 7 0 1 0 14 0a7 7 0 1 0-14 0M12 13V9.5M10 2.5h4M12 2.5V6M18 7l1.5-1.5',
+  wrench: 'M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8z',
+  cup: 'M3.5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM15.5 10.5h1.5a2.5 2.5 0 0 1 0 5h-1.5M7.5 2.5c-1 1.5 1 2.5 0 4.5M11.5 2.5c-1 1.5 1 2.5 0 4.5M3 21.5h15',
+  bed: 'M3 6v13M3 15h18M21 19v-7a3 3 0 0 0-3-3h-7v6M5 11a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+  moon: 'M12 3a6 6 0 0 0 9 9a9 9 0 1 1-9-9zM16 3h4l-4 4h4',
+  power: 'M7 6a7.75 7.75 0 1 0 10 0M12 4v8',
+  map: 'M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13',
+  grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  warn: 'M12 3.5L2.5 20h19zM12 10v4.5M12 17.2v.01',
+  traffic: 'M8 2.5h8v19H8zM12 7v.01M12 12v.01M12 17v.01',
+  flag: 'M5 21V4M5 4h12l-2.5 4.5L17 13H5',
+  info: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 8v.01M11 12h1v4.5h1',
+  pad: 'M6 8h12a4 4 0 0 1 4 4v1.5a3.5 3.5 0 0 1-6.3 2.1L14.5 14h-5l-1.2 1.6A3.5 3.5 0 0 1 2 13.5V12a4 4 0 0 1 4-4zM7 10.5v3M5.5 12h3M16 11v.01M18 13v.01'
+}).map(([k, v]) => [k, new Path2D(v)]));
+function icon(g, x, y, s, col, k, lw = 2) { g.save(); g.translate(x - s / 2, y - s / 2); g.scale(s / 24, s / 24); g.strokeStyle = col; g.lineWidth = lw; g.lineCap = g.lineJoin = 'round'; g.stroke(ICO[k] || ICO.info); g.restore(); }
+/* etykieta na mapie: ikonka + tekst, ramka dopasowana do treści */
+function chip(g, F, x, y, h, k, t, bg, fg, right, maxW) {
+  g.font = F('700 27px'); const is = k ? 26 : 0, pad = 14, gap = k ? 8 : 0; let tt = t;
+  while (tt.length > 3 && is + gap + g.measureText(tt).width + pad * 2 > maxW) tt = tt.slice(0, -2).trimEnd() + '…';
+  if (tt !== t && !tt.endsWith('…')) tt += '…';
+  const w = Math.ceil(is + gap + g.measureText(tt).width + pad * 2), x0 = right ? x - w : x;
+  g.fillStyle = bg; rrect(g, x0, y, w, h, 10); g.fill();
+  if (k) icon(g, x0 + pad + is / 2, y + h / 2, is, fg, k, 2.2);
+  g.fillStyle = fg; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(tt, x0 + pad + is + gap, y + h / 2 + 1); g.textBaseline = 'alphabetic';
+  return [x0, w];
+}
 function glyph(g, x, y, s, col, draw) { g.save(); g.translate(x - s / 2, y - s / 2); g.scale(s / 24, s / 24); g.fillStyle = g.strokeStyle = col; g.lineWidth = 2; g.lineCap = g.lineJoin = 'round'; draw(g); g.restore(); }
 const gEngine = g => g.fill(P_ENGINE);
 const gPump = g => { g.fill(P_PUMP, 'evenodd'); g.stroke(P_HOSE); };
@@ -2353,14 +2384,14 @@ function wrapLines(g, t, w, max) {
   if (out.length > max) { out.length = max; let l = out[max - 1]; while (g.measureText(l + '…').width > w && l.length > 2) l = l.slice(0, -1); out[max - 1] = l + '…'; }
   return out;
 }
-const ACT_DEF = [['bTank', '⛽', '#f0c23c', '#1b1b1b'], ['bJob', '📦', '#2b9d55'], ['bRepair', '🔧', '#2f7df6'], ['bCoffee', '☕', '#965f37'], ['bMotel', '🛏️', '#5c48aa'], ['bNap', '😴', '#465a96'], ['bEngine', '🔑', null]];
+const ACT_DEF = [['bTank', 'pump'], ['bJob', 'pkg'], ['bRepair', 'wrench'], ['bCoffee', 'cup'], ['bMotel', 'bed'], ['bNap', 'moon'], ['bEngine', 'power']];
 function actItems() {
   if (!ACT.show) return [];
-  if (ACT.peek) return [{ t: 'Akcje', ic: '◀', col: '#2b3a40', fn: () => { ACT.peek = false; } }];
+  if (ACT.peek) return [{ t: 'Akcje', ic: 'grid', fn: () => { ACT.peek = false; } }];
   const L = [];
-  for (const [id, ic, col, ink] of ACT_DEF) { const b = $(id); if (!b || b.hidden) continue;
-    L.push({ t: id === 'bTank' ? 'Tankuj (trzymaj)' : b.textContent, ic, col: col || (st.engine ? '#c8402c' : '#2b9d55'), ink, tank: id === 'bTank', fn: id === 'bTank' ? null : () => b.click() }); }
-  L.push({ t: 'Mapa', ic: '🗺️', col: '#2b3a40', fn: () => { ACT.peek = true; } });
+  for (const [id, ic] of ACT_DEF) { const b = $(id); if (!b || b.hidden) continue;
+    L.push({ t: id === 'bTank' ? 'Tankuj (trzymaj)' : b.textContent, ic, on: id === 'bEngine' && st.engine, tank: id === 'bTank', fn: id === 'bTank' ? null : () => b.click() }); }
+  L.push({ t: 'Mapa', ic: 'map', fn: () => { ACT.peek = true; } });
   return L;
 }
 function drawDash() {
@@ -2383,7 +2414,7 @@ function drawDash() {
   g.font = F('800 96px'); g.fillText(st.v < -.3 ? 'R' : Math.abs(st.v) < .5 ? 'N' : gearInfo(st.v).g, 24, 238);
   g.font = F('500 28px'); g.fillText((st.rpm / 1000).toFixed(1) + ' tys.', 24, 274);
   const f = st.fuel / FUEL.cap, low = st.fuel < 2;
-  g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(500, 120, 40, 170); g.fillStyle = low ? '#ff4a32' : '#f5c542'; g.fillRect(500, 120 + 170 * (1 - f), 40, 170 * f);
+  { const S = 10, sh = (170 - (S - 1) * 4) / S; for (let i = 0; i < S; i++) { g.fillStyle = f * S > i + .15 ? (low ? '#ff4a32' : '#c3cdd2') : 'rgba(255,255,255,.09)'; g.fillRect(500, 290 - (i + 1) * sh - i * 4, 40, sh); } }
   g.fillStyle = '#eaf6ff'; g.font = F('600 22px'); g.textAlign = 'center'; g.fillText(st.fuel.toFixed(1) + ' l', 520, 318);
   if (BLINK.d && (BLINK.t * 1.5) % 1 < .5) { g.fillStyle = '#46d27a'; const ar = (x, d) => { g.beginPath(); g.moveTo(x + (d < 0 ? 0 : 34), 158); g.lineTo(x + (d < 0 ? 34 : 0), 138); g.lineTo(x + (d < 0 ? 34 : 0), 178); g.closePath(); g.fill(); }; ar(BLINK.d < 0 ? 414 : 456, BLINK.d); }
   if (MOD.slow) { g.textAlign = 'left'; g.font = F('600 22px'); g.fillStyle = MOD.act ? '#f5c542' : 'rgba(234,246,255,.55)'; g.fillText('maks. ' + MOD.spd, 408, 222); }
@@ -2408,19 +2439,13 @@ function drawDash() {
   const reg = (x, y, w, h, fn, tank) => DH.push({ x: mx + x, y: my + y, w, h, fn, tank });
   if (ACT.show && !ACT.peek) {
     g.fillStyle = '#141c20'; g.fillRect(0, 0, mw, mh);
-    g.font = F('600 25px'); g.fillStyle = 'rgba(234,246,255,.85)'; g.textAlign = 'left';
-    const hl = wrapLines(g, ACT.msg, mw - 24, 2); hl.forEach((l, i) => g.fillText(l, 12, 30 + i * 27));
-    const top = hl.length > 1 ? 70 : 46, its = ACT.items, n = its.length, rows = Math.ceil(n / 2), gap = 8, bh = Math.min(118, (mh - top - 8 - gap * (rows - 1)) / rows), bw = (mw - 16 - gap) / 2;
+    const top = 8, its = ACT.items, n = its.length, rows = Math.ceil(n / 2), gap = 8, bh = (mh - top - 8 - gap * (rows - 1)) / rows, bw = (mw - 16 - gap) / 2;
     its.forEach((it, i) => {
       const span = i === n - 1 && n % 2, x = 8 + (i % 2) * (bw + gap), y = top + Math.floor(i / 2) * (bh + gap), w = span ? mw - 16 : bw;
-      const hold = it.tank && st.tankHold;
-      g.globalAlpha = hold ? 1 : .9; g.fillStyle = it.col; rrect(g, x, y, w, bh, 12); g.fill(); g.globalAlpha = 1;
-      if (hold) { g.strokeStyle = '#fff'; g.lineWidth = 3; rrect(g, x + 1.5, y + 1.5, w - 3, bh - 3, 11); g.stroke(); }
-      if (PADB.act && i === ACT.sel && document.body.classList.contains('padUI')) { g.strokeStyle = '#ffd84a'; g.lineWidth = 5; rrect(g, x + 2.5, y + 2.5, w - 5, bh - 5, 10); g.stroke(); }
-      const lab = (isTouch ? '' : (i + 1) + '  ') + it.ic + ' ' + it.t; let fs = 30, L = [lab];
-      for (; fs >= 24; fs--) { g.font = F('800 ' + fs + 'px'); if (g.measureText(lab).width <= w - 16) break; }
-      if (fs < 24) for (fs = 27; fs >= 18; fs--) { g.font = F('800 ' + fs + 'px'); L = wrapLines(g, lab, w - 14, 2); if (L.every(l => g.measureText(l).width <= w - 14) && !L[L.length - 1].endsWith('…')) break; }
-      g.fillStyle = it.ink || '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; L.forEach((l, j) => g.fillText(l, x + w / 2, y + bh / 2 + 1 + (j - (L.length - 1) / 2) * fs * 1.05)); g.textBaseline = 'alphabetic';
+      const hold = it.tank && st.tankHold, sel = PADB.act && i === ACT.sel && document.body.classList.contains('padUI');
+      g.fillStyle = hold ? '#4a5a62' : '#222d33'; rrect(g, x, y, w, bh, 12); g.fill();
+      g.strokeStyle = sel ? '#fff' : 'rgba(255,255,255,.14)'; g.lineWidth = sel ? 5 : 2; rrect(g, x + g.lineWidth / 2, y + g.lineWidth / 2, w - g.lineWidth, bh - g.lineWidth, 11); g.stroke();
+      icon(g, x + w / 2, y + bh / 2, Math.min(64, bh * .62), it.on ? '#ff6a52' : '#eaf2f5', it.ic, 1.9);
       reg(x, y, w, bh, it.fn, it.tank);
     });
   } else {
@@ -2434,29 +2459,27 @@ function drawDash() {
       turnArrow(g, 36, 31, 50, k, k === 'U' ? '#f5c542' : '#7fb6ff');
       const nt = $('navTxt').textContent; let fs = 28; for (; fs > 20; fs--) { g.font = F('700 ' + fs + 'px'); if (g.measureText(nt).width <= mw - 82) break; } g.fillStyle = '#eaf6ff'; g.textAlign = 'left'; g.fillText(wrapLines(g, nt, mw - 82, 1)[0] || '', 70, 41);
     }
-    if (ACT.show) { g.font = F('800 26px'); const t = '◀ Akcje', w = g.measureText(t).width + 28; g.fillStyle = 'rgba(43,157,85,.92)'; rrect(g, mw - w - 8, navH + 8, w, 44, 10); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(t, mw - w / 2 - 8, navH + 39); reg(mw - w - 8, navH + 8, w, 44, () => { ACT.peek = false; }); }
+    if (ACT.show) { g.fillStyle = 'rgba(16,22,20,.88)'; rrect(g, mw - 70, navH + 8, 62, 56, 10); g.fill(); g.strokeStyle = PADB.act && document.body.classList.contains('padUI') ? '#fff' : 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.stroke(); icon(g, mw - 39, navH + 36, 34, '#eaf2f5', 'grid'); reg(mw - 70, navH + 8, 62, 56, () => { ACT.peek = false; }); }
     /* zlecenie (dotknięcie – aplikacja Zlecenia), stacja i nazwa drogi */
-    { const jl = jobLine(false), y = mh - 98; g.font = F('700 27px'); let t = jl.text; while (g.measureText(t).width > mw - 40 && t.length > 4) t = t.slice(0, -2); if (t !== jl.text) t += '…';
-      const w = Math.min(mw - 16, g.measureText(t).width + 26);
-      g.fillStyle = jl.alert ? 'rgba(200,50,35,.9)' : JOBS.list.length ? 'rgba(34,120,64,.9)' : 'rgba(16,22,20,.8)'; rrect(g, 8, y, w, 42, 10); g.fill();
-      g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(t, 21, y + 30); reg(8, y, w, 42, () => openMap(true, 'jobs')); }
-    { const sd = nextStation(), t = sd == null ? '' : '⛽ ' + ( sd < 950 ? Math.max(0, Math.round(sd / 10) * 10) + ' m' : (sd / 1000).toFixed(1) + ' km'); g.font = F('700 27px'); const w = g.measureText(t).width + 22;
-      if (t) { g.fillStyle = 'rgba(16,22,20,.8)'; rrect(g, 8, mh - 48, w, 40, 10); g.fill(); g.fillStyle = '#f5c542'; g.textAlign = 'left'; g.fillText(t, 19, mh - 19); } }
-    { const rn = curRoad(); g.font = F('700 27px'); const w = g.measureText(rn).width + 22; g.fillStyle = 'rgba(16,22,20,.8)'; rrect(g, mw - w - 8, mh - 48, w, 40, 10); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(rn, mw - w / 2 - 8, mh - 19); }
+    { const jl = jobLine(false), E = { '📦': 'pkg', '🏠': 'house', '🥚': 'egg', '⏱': 'watch' }, em = (jl.text.match(/\p{Extended_Pictographic}/u) || [])[0];
+      const t = jl.text.replace(/\p{Extended_Pictographic}\uFE0F?\s?/gu, '').trim(), [x0, w] = chip(g, F, 8, mh - 100, 44, E[em] || 'pkg', t, jl.alert ? 'rgba(170,40,28,.92)' : JOBS.list.length ? 'rgba(30,104,58,.92)' : 'rgba(16,22,20,.85)', '#fff', false, mw - 16);
+      reg(x0, mh - 100, w, 44, () => openMap(true, 'jobs')); }
+    { const rn = curRoad(), [rx] = chip(g, F, mw - 8, mh - 50, 42, null, rn, 'rgba(16,22,20,.85)', '#fff', true, mw / 2);
+      const sd = nextStation(); if (sd != null) chip(g, F, 8, mh - 50, 42, 'pump', sd < 950 ? Math.max(0, Math.round(sd / 10) * 10) + ' m' : (sd / 1000).toFixed(1) + ' km', 'rgba(16,22,20,.85)', '#eaf2f5', false, rx - 16); }
   }
-  /* powiadomienia (jak w telefonie): najnowsze na górze, najwyżej 2 */
-  { NOTES.list = NOTES.list.filter(n => n.until > now); let y = 8;
-    const BG = { red: ['rgba(110,22,16,.95)', '#ff4a32'], amb: ['rgba(92,66,10,.95)', '#f5c542'], ok: ['rgba(18,74,40,.95)', '#46d27a'], inf: ['rgba(18,28,34,.95)', '#7fb6ff'] };
+  g.restore(); g.textBaseline = 'alphabetic';
+  /* powiadomienia (jak w telefonie): na całą szerokość pod paskiem statusu, najnowsze na górze, najwyżej 2 */
+  { NOTES.list = NOTES.list.filter(n => n.until > now); let y = 70;
+    const AC = { red: '#ff4a32', amb: '#f5c542', ok: '#46d27a', inf: '#9fc4ff' }, BG = { red: 'rgba(78,18,14,.97)', amb: 'rgba(58,46,14,.97)', ok: 'rgba(16,48,30,.97)', inf: 'rgba(20,30,36,.97)' };
     for (const n of [...NOTES.list].reverse()) {
-      g.font = F('600 25px'); const L = wrapLines(g, n.t, mw - 82, 3), h = 22 + L.length * 27, [bg, ac] = BG[n.lv];
+      g.font = F('700 34px'); const L = wrapLines(g, n.t, W_ - 32 - 110, 2), h = 24 + L.length * 40, ac = AC[n.lv];
       const a = Math.min(1, (n.until - now) / 300), sl = Math.min(1, (now - n.born) / 220); g.globalAlpha = Math.max(0, a);
       const yy = y - (1 - sl) * (h + 8);
-      g.fillStyle = bg; rrect(g, 8, yy, mw - 16, h, 10); g.fill(); g.fillStyle = ac; g.fillRect(8, yy + 6, 6, h - 12);
-      g.font = F('500 30px'); g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(n.ic, 44, yy + 40);
-      g.font = F('600 25px'); g.textAlign = 'left'; L.forEach((l, i) => g.fillText(l, 68, yy + 34 + i * 27));
-      g.globalAlpha = 1; reg(8, yy, mw - 16, h, () => { n.until = 0; }); y += h + 8;
+      g.fillStyle = BG[n.lv]; rrect(g, 16, yy, W_ - 32, h, 12); g.fill(); g.fillStyle = ac; g.fillRect(16, yy + 8, 7, h - 16);
+      icon(g, 66, yy + h / 2, 44, ac, n.ic, 2.1);
+      g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; L.forEach((l, i) => g.fillText(l, 108, yy + h / 2 + 2 + (i - (L.length - 1) / 2) * 40)); g.textBaseline = 'alphabetic';
+      g.globalAlpha = 1; DH.push({ x: 16, y: yy, w: W_ - 32, h, fn: () => { n.until = 0; } }); y += h + 8;
     } }
-  g.restore(); g.textBaseline = 'alphabetic';
   /* czerwona ramka przy groźnym powiadomieniu / zderzeniu */
   if (now < NOTES.flash && ((now / 150) | 0) % 2 === 0) { g.strokeStyle = '#ff4a32'; g.lineWidth = 10; g.strokeRect(5, 5, W_ - 10, H_ - 10); }
   dtex.needsUpdate = true;
@@ -2498,7 +2521,7 @@ function updateHud(dt) {
     $('bRepair').hidden = !atPad; $('bEngine').hidden = atPad && !atPump && st.engine;
     $('bCoffee').hidden = $('bMotel').hidden = !shop; $('bNap').hidden = atPad || st.engine || !stopped;
     $('bCoffee').textContent = 'Kawa ' + zl(CFG.coffee); $('bMotel').textContent = 'Motel ' + zl(CFG.motel);
-    $('bTank').hidden = !(atPump && !st.engine);
+    $('bTank').hidden = !atPump;
     $('bJob').hidden = !jh.length;
     if (jh.length) { const np = jh.filter(a => a.act === 'pick').length, nd = jh.length - np; $('bJob').textContent = np && nd ? 'Odbierz i dostarcz' : np ? 'Odbierz ładunek' + (np > 1 ? ' (' + np + ')' : '') : 'Dostarcz' + (nd > 1 ? ' (' + nd + ')' : ''); }
     $('bEngine').textContent = st.engine ? 'Wyłącz silnik' : 'Uruchom silnik'; $('bEngine').classList.toggle('off', st.engine);
@@ -3471,6 +3494,7 @@ function frame(now) {
   document.body.classList.toggle('absOn', st.absT > 0);
   mThr.style.width = (thr * 100) + '%'; mBrk.style.width = (brk * 100) + '%'; vr.thr = thr; vr.brk = brk;
   st.tankHold = !!(keys.KeyT || ACT.kt || tankTouch || PADB.tank || (renderer.xr.isPresenting && vr.tank));
+  if (st.tankHold && st.pump && st.engine && Math.abs(st.v) < .5) st.engine = false; /* tankowanie samo gasi silnik */
   { const gi = gearInfo(st.v), tg = !st.engine || st.crashed ? 0 : Math.abs(st.v) < .5 ? 1300 + thr * 2600 : 1600 + gi.r * 8400 + (st.over > .05 && thr > .3 ? 1500 : 0);
     st.rpm += (tg - st.rpm) * Math.min(1, dt * (st.engine ? 7 : 2.5)); st.lphS += (st.lph - st.lphS) * Math.min(1, dt * 3); }
   if (running && !st.engine && !st.crashed && thr > .3 && hintT <= 0 && !st.pump) { hintT = 4; note(st.fuel > 0 ? 'Silnik wyłączony – uruchom go (E, Y na padzie albo kontrolka silnika na ekranie).' : 'Bak jest pusty.'); }
