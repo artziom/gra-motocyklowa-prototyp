@@ -405,6 +405,9 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <div class="seg"><button id="gpsColor" class="on">Kolorowa</button><button id="gpsDark">Przezroczysta – tylko drogi</button></div>
       <label>Widok</label>
       <div class="seg"><button id="vEyes" class="on">Z oczu</button><button id="vBack">Zza motocykla</button></div></div>
+      <div class="grp"><label>Powiadomienia na ekranie motocykla</label>
+      <label class="mgrow">Zwykłe <input type="range" id="noteN" min="1" max="20" step="1"> <b id="noteNV"></b></label>
+      <label class="mgrow">Ważne (czerwone) <input type="range" id="noteR" min="1" max="20" step="1"> <b id="noteRV"></b></label></div>
       <div class="grp"><label>Głośność <b id="volLab">100%</b><input type="range" id="volSl" min="0" max="100" step="5" value="100"></label>
       <label class="chk"><input type="checkbox" id="fsChk"> Pełny ekran</label>
       <label class="chk tonly"><input type="checkbox" id="fpvBtnChk"> Przyciski zapłonu, świateł, klaksonu i kierunkowskazów w widoku z oczu</label>
@@ -2122,7 +2125,7 @@ for (const [id, k] of [['bIgn', 'ign'], ['bLights', 'lt'], ['bHorn', 'horn'], ['
 for (const b of document.querySelectorAll('#blk button')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = +b.dataset.b; if (d) setBlink(d); else toggleHazard(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v58', GAME_SEMVER = '0.24.3';
+const GAME_VER = 'v59', GAME_SEMVER = '0.24.4';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2351,10 +2354,12 @@ function noteDing(lv) {
     F.forEach((fr, i) => { const o = actx.createOscillator(), g = actx.createGain(), s = t0 + i * .13; o.type = 'sine'; o.frequency.value = fr; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.07, s + .012); g.gain.exponentialRampToValueAtTime(.0005, s + .24); o.connect(g); g.connect(master || actx.destination); o.start(s); o.stop(s + .26); });
   } catch (_) {}
 }
+/* czas powiadomień na ekranie motocykla (Ustawienia): zwykłe / czerwone, 1–20 s; domyślnie 5 i 8 s (decyzja Artura 10.12) */
+const NOTE_T = { n: +pref('noteN', '5'), r: +pref('noteR', '8') };
 function dashNote(t, ms) {
-  const now = performance.now(), same = NOTES.list.find(n => n.raw === t);
-  if (same) { same.until = now + ms; return; }
-  const k = noteKind(t); NOTES.list.push(Object.assign(k, { raw: t, born: now, until: now + ms }));
+  const now = performance.now(), same = NOTES.list.find(n => n.raw === t), dur = lv => (lv === 'red' ? NOTE_T.r : NOTE_T.n) * 1000;
+  if (same) { same.until = now + dur(same.lv); return; }
+  const k = noteKind(t); NOTES.list.push(Object.assign(k, { raw: t, born: now, until: now + dur(k.lv) }));
   while (NOTES.list.length > 2) NOTES.list.shift();
   if (k.lv === 'red') NOTES.flash = now + 900;
   noteDing(k.lv); hudT = 1;
@@ -2679,6 +2684,11 @@ for (const [id, k, key] of [['mgSize', 'size', 'mgS'], ['mgZoom', 'zoom', 'mgZ']
   $(id).value = Math.round(MG[k] * 100); $(id).addEventListener('input', e => { MG[k] = +e.target.value / 100; setPref(key + DEV, e.target.value); mgPlace(); });
 }
 $('mgDev').textContent = isTouch ? 'telefon / dotyk' : 'komputer';
+for (const k of ['N', 'R']) { const id = 'note' + k, kk = k.toLowerCase(), upd = () => { $(id + 'V').textContent = NOTE_T[kk] + ' s'; };
+  $(id).value = NOTE_T[kk]; upd(); $(id).addEventListener('input', e => { NOTE_T[kk] = +e.target.value; setPref(id, e.target.value); upd(); }); }
+/* test zmęczenia: podświetlenie przycisku z aktualną wartością */
+function fatSel() { for (const b of document.querySelectorAll('#fatTest button')) b.classList.toggle('on', Math.abs(FAT.v - +b.dataset.v) < .006); }
+setInterval(() => { if (!$('paneWorld').hidden) fatSel(); }, 700);
 function mgDefaults() {
   for (const [id, k, key, d] of [['mgSize', 'size', 'mgS', MGD.s], ['mgZoom', 'zoom', 'mgZ', MGD.z], ['mgFocus', 'focus', 'mgF', MGD.f], ['dashY', 'dashY', 'dashY', MGD.y], ['dScO', 'so', 'dScO', MGD.so], ['dScZ', 'sz', 'dScZ', MGD.sz]]) {
     try { localStorage.removeItem('mg_' + key + DEV); } catch (_) {} MG[k] = d / 100; $(id).value = d; }
@@ -3141,7 +3151,7 @@ $('restUp').addEventListener('click', () => { if (FAT.mode === 'coffee') { FAT.m
 $('bCoffee').addEventListener('click', () => startRest('coffee'));
 $('bMotel').addEventListener('click', () => startRest('bed'));
 $('bNap').addEventListener('click', () => startRest('nap'));
-document.querySelectorAll('#fatTest button').forEach(b => b.addEventListener('click', () => { FAT.v = +b.dataset.v; FAT.warn = 0; while (FAT.warn < 4 && FAT.v >= FAT_L[FAT.warn]) FAT.warn++; note('Zmęczenie ustawione na ' + pct(FAT.v) + ' (test).', 2000); }));
+document.querySelectorAll('#fatTest button').forEach(b => b.addEventListener('click', () => { FAT.v = +b.dataset.v; FAT.warn = 0; while (FAT.warn < 4 && FAT.v >= FAT_L[FAT.warn]) FAT.warn++; note('Zmęczenie ustawione na ' + pct(FAT.v) + ' (test).', 2000); fatSel(); }));
 
 /* ================= zapis gry: autozapis, 4 osobne gry ================= */
 const SLOTS = 4, SKEY = i => 'mg_save_' + i;
