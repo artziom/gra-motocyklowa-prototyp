@@ -83,7 +83,16 @@ body.touch .mwx #wx{display:none}
 .mtabs button{min-height:38px;padding:0 2px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.1);font-size:14px;letter-spacing:-.2px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mtabs button:active{background:rgba(255,255,255,.25)}
 body.touch .mtabs{gap:3px;margin-top:4px}body.touch .mtabs button{min-height:30px;font-size:11.5px;border-radius:7px;padding:0 2px}
-#world .qrow{margin:10px 0 4px;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}#world .qrow button{width:auto;min-width:0;white-space:nowrap;padding:0 8px;font-size:16px}
+/* zakładki (podkreślenie) – inne niż przyciski i przełączniki */
+.utabs{display:flex;gap:2px;margin:0 0 6px;border-bottom:1px solid var(--line)}
+.utabs button{flex:1 1 auto;min-height:44px;padding:6px 8px 8px;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;font-size:16px;font-weight:700;opacity:.62;line-height:1.15}
+.utabs button.on{opacity:1;border-bottom-color:#f0955a;color:#ffc59c}
+.utabs button.proto{color:#c9b2ff}.utabs button.proto.on{border-bottom-color:#a07cff;color:#d9c9ff}
+#paneWorld{border-left:3px solid #a07cff;padding-left:12px;margin-left:-15px}
+.protoNote{margin:10px 0 0!important;padding:6px 10px;border-radius:8px;background:rgba(160,124,255,.18);color:#e2d6ff;font-size:15px!important}
+#world .brow button.play,#jobs .brow button.play{background:rgba(43,157,85,.6)}
+#world .hrow{margin-top:6px}#world .hrow button{min-height:42px;font-size:16px}
+#vrRow{margin-top:8px}
 .mext{font-size:13px;opacity:.85;padding-bottom:3px}.meters{display:flex;flex-direction:column;gap:3px;width:90px}.meters i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}.meters em{display:block;height:100%;width:0}
 body.touch .mride{gap:6px;padding:0 4px 4px}body.touch .mspd{min-width:44px}body.touch .mspd b{font-size:32px}body.touch .mgear b{font-size:22px}body.touch .mspd span,body.touch .mgear span,body.touch .mbar span{font-size:11px}
 body.touch .mbars{gap:3px}body.touch .mbar i{height:6px}body.touch .mbar span .cu,body.touch #consU{display:none}
@@ -161,8 +170,7 @@ body.touch #spd{font-size:40px}
 <div id="act" class="glass" hidden><div id="actMsg"></div><div class="arow"><button id="bTank" hidden>Tankuj (trzymaj)</button><button id="bRepair" hidden>Serwis</button><button id="bCoffee" hidden>Kawa</button><button id="bMotel" hidden>Motel</button><button id="bNap" hidden>Drzemka</button><button id="bJob" hidden>Odbierz</button><button id="bEngine">Uruchom silnik</button></div></div>
 
 <style>
-body.touch #miniw .nt,body.touch .qrow .nt{display:none}
-#bFull .fs-out{display:none}#bFull.on .fs-in{display:none}#bFull.on .fs-out{display:inline}
+body.touch #miniw .nt{display:none}
 #note{position:fixed;left:50%;top:max(66px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%);width:min(520px,calc(100vw - 32px));padding:10px 16px;border-radius:12px;font-size:17px;text-align:center;z-index:7;pointer-events:none}
 #help{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));padding:10px 14px;border-radius:12px;font-size:15px;line-height:1.45}
 #help kbd{display:inline-block;min-width:1.6em;padding:0 5px;border-radius:5px;background:rgba(255,255,255,.16);text-align:center;font:inherit;font-weight:700}
@@ -239,13 +247,12 @@ body.absOn .slider.brake,body.absOn .full.brake{box-shadow:0 0 0 3px #f5c542}.sl
 .stats div{display:flex;flex-direction:column;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.08)}
 .stats b{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}.stats span{font-size:15px;opacity:.8}
 #world{z-index:6;touch-action:auto}
-#world .card{width:min(440px,100%)}
+#world .card{width:min(460px,100%)}
 #world label{display:block;margin-top:12px;font-size:17px;font-weight:700}
 #world label b{float:right;font-variant-numeric:tabular-nums}
 #world input[type=range]{display:block;width:100%;height:36px;margin-top:4px;accent-color:#f0955a;touch-action:manipulation}
 #world select{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);font-size:16px}
 #world select option{color:#000}
-#world .tabs{margin:10px 0 2px}#world .tabs button{min-height:40px;font-size:16px}
 #world .adm{margin:10px 0 0;font-size:15px;opacity:.8}
 #calInfo{opacity:.95!important;line-height:1.35}
 .cfgh{margin-top:18px!important}
@@ -269,10 +276,11 @@ body.touch .mjob{font-size:12px;padding:2px 5px}
 #fps{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);padding:2px 10px;border-radius:8px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;z-index:7;pointer-events:none}
 body.touch #fps{top:auto;bottom:max(4px,env(safe-area-inset-bottom))}
 
-#world .modrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}#world .modrow input{width:64px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:inherit;font:inherit;text-align:right}#world .modrow[hidden]{display:none}#world .modrow i{font-style:normal;opacity:.7;margin-right:10px}
+#world .modrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}#world .modrow span{min-width:210px}#world .modrow input{width:64px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:inherit;font:inherit;text-align:right}#world .modrow[hidden]{display:none}#world .modrow i{font-style:normal;opacity:.7;margin-right:10px}
 #world .chk{display:flex;align-items:center;gap:10px;min-height:44px}#world .chk input{flex:none;width:22px;height:22px;accent-color:#f0955a}
 body:not(.touch) .tiltset{display:none}
-.seg{display:flex;gap:8px;margin-top:6px}.seg button,.tiltrow button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-size:17px;font-weight:700}
+.seg{display:flex;gap:3px;margin-top:6px;padding:3px;border-radius:13px;border:1px solid var(--line);background:rgba(0,0,0,.22)}.seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;font-size:17px;font-weight:700}
+.tiltrow button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-size:17px;font-weight:700}
 .seg button.on{background:#f0955a;color:#1b1b1b}
 .tiltrow{display:flex;gap:10px;align-items:center;margin-top:8px}#world .tiltrow .chk{margin:0;flex:1}
 body:not(.tilt) .tiltrow{display:none}
@@ -286,7 +294,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
 @media (max-height:430px){.card{padding:14px 20px}.card h1{font-size:32px}.card p{margin:4px 0 8px;font-size:15px}.big{margin-top:10px;min-height:46px}#world label{margin-top:6px}}
 .card .ver{margin:4px 0 0;font-size:17px;opacity:.7;font-variant-numeric:tabular-nums}
 .irow{margin-top:10px}.irow button{min-height:42px;font-size:16px}
-#info{z-index:12;touch-action:auto}#info .card{width:min(620px,100%)}#info .tabs{margin:0 0 6px}
+#info{z-index:12;touch-action:auto}#info .card{width:min(620px,100%)}
 #info .ih{margin:14px 0 2px;font-size:18px}#info .ih span{font-weight:600;opacity:.7}#info p{margin:4px 0 8px;font-size:15px;line-height:1.45}
 #rot{display:none;position:fixed;inset:0;z-index:9;place-items:center;padding:24px;background:#16201b;text-align:center;font-size:24px;font-weight:700}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:grid}}
@@ -305,21 +313,21 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
 </div>
 <div id="info" class="ovl" hidden>
   <div class="card glass">
-    <div class="seg tabs"><button id="iAbout" class="on">O grze</button><button id="iCtl">Sterowanie</button></div>
+    <div class="utabs"><button id="iAbout" class="on">O grze</button><button id="iCtl">Sterowanie</button></div>
     <div id="infoAbout">
       <h2 class="ih">Gra Motocyklowa <span id="verTxt2"></span></h2>
       <p>Prototyp jazdy motocyklem po nieskończonej, low-poly okolicy: drogi z 1–3 pasami w każdą stronę, pobocza, polne i szutrowe drogi, skrzyżowania ze światłami i znakami STOP, ruch drogowy z korkami.</p>
       <p>Pora dnia i roku płynie z prawdziwego zegara (doba trwa 30 minut, pora roku tydzień), pogoda się zmienia, a mokra lub ośnieżona jezdnia i ostre manewry mogą skończyć się poślizgiem i upadkiem.</p>
       <p>Zarabiasz na zleceniach: paczki między stacjami, dostawy pod dom, delikatny ładunek i próby czasowe. Pilnuj paliwa, stanu motocykla i zmęczenia – na stacji zatankujesz, naprawisz motocykl w serwisie, napijesz się kawy albo prześpisz w motelu.</p>
-      <p>Gra zapisuje się sama i wraca tam, gdzie skończyłeś. 4 miejsca to 4 osobne gry (Ustawienia → Gry).</p>
+      <p>Gra zapisuje się sama i wraca tam, gdzie skończyłeś. 4 miejsca to 4 osobne gry (Ustawienia → Zapisane gry).</p>
     </div>
     <div id="infoCtl" hidden>
       <h2 class="ih">Klawiatura i mysz</h2>
-      <p>W / ↑ – gaz, S / ↓ – hamulec (na postoju przytrzymaj – wsteczny), spacja – pełny hamulec<br>Shift – szybka jazda (bez Shift maks. 90 km/h; tryb w Ustawieniach → Gra)<br>A / D / ← / → – skręt, Z / X – kierunkowskazy<br>L – światła, E – silnik, T – tankowanie, V – widok, C – reset kamery<br>M – mapa, J – zlecenia, P – ustawienia, R – na drogę, F – pełny ekran, Esc – zamknij<br>Mysz: przeciągnij – rozglądanie, kółko – zoom</p>
+      <p>W / ↑ – gaz, S / ↓ – hamulec (na postoju przytrzymaj – wsteczny), spacja – pełny hamulec<br>Shift – szybka jazda (bez Shift maks. 90 km/h; tryb w Ustawieniach)<br>A / D / ← / → – skręt, Z / X – kierunkowskazy<br>L – światła, E – silnik, T – tankowanie, V – widok, C – reset kamery<br>M – mapa, J – zlecenia, P – ustawienia, R – na drogę, F – pełny ekran, Esc – zamknij<br>Mysz: przeciągnij – rozglądanie, kółko – zoom</p>
       <h2 class="ih">Pad (Xbox)</h2>
       <p>RT – gaz, LT – hamulec, lewa gałka – skręt, prawa gałka – rozglądanie<br>X – światła, Y – silnik, krzyżak ◀ ▶ – kierunkowskazy<br>View – mapa, Menu – zlecenia, A – przyciski na postoju (tankowanie: przytrzymaj A)<br>RS – widok, LS – reset kamery, RB – szybka jazda (gdy włączona opcja)<br>W menu: krzyżak – wybór, A – naciśnij, B – wróć, LB / RB – zakładki</p>
       <h2 class="ih">Telefon (poziomo)</h2>
-      <p>Lewy kciuk – pad skrętu, prawy – suwaki Gaz i Hamulec (Max – 100%)<br>Przeciągnij po ekranie – rozglądanie<br>Ustawienia → Gra – sterowanie przechylaniem telefonu (hamulec przechodzi na lewo)<br>Dotknij mapy na ekranie motocykla – pełna mapa i trasa, paska zleceń – Zlecenia<br>Na stacji i po zatrzymaniu przyciski pojawiają się same</p>
+      <p>Lewy kciuk – pad skrętu, prawy – suwaki Gaz i Hamulec (Max – 100%)<br>Przeciągnij po ekranie – rozglądanie<br>Ustawienia – sterowanie przechylaniem telefonu (hamulec przechodzi na lewo)<br>Dotknij mapy na ekranie motocykla – pełna mapa i trasa, paska zleceń – Zlecenia<br>Na stacji i po zatrzymaniu przyciski pojawiają się same</p>
       <h2 class="ih">VR (Quest)</h2>
       <p id="vrHelp" class="vrh">Quest 3: przytrzymaj grip prawego kontrolera – to chwyt manetki; obróć nadgarstek do siebie – gaz (albo prawa gałka w przód). Prawy spust – hamulec, lewy spust – tylny hamulec, lewa gałka – skręt. A – światła, B – przechył kamery z motocyklem, X – na drogę / jedź jeszcze raz, Y – silnik wł./wył., lewy grip – tankowanie przy dystrybutorze. Głowa: rozglądasz się naturalnie; przytrzymaj przycisk Meta, żeby wycentrować widok.</p>
     </div>
@@ -348,23 +356,29 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
 </div>
 <div id="world" class="ovl" hidden>
   <div class="card glass">
-    <div class="row qrow"><button id="bReset">Na drogę</button><button id="bView">Widok: zza</button><button id="bCam" class="nt">Kamera</button><button id="bFull">Pełny ekran</button><button id="bVR" hidden>VR</button><button id="wAbout">O grze</button><button id="wCtl">Sterowanie</button></div>
-    <div class="seg tabs"><button id="tabGame" class="on">Gra</button><button id="tabWorld">Świat gry</button><button id="tabSave">Gry</button></div>
+    <div class="utabs"><button id="tabGame" class="on">Ustawienia</button><button id="tabSave">Zapisane gry</button><button id="tabWorld" class="proto">Konfiguracja świata</button></div>
     <div id="paneGame">
       <div class="tiltset"><label>Sterowanie na telefonie</label>
         <div class="seg"><button id="cPad" class="on">Pad skrętu</button><button id="cTilt">Przechylanie telefonu</button></div>
         <div class="tiltrow"><button id="tCal">Wyzeruj środek</button><label class="chk"><input type="checkbox" id="tInv"> Odwróć kierunek</label></div></div>
       <label>Klawiatura: wolna i szybka jazda (jak chodzenie / bieganie)</label>
       <div class="seg"><button id="mUnl" class="on">Shift – szybciej</button><button id="mLock">Shift – wolniej</button><button id="mOff">Bez ograniczeń</button></div>
-      <div id="mRow" class="modrow"><span>Wolna jazda – maks.</span><input id="modSpdIn" type="text" inputmode="numeric" autocomplete="off"><i>km/h</i><span>hamulec S / ↓ maks.</span><input id="modBrkIn" type="text" inputmode="numeric" autocomplete="off"><i>%</i></div>
+      <div id="mRow"><div class="modrow"><span>Wolna jazda – maks. prędkość</span><input id="modSpdIn" type="text" inputmode="numeric" autocomplete="off"><i>km/h</i></div><div class="modrow"><span>Hamulec S / ↓ – maks. siła</span><input id="modBrkIn" type="text" inputmode="numeric" autocomplete="off"><i>%</i></div></div>
       <p class="adm">W wolnej jeździe gaz sam odpuszcza przy ustawionej prędkości, a hamulec S / ↓ nie przekracza ustawionej siły. Spacja zawsze daje pełny hamulec.</p>
       <label class="chk"><input type="checkbox" id="mPad"> Ograniczenia także dla pada i ekranu dotykowego (na padzie przytrzymany RB działa jak Shift)</label>
       <p class="adm" id="padInfo">🎮 Pad: –</p>
       <label>Nawigacja GPS (minimapa)</label>
       <div class="seg"><button id="gpsColor" class="on">Kolorowa</button><button id="gpsDark">Przezroczysta – tylko drogi</button></div>
+      <label>Widok</label>
+      <div class="seg"><button id="vEyes" class="on">Z oczu</button><button id="vBack">Zza motocykla</button></div>
+      <label>Głośność <b id="volLab">100%</b><input type="range" id="volSl" min="0" max="100" step="5" value="100"></label>
+      <label class="chk"><input type="checkbox" id="fsChk"> Pełny ekran</label>
       <label class="chk"><input type="checkbox" id="bloomChk"> Poświata (bloom)</label>
       <label class="chk"><input type="checkbox" id="fpsChk"> Licznik FPS</label>
       <label class="chk"><input type="checkbox" id="vrLeanChk"> VR: kamera przechyla się z motocyklem</label>
+      <div class="row" id="vrRow" hidden><button id="bVR">Wejdź w VR</button></div>
+      <label>Pomoc</label>
+      <div class="row hrow"><button id="wAbout">O grze</button><button id="wCtl">Sterowanie</button></div>
     </div>
     <div id="paneSave" hidden>
       <p class="adm">Gra zapisuje się sama na bieżąco (także pozycja) i po powrocie wznawia się w tym samym miejscu – na poboczu, z wyłączonym silnikiem. 4 miejsca to 4 osobne gry. „Kod” kopiuje grę jako tekst – kopia zapasowa albo przeniesienie na inne urządzenie.</p>
@@ -377,6 +391,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <div class="row"><button id="codeLoad">Wczytaj z kodu</button></div>
     </div>
     <div id="paneWorld" hidden>
+      <p class="protoNote">🧪 Sekcja prototypu – tylko do testów, w gotowej grze jej nie będzie.</p>
       <p class="adm">Ustawienia administracyjne – zmieniają świat gry, a nie sposób grania. Docelowo ta konfiguracja będzie jedna, na serwerze.</p>
       <label>Czas w grze</label>
       <div class="seg"><button id="tmSrv" class="on">Z serwera (wspólny)</button><button id="tmMan">Ręcznie (test)</button></div>
@@ -398,7 +413,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <label>Kod konfiguracji<textarea id="cfgCode" rows="2" placeholder="Wklej kod konfiguracji…"></textarea></label>
       <div class="row"><button id="cfgCopy">Kopiuj kod</button><button id="cfgLoad">Wczytaj kod</button><button id="cfgReset">Domyślne</button></div>
     </div>
-    <div class="row"><button id="bSound">Dźwięk: wł.</button><button id="wClose">Wróć do jazdy</button></div>
+    <div class="row brow"><button id="bReset">Wróć na drogę</button><button id="wClose" class="play">Graj dalej</button></div>
   </div>
 </div>
 <div id="fps" class="glass" hidden>– FPS</div>
@@ -409,7 +424,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
     <div id="jAct"></div>
     <h3 class="jh">Oferty w okolicy</h3>
     <div id="jOff"></div>
-    <div class="row"><button id="jClose">Wróć do jazdy</button></div>
+    <div class="row brow"><button id="jClose" class="play">Graj dalej</button></div>
   </div>
 </div>
 <div id="garage" class="ovl" hidden>
@@ -1922,7 +1937,7 @@ function blinkTick(dt) {
   }
   const ph = B.d !== 0 && (B.t * 1.5) % 1 < .5;
   mIndL.emissiveIntensity = B.d < 0 && ph ? 4 : .5; mIndR.emissiveIntensity = B.d > 0 && ph ? 4 : .5;
-  if (ph !== B.ph) { B.ph = ph; if (B.d && actx && soundOn && actx.state === 'running') { try { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'square'; o.frequency.value = ph ? 1400 : 1000; g.gain.setValueAtTime(.025, actx.currentTime); g.gain.exponentialRampToValueAtTime(.0005, actx.currentTime + .04); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + .05); } catch (_) {} } }
+  if (ph !== B.ph) { B.ph = ph; if (B.d && actx && soundOn && actx.state === 'running') { try { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'square'; o.frequency.value = ph ? 1400 : 1000; g.gain.setValueAtTime(.025, actx.currentTime); g.gain.exponentialRampToValueAtTime(.0005, actx.currentTime + .04); o.connect(g); g.connect(master || actx.destination); o.start(); o.stop(actx.currentTime + .05); } catch (_) {} } }
 }
 function readPad() {
   try {
@@ -1993,14 +2008,12 @@ for (const sl of document.querySelectorAll('.slider')) {
   const end = e => { if (e.pointerId !== id) return; id = null; touch[k] = 0; show(0); };
   sl.addEventListener('pointerup', end); sl.addEventListener('pointercancel', end); sl.addEventListener('lostpointercapture', end);
 }
-$('bCam').addEventListener('click', resetCam);
-$('bView').addEventListener('click', () => toggleView());
+$('vEyes').addEventListener('click', () => { if (!fpv) toggleView(); }); $('vBack').addEventListener('click', () => { if (fpv) toggleView(); });
 $('bReset').addEventListener('click', () => { resetNear(); openMap(false); });
 $('bLights').addEventListener('click', () => setLights((lightMode + 1) % 3));
-$('bSound').addEventListener('click', () => toggleSound());
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v40';
+const GAME_VER = 'v41';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2053,9 +2066,9 @@ function toggleFull() {
     if (p && p.then) p.then(lock).catch(fsFail); else lock();
   } catch (_) { fsFail(); }
 }
-const fsUpd = () => { const on = !!fsEl(); $('bFull').classList.toggle('on', on); $('bFull').textContent = on ? 'Zamknij pełny ekran' : 'Pełny ekran'; $('bFull').setAttribute('aria-label', on ? 'Wyjdź z pełnego ekranu' : 'Pełny ekran'); setTimeout(() => dispatchEvent(new Event('resize')), 120); };
+const fsUpd = () => { const on = !!fsEl(); $('fsChk').checked = on; setTimeout(() => dispatchEvent(new Event('resize')), 120); };
 document.addEventListener('fullscreenchange', fsUpd); document.addEventListener('webkitfullscreenchange', fsUpd);
-$('bFull').addEventListener('click', toggleFull);
+$('fsChk').addEventListener('change', e => { if (e.target.checked !== !!fsEl()) toggleFull(); setTimeout(() => { $('fsChk').checked = !!fsEl(); }, 700); });
 $('wClose').addEventListener('click', () => openMap(false));
 function openInfo(on, tab) {
   $('info').hidden = !on; if (!on) return;
@@ -2144,15 +2157,16 @@ function initAudio() {
     actx = new (window.AudioContext || window.webkitAudioContext)();
     osc1 = actx.createOscillator(); osc1.type = 'sawtooth'; osc2 = actx.createOscillator(); osc2.type = 'square';
     filt = actx.createBiquadFilter(); filt.type = 'lowpass'; filt.Q.value = 4;
+    master = actx.createGain(); master.gain.value = Math.pow(vol / 100, 1.6); master.connect(actx.destination);
     gain = actx.createGain(); gain.gain.value = 0;
     const sub = actx.createGain(); sub.gain.value = .35;
-    osc1.connect(filt); osc2.connect(sub); sub.connect(filt); filt.connect(gain); gain.connect(actx.destination); osc1.start(); osc2.start();
+    osc1.connect(filt); osc2.connect(sub); sub.connect(filt); filt.connect(gain); gain.connect(master || actx.destination); osc1.start(); osc2.start();
     noiseBuf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
     const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
-    const loop = (type, f, q) => { const s = actx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const bf = actx.createBiquadFilter(); bf.type = type; bf.frequency.value = f; bf.Q.value = q; const g = actx.createGain(); g.gain.value = 0; s.connect(bf); bf.connect(g); g.connect(actx.destination); s.start(); return g; };
+    const loop = (type, f, q) => { const s = actx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const bf = actx.createBiquadFilter(); bf.type = type; bf.frequency.value = f; bf.Q.value = q; const g = actx.createGain(); g.gain.value = 0; s.connect(bf); bf.connect(g); g.connect(master || actx.destination); s.start(); return g; };
     rainG = loop('lowpass', 1500, .7); skidG = loop('bandpass', 1150, 7);
     const ro = actx.createOscillator(); ro.type = 'square'; ro.frequency.value = 42; const rf = actx.createBiquadFilter(); rf.type = 'lowpass'; rf.frequency.value = 220;
-    rumG = actx.createGain(); rumG.gain.value = 0; ro.connect(rf); rf.connect(rumG); rumG.connect(actx.destination); ro.start();
+    rumG = actx.createGain(); rumG.gain.value = 0; ro.connect(rf); rf.connect(rumG); rumG.connect(master || actx.destination); ro.start();
   } catch (_) { actx = null; }
 }
 function thunder() {
@@ -2160,9 +2174,11 @@ function thunder() {
   const s = actx.createBufferSource(); s.buffer = noiseBuf; s.playbackRate.value = .45;
   const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260; const g = actx.createGain(), t = actx.currentTime;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.7, t + .08); g.gain.exponentialRampToValueAtTime(.001, t + 3.5);
-  s.connect(f); f.connect(g); g.connect(actx.destination); s.start(); s.stop(t + 3.6);
+  s.connect(f); f.connect(g); g.connect(master || actx.destination); s.start(); s.stop(t + 3.6);
 }
-function toggleSound() { soundOn = !soundOn; $('bSound').textContent = 'Dźwięk: ' + (soundOn ? 'wł.' : 'wył.'); if (soundOn && actx && actx.state === 'suspended') actx.resume().catch(() => {}); }
+let vol = clamp(+pref('vol', '100') || 0, 0, 100); soundOn = vol > 0; let master = null;
+function setVol(v, save = true) { vol = clamp(Math.round(v), 0, 100); soundOn = vol > 0; $('volSl').value = vol; $('volLab').textContent = vol ? vol + '%' : 'wyciszone'; if (master) master.gain.setTargetAtTime(Math.pow(vol / 100, 1.6), actx.currentTime, .05); if (save) setPref('vol', vol); if (soundOn && actx && actx.state === 'suspended') actx.resume().catch(() => {}); }
+$('volSl').addEventListener('input', e => setVol(+e.target.value)); setVol(vol, false);
 const GT = [0, 13, 21, 29, 37, 45, 1e9];
 const gearInfo = v => { v = Math.abs(v); let g = 1; while (g < 6 && v > GT[g]) g++; const hi = g === 6 ? 55 : GT[g]; return { g, r: Math.min(1, (v - GT[g - 1]) / (hi - GT[g - 1])) }; };
 function updateAudio(thr) {
@@ -2179,7 +2195,7 @@ function updateAudio(thr) {
 
 /* ================= kamera, HUD, koniec gry ================= */
 const camPos = new THREE.Vector3(), look = new THREE.Vector3(); let camInit = false, fpv = false;
-function toggleView() { fpv = !fpv; resetCam(); camInit = false; helm.visible = visor.visible = !fpv; $('bView').textContent = fpv ? 'Widok: oczy' : 'Widok: zza'; document.body.classList.toggle('fpv', fpv); setPref('view', fpv ? 'eyes' : 'back'); }
+function toggleView() { fpv = !fpv; resetCam(); camInit = false; helm.visible = visor.visible = !fpv; $('vEyes').classList.toggle('on', fpv); $('vBack').classList.toggle('on', !fpv); document.body.classList.toggle('fpv', fpv); setPref('view', fpv ? 'eyes' : 'back'); }
 function toggleEngine() {
   if (st.crashed || !running || FAT.mode) return;
   if (st.engine) { st.engine = false; return; }
@@ -2712,7 +2728,7 @@ function autosave() {
   if (!running) return;
   SAVE.t = 0;
   try { localStorage.setItem(SKEY(SAVE.slot), JSON.stringify(snapshot())); setPref('active', SAVE.slot); logSave(); }
-  catch (_) { if (!SAVE.fail) { SAVE.fail = true; note('Przeglądarka nie pozwala zapisywać – autozapis nie działa. Kopię zrobisz kodem w Ustawienia → Gry.', 7000); } }
+  catch (_) { if (!SAVE.fail) { SAVE.fail = true; note('Przeglądarka nie pozwala zapisywać – autozapis nie działa. Kopię zrobisz kodem w Ustawienia → Zapisane gry.', 7000); } }
 }
 addEventListener('pagehide', autosave);
 document.addEventListener('visibilitychange', () => {
@@ -3209,7 +3225,7 @@ renderer.xr.addEventListener('sessionend', () => {
   camera.fov = fpv ? 72 : 62; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); camInit = false;
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
 });
-const showVR = ok => { $('goVR').hidden = $('bVR').hidden = !ok; if (!ok && XR_UA) $('vrHelp').textContent = vrBlocked; };
+const showVR = ok => { $('goVR').hidden = $('vrRow').hidden = !ok; if (!ok && XR_UA) $('vrHelp').textContent = vrBlocked; };
 if (navigator.xr && navigator.xr.isSessionSupported) navigator.xr.isSessionSupported('immersive-vr').then(showVR).catch(() => showVR(false)); else showVR(false);
 $('goVR').addEventListener('click', enterVR); $('bVR').addEventListener('click', enterVR);
 
