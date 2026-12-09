@@ -114,10 +114,10 @@ body.touch #dash2d{top:max(8px,env(safe-area-inset-top));bottom:auto;width:min(5
 #blk{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 126px);display:none;gap:8px;z-index:3}body.touch #blk{display:flex}body.touch.tilt #blk{left:max(110px,calc(env(safe-area-inset-left) + 96px));bottom:max(18px,env(safe-area-inset-bottom))}
 #blk button{touch-action:none;width:60px;height:44px;min-width:0;min-height:0;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#8a969c}#blk svg{width:26px;height:26px}#blk button.on{color:#46d27a}#blk button.hz.on{color:#ff8a2a}
 #bLights.l1{color:#46d27a}#bLights.l2{color:#4aa3ff;box-shadow:none}#bLights.l0{opacity:1}
-body:not(.touch) #bLights,body:not(.touch) #bIgn,body:not(.touch) #bHorn,body:not(.touch) #bPass,body.fpv #bLights,body.fpv #bIgn,body.fpv #bHorn,body.fpv #bPass{display:none!important}
+body:not(.touch) #bLights,body:not(.touch) #bIgn,body:not(.touch) #bHorn,body:not(.touch) #bPass,body.fpv.noFpvBtn #bLights,body.fpv.noFpvBtn #bIgn,body.fpv.noFpvBtn #bHorn,body.fpv.noFpvBtn #bPass,body.fpv.noFpvBtn #blk{display:none!important}body:not(.touch) .tonly{display:none}
 #bLights{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-height:44px;min-width:96px;padding:0 14px;border-radius:12px;font-size:17px;font-weight:700;z-index:3}
 #bLights.l2{box-shadow:inset 0 0 0 2px #4aa3ff}#bLights.l0{opacity:.75}
-body.touch #bLights{min-height:40px;min-width:84px;font-size:15px}body.fpv #bLights{display:none}
+body.touch #bLights{min-height:40px;font-size:15px}
 #ovTabs{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));z-index:10;display:flex;gap:4px;padding:4px;border-radius:14px}
 #ovTabs button{min-height:42px;padding:0 16px;border-radius:10px;border:0;background:transparent;font-size:17px;font-weight:800}
 #ovTabs button.on{background:#f0955a;color:#1d140c}#ovTabs #tClose{padding:0 14px;font-size:20px}
@@ -357,7 +357,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <h2 class="ih">Klawiatura i mysz</h2>
       <p>W / ↑ – gaz, S / ↓ – hamulec (na postoju przytrzymaj – wsteczny), spacja – pełny hamulec<br>Shift – szybka jazda (bez Shift maks. 90 km/h; tryb w Ustawieniach)<br>A / D / ← / → – skręt, Z / X – kierunkowskazy<br>E (przytrzymaj) – rozrusznik, K – wyłącznik STOP, T – tankowanie (przy zgaszonym silniku)<br>L – światła wł./wył., B – drogowe / mijania, Q (przytrzymaj) – mignięcie drogowymi (PASS)<br>C – światła awaryjne, H – klakson, V – widok, Home – reset kamery<br>1–9 – przyciski na ekranie motocykla na postoju (tankowanie: przytrzymaj)<br>M – mapa, J – zlecenia, P – ustawienia, <span class="adm-only">R – na drogę (narzędzia administracyjne), </span>F – pełny ekran, Esc – zamknij<br>Mysz: przeciągnij – rozglądanie, kółko – zoom</p>
       <h2 class="ih">Pad (Xbox)</h2>
-      <p>RT – gaz, LT – hamulec, lewa gałka – skręt, prawa gałka – rozglądanie<br>Y – zapłon: kliknij – ON / OFF, przytrzymaj przy ON – rozrusznik, przytrzymaj przy pracującym silniku – OFF<br>X – kliknij: światła wł./wył. (z drogowych – mijania), przytrzymaj przy mijania – drogowe<br>Krzyżak ▲ – mignięcie drogowymi (PASS), ▼ – awaryjne, ◀ ▶ – kierunkowskazy, LB – klakson<br>View – mapa, Menu – zlecenia, A – przyciski na postoju (tankowanie: przytrzymaj A)<br>RS – widok, LS – reset kamery, RB – szybka jazda (gdy włączona opcja)<br>W menu: krzyżak – wybór, A – naciśnij, B – wróć, LB / RB – zakładki<br>Pola z wartością (suwak, lista, liczba): A – edycja (zielona ramka), ◀ ▶ – zmiana, A albo B – koniec edycji</p>
+      <p>RT – gaz, LT – hamulec, lewa gałka – skręt, prawa gałka – rozglądanie<br>Y – zapłon: kliknij – ON / OFF, przytrzymaj przy ON – rozrusznik (przy OFF nic), przytrzymaj przy pracującym silniku – OFF<br>X – kliknij: światła wł./wył. (z drogowych – mijania), przytrzymaj: mijania → drogowe, drogowe → wył.<br>Krzyżak ▲ – mignięcie drogowymi (PASS), ▼ – awaryjne, ◀ ▶ – kierunkowskazy, LB – klakson<br>View – mapa, Menu – zlecenia, A – przyciski na postoju (tankowanie: przytrzymaj A)<br>RS – widok, LS – reset kamery, RB – szybka jazda (gdy włączona opcja)<br>W menu: krzyżak – wybór, A – naciśnij, B – wróć, LB / RB – zakładki<br>Pola z wartością (suwak, lista, liczba): A – edycja (zielona ramka), ◀ ▶ – zmiana, A albo B – koniec edycji</p>
       <h2 class="ih">Telefon (poziomo)</h2>
       <p>Lewy kciuk – pad skrętu, prawy – suwaki Gaz i Hamulec (Max – 100%)<br>Przeciągnij po ekranie – rozglądanie<br>Ustawienia – sterowanie przechylaniem telefonu (hamulec przechodzi na lewo)<br>Dotknij mapy na ekranie motocykla – pełna mapa i trasa, etykiety zlecenia – Zlecenia<br>Widok z oczu: manetki na kierownicy – lewa: PASS, drogowe / mijania, kierunkowskazy, awaryjne, klakson; prawa: wyłącznik STOP, światła wł./wył., rozrusznik (przytrzymaj)<br>Widok zza (prawy górny róg): zapłon – jak Y na padzie (dotknij: ON / OFF, przytrzymaj: rozrusznik albo wyłączenie pracującego silnika); światła – jak X (dotknij: wł./wył., przytrzymaj przy mijania: drogowe); PASS – mignięcie drogowymi; klakson<br>Nad padem skrętu (przy przechylaniu – obok hamulca): ◀ ⚠ ▶ – kierunkowskazy i awaryjne<br>Na stacji i po zatrzymaniu przyciski pojawiają się na ekranie motocykla zamiast mapy</p>
       <h2 class="ih">VR (Quest)</h2>
@@ -407,6 +407,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <div class="seg"><button id="vEyes" class="on">Z oczu</button><button id="vBack">Zza motocykla</button></div></div>
       <div class="grp"><label>Głośność <b id="volLab">100%</b><input type="range" id="volSl" min="0" max="100" step="5" value="100"></label>
       <label class="chk"><input type="checkbox" id="fsChk"> Pełny ekran</label>
+      <label class="chk tonly"><input type="checkbox" id="fpvBtnChk"> Przyciski zapłonu, świateł, klaksonu i kierunkowskazów w widoku z oczu</label>
       <label class="chk"><input type="checkbox" id="bloomChk"> Poświata (bloom)</label>
       <label class="chk"><input type="checkbox" id="fpsChk"> Licznik FPS</label></div>
       </div><div class="scol">
@@ -458,7 +459,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <div class="cfgg"><label class="cfgh">Konfiguracja świata</label>
       <div class="cfg" id="cfgBox"></div></div>
       <div class="grp"><label>Kod konfiguracji<textarea id="cfgCode" rows="2" placeholder="Wklej kod konfiguracji…"></textarea></label>
-      <div class="row"><button id="cfgCopy">Kopiuj kod</button><button id="cfgLoad">Wczytaj kod</button><button id="cfgReset">Domyślne</button></div></div>
+      <div class="row"><button id="cfgCopy">Kopiuj kod</button><button id="cfgLoad">Wczytaj kod</button><button id="cfgReset">Domyślne</button></div><p class="adm">„Domyślne” przywraca wszystkie narzędzia administracyjne: konfigurację świata, interfejs (ściąga, manetki, ekran, przybliżenia – dla tego urządzenia), czas i pogodę.</p></div>
     </div>
     <div class="row brow"><button id="bReset" class="adm-only">Wróć na drogę</button><button id="wClose" class="play">Graj dalej</button></div>
   </div>
@@ -2121,7 +2122,7 @@ for (const [id, k] of [['bIgn', 'ign'], ['bLights', 'lt'], ['bHorn', 'horn'], ['
 for (const b of document.querySelectorAll('#blk button')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = +b.dataset.b; if (d) setBlink(d); else toggleHazard(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v57', GAME_SEMVER = '0.24.2';
+const GAME_VER = 'v58', GAME_SEMVER = '0.24.3';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2226,7 +2227,10 @@ for (const [k] of CFG_UI) $('cfg_' + k).addEventListener('change', e => { const 
 const cfgCode = () => btoa(JSON.stringify({ ...CFG, v: 1 }));
 $('cfgCopy').addEventListener('click', () => { const c = cfgCode(); $('cfgCode').value = c; try { navigator.clipboard.writeText(c).then(() => note('Kod konfiguracji skopiowany.', 2000), () => note('Kod konfiguracji w polu tekstowym.', 2500)); } catch (_) { note('Kod konfiguracji w polu tekstowym.', 2500); } });
 $('cfgLoad').addEventListener('click', () => { let o = null; try { o = JSON.parse(atob($('cfgCode').value.trim())); } catch (_) {} const c = cfgClean(o); if (!Object.keys(c).length) { note('To nie jest poprawny kod konfiguracji.', 2500); return; } Object.assign(CFG, CFG_DEF, c); applyCfg(); note('Wczytano konfigurację.', 2000); });
-$('cfgReset').addEventListener('click', e => twoStep(e.currentTarget, () => { Object.assign(CFG, CFG_DEF); applyCfg(); note('Przywrócono domyślną konfigurację.', 2000); }));
+$('cfgReset').addEventListener('click', e => twoStep(e.currentTarget, () => {
+  Object.assign(CFG, CFG_DEF); applyCfg(); setHelp(false); mgDefaults(); setTimeMode('server'); $('tSp').value = 'cfg'; $('tSp').dispatchEvent(new Event('change'));
+  $('wSel').value = 'auto'; W.mode = 'auto'; W.next = 120;
+  note('Przywrócono domyślne ustawienia administracyjne (konfiguracja, interfejs, czas, pogoda).', 2500); }));
 $('bloomChk').checked = bloom.enabled;
 $('bloomChk').addEventListener('change', e => { bloom.enabled = e.target.checked; try { localStorage.setItem('mg_bloom', bloom.enabled ? '1' : '0'); } catch (_) {} });
 $('wSel').addEventListener('change', e => { W.mode = e.target.value; if (W.mode === 'auto') W.next = 120; });
@@ -2237,6 +2241,7 @@ const setPref = (k, v) => { try { localStorage.setItem('mg_' + k, v); } catch (_
 const ADM = { on: pref('admin', '0') === '1' };
 function setHelp(on) { document.body.classList.toggle('helpOn', on); $('helpChk').checked = on; setPref('help', on ? '1' : '0'); }
 setHelp(pref('help', '0') === '1'); $('helpChk').addEventListener('change', e => setHelp(e.target.checked));
+{ const f = on => { document.body.classList.toggle('noFpvBtn', !on); $('fpvBtnChk').checked = on; setPref('fpvBtn', on ? '1' : '0'); }; f(pref('fpvBtn', '1') === '1'); $('fpvBtnChk').addEventListener('change', e => f(e.target.checked)); }
 const ADM_TTL = 3600e3;
 function admTouch() { if (!ADM.on) return; ADM.t = Date.now(); setPref('adminT', ADM.t); admInfo(); }
 function admInfo() { const el = $('admLeft'); if (el) el.textContent = ADM.on ? 'Widoczne jeszcze ok. ' + Math.max(1, Math.ceil((ADM.t + ADM_TTL - Date.now()) / 60e3)) + ' min – każda zmiana w narzędziach odnawia czas do 1 h.' : 'Po włączeniu widoczne przez 1 h od ostatniej zmiany w narzędziach, potem same się ukryją.'; }
@@ -2531,7 +2536,7 @@ const held = k => { for (const s in HOLD[k]) if (HOLD[k][s]) return true; return
 const hold = (k, src, on) => { HOLD[k][src] = !!on; };
 let hazard = false;
 /* widok z oczu – ustawienia osobno dla telefonu (T) i komputera (P); domyślne od Artura 09.12 */
-const DEV = isTouch ? 'T' : 'P', MGD = isTouch ? { s: 100, y: -4, z: 0, f: 80, sz: 100, so: 100 } : { s: 60, y: -8, z: 0, f: 20, sz: 100, so: 100 };
+const DEV = (isTouch ? 'T' : 'P') + '3', MGD = isTouch ? { s: 100, y: -8, z: 0, f: 80, sz: 70, so: 80 } : { s: 60, y: -8, z: 0, f: 50, sz: 100, so: 80 };
 const MG = { size: +pref('mgS' + DEV, MGD.s) / 100, zoom: +pref('mgZ' + DEV, MGD.z) / 100, focus: +pref('mgF' + DEV, MGD.f) / 100, dashY: +pref('dashY' + DEV, MGD.y) / 100,
   sz: +pref('dScZ' + DEV, MGD.sz) / 100, so: +pref('dScO' + DEV, MGD.so) / 100, fz: 0, sig: '', ptr: null, T: {}, horn: null };
 const PTR = { ign: false, lt: false };
@@ -2574,11 +2579,11 @@ function hornSound(on) {
 }
 /* zapłon (telefon, pad Y): przytrzymaj – gdy silnik pracuje: wyłącz (STOP), gdy zgaszony: rozrusznik; krótko – tylko podpowiedź */
 /* zapłon (pad Y, telefon): silnik pracuje – przytrzymaj = OFF; zgaszony – kliknij = ON / OFF, przytrzymaj przy ON = rozrusznik */
-function ignHold(src) { if (st.engine) killToggle(false); else if (ENG.run) hold('crank', src, true); else killToggle(true); }
+function ignHold(src) { if (st.engine) killToggle(false); else if (ENG.run) hold('crank', src, true); }
 function ignTap() { if (st.engine) note('Przytrzymaj, żeby wyłączyć silnik'); else killToggle(!ENG.run); }
 /* światła (pad X, telefon): kliknij = wł. / wył. (z drogowych – mijania), przytrzymaj przy mijania = drogowe */
 function lightTap() { if (!running) return; setLights(lightMode === 2 ? 1 : lightMode ? 0 : 1); }
-function lightHold() { if (!running) return; if (lightMode === 1) setLights(2); else if (!lightMode) setLights(1); }
+function lightHold() { if (!running) return; setLights(lightMode === 1 ? 2 : lightMode === 2 ? 0 : 1); }
 function ctrlTick(dt, now) {
   const live = running && !st.crashed && !MAP.open && !GAR.open && !FAT.mode && !renderer.xr.isPresenting;
   /* klawiatura: E – rozrusznik, Q – PASS, H – klakson (przytrzymaj) */
@@ -2674,6 +2679,11 @@ for (const [id, k, key] of [['mgSize', 'size', 'mgS'], ['mgZoom', 'zoom', 'mgZ']
   $(id).value = Math.round(MG[k] * 100); $(id).addEventListener('input', e => { MG[k] = +e.target.value / 100; setPref(key + DEV, e.target.value); mgPlace(); });
 }
 $('mgDev').textContent = isTouch ? 'telefon / dotyk' : 'komputer';
+function mgDefaults() {
+  for (const [id, k, key, d] of [['mgSize', 'size', 'mgS', MGD.s], ['mgZoom', 'zoom', 'mgZ', MGD.z], ['mgFocus', 'focus', 'mgF', MGD.f], ['dashY', 'dashY', 'dashY', MGD.y], ['dScO', 'so', 'dScO', MGD.so], ['dScZ', 'sz', 'dScZ', MGD.sz]]) {
+    try { localStorage.removeItem('mg_' + key + DEV); } catch (_) {} MG[k] = d / 100; $(id).value = d; }
+  mgPlace();
+}
 mgPlace();
 function updateCamera(dt) {
   if (renderer.xr.isPresenting) { updateVRCam(); return; }
