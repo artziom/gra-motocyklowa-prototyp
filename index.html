@@ -246,7 +246,7 @@ body.admin p.adm-only,body.admin span.adm-only{color:#cdb8ff}
 #paneSave:not([hidden]){columns:auto;column-rule:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0 34px}#paneSave .grp{flex:0 1 400px;min-width:0}
 .sbtns button,#paneSave .row button{min-height:42px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.1);font-size:15px;font-weight:700}
 .sbtns button:disabled{opacity:.35;cursor:not-allowed}.sbtns .sv{background:rgba(43,157,85,.6)}.sbtns .ld{background:rgba(47,125,246,.6)}
-#codeIn,#cfgCode{display:block;width:100%;margin-top:4px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font:14px/1.3 ui-monospace,monospace;resize:vertical;touch-action:auto;user-select:text;-webkit-user-select:text}
+#codeIn,#cfgCode,#logOut{display:block;width:100%;margin-top:4px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font:14px/1.3 ui-monospace,monospace;resize:vertical;touch-action:auto;user-select:text;-webkit-user-select:text}
 .big.vr{margin-top:10px;background:#2d6fd2}
 .vrh{margin:12px 0 0!important;font-size:15px!important}
 #msg{margin-top:8px;font-size:14px;opacity:.85}
@@ -293,7 +293,7 @@ body.touch .mjob{font-size:12px;padding:2px 5px}
 #fps{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);padding:2px 10px;border-radius:8px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;z-index:7;pointer-events:none}
 body.touch #fps{top:auto;bottom:max(4px,env(safe-area-inset-bottom))}
 
-#world .modrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}#world .modrow{flex-wrap:nowrap}#world .modrow span{flex:1;min-width:0}#world .modrow i{flex:none;width:34px;font-style:normal}#world textarea{display:block;width:100%;box-sizing:border-box;margin-top:8px}#world .modrow input{width:64px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:inherit;font:inherit;text-align:right}#world .modrow[hidden]{display:none}#world .modrow i{font-style:normal;opacity:.7;margin-right:10px}
+#world .modrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}#world .modrow{flex-wrap:nowrap}#world .modrow span{flex:1;min-width:0}#world .modrow i{flex:none;width:34px;font-style:normal}#world textarea{display:block;width:100%;box-sizing:border-box;margin-top:8px}#logOut{color:rgba(255,255,255,.72)!important;background:rgba(0,0,0,.22)!important;resize:vertical;cursor:default}#world .modrow input{width:64px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:inherit;font:inherit;text-align:right}#world .modrow[hidden]{display:none}#world .modrow i{font-style:normal;opacity:.7;margin-right:10px}
 #world .chk{display:flex;align-items:center;gap:10px;min-height:44px}#world .chk input{flex:none;width:22px;height:22px;accent-color:#f0955a}
 body:not(.touch) .tiltset{display:none}
 .seg{display:flex;gap:3px;margin-top:6px;padding:3px;border-radius:13px;border:1px solid var(--line);background:rgba(0,0,0,.22)}.seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;font-size:17px;font-weight:700}
@@ -395,7 +395,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <div class="grp" id="vrGrp" hidden><label class="chk"><input type="checkbox" id="vrLeanChk"> VR: kamera przechyla się z motocyklem</label>
       <div class="row" id="vrRow"><button id="bVR">Wejdź w VR</button></div></div>
       <div class="grp admg"><label>Narzędzia administracyjne</label>
-      <label class="chk"><input type="checkbox" id="admChk"> Pokaż narzędzia administracyjne (konfiguracja świata, kody gier, dziennik gry)</label><p class="adm" id="admLeft"></p></div>
+      <label class="chk"><input type="checkbox" id="admChk"> Pokaż narzędzia administracyjne (konfiguracja świata, kody gier, dziennik gry)</label><p class="adm adm-only" id="admLeft"></p></div>
       <div class="grp"><label>Pomoc</label>
       <div class="row hrow"><button id="wAbout">O grze</button><button id="wCtl">Sterowanie</button></div></div>
     </div>
@@ -2058,7 +2058,7 @@ $('bReset').addEventListener('click', () => { resetNear(); openMap(false); });
 $('bLights').addEventListener('click', () => setLights((lightMode + 1) % 3));
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v47';
+const GAME_VER = 'v48';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
