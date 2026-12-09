@@ -188,7 +188,7 @@ body.padUI .gpf.gpe{outline-color:#5ee07a!important;box-shadow:0 0 0 6px rgba(94
   <div><kbd>W</kbd> <kbd>↑</kbd> gaz &nbsp; <kbd>S</kbd> <kbd>↓</kbd> hamulec &nbsp; <kbd>␣</kbd> pełny hamulec</div>
   <div id="helpMod"></div>
   <div><kbd>A</kbd> <kbd>D</kbd> <kbd>←</kbd> <kbd>→</kbd> skręt &nbsp; <kbd>L</kbd> światła &nbsp; <kbd>V</kbd> widok</div>
-  <div><kbd>P</kbd> ustawienia &nbsp; <kbd>R</kbd> na drogę &nbsp; <kbd>F</kbd> pełny ekran</div>
+  <div><kbd>P</kbd> ustawienia &nbsp; <span class="adm-only"><kbd>R</kbd> na drogę</span> &nbsp; <kbd>F</kbd> pełny ekran</div>
   <div><kbd>E</kbd> silnik wł./wył. &nbsp; <kbd>T</kbd> tankowanie (przytrzymaj)</div>
   <div><kbd>M</kbd> mapa (albo kliknij mapę na ekranie motocykla) &nbsp; <kbd>Z</kbd> <kbd>X</kbd> kierunkowskazy</div>
   <div><kbd>J</kbd> zlecenia (albo kliknij pasek zleceń na ekranie motocykla)</div>
@@ -260,7 +260,7 @@ body.admin p.adm-only,body.admin span.adm-only{color:#cdb8ff}
 #world .pane{columns:310px 3;column-gap:32px;column-rule:1px solid rgba(255,255,255,.08)}
 #world .grp{break-inside:avoid;padding-bottom:6px}
 #world .cfgh{margin-top:6px!important}
-#world .brow{max-width:520px;margin-left:auto}
+#world .brow,#jobs .brow{justify-content:center;max-width:none;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}#world .brow button,#jobs .brow button{flex:0 1 260px}
 #world label{display:block;margin-top:12px;font-size:17px;font-weight:700}
 #world label b{float:right;font-variant-numeric:tabular-nums}
 #world input[type=range]{display:block;width:100%;height:36px;margin-top:4px;accent-color:#f0955a;touch-action:manipulation}
@@ -277,7 +277,7 @@ body.admin p.adm-only,body.admin span.adm-only{color:#cdb8ff}
 .jcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 34px}
 .jtabs{margin:6px 0 0;flex-wrap:wrap}.jtabs button{font-size:15px;min-height:40px;padding:4px 6px 6px;white-space:nowrap}.jtabs button i{font-style:normal;opacity:.7;font-weight:600}.utabs button:disabled{opacity:.25;cursor:default}
 .jsort{margin:6px 0 0!important;font-size:13px!important;opacity:.6}
-#jobs .brow{max-width:520px;margin-left:auto}#jobs .brow button{flex:1}
+
 #jobs .adm{margin:6px 0 4px;font-size:15px;opacity:.85}
 .jh{margin:16px 0 2px;font-size:19px;font-weight:800}
 .job{padding:10px 0;border-top:1px solid var(--line)}.job:first-child{border-top:0}
@@ -293,7 +293,7 @@ body.touch .mjob{font-size:12px;padding:2px 5px}
 #fps{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);padding:2px 10px;border-radius:8px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;z-index:7;pointer-events:none}
 body.touch #fps{top:auto;bottom:max(4px,env(safe-area-inset-bottom))}
 
-#world .modrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}#world .modrow{flex-wrap:nowrap}#world .modrow span{flex:1;min-width:0}#world .modrow i{flex:none;width:34px;font-style:normal}#world textarea{display:block;width:100%;box-sizing:border-box}#world .modrow input{width:64px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:inherit;font:inherit;text-align:right}#world .modrow[hidden]{display:none}#world .modrow i{font-style:normal;opacity:.7;margin-right:10px}
+#world .modrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}#world .modrow{flex-wrap:nowrap}#world .modrow span{flex:1;min-width:0}#world .modrow i{flex:none;width:34px;font-style:normal}#world textarea{display:block;width:100%;box-sizing:border-box;margin-top:8px}#world .modrow input{width:64px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:inherit;font:inherit;text-align:right}#world .modrow[hidden]{display:none}#world .modrow i{font-style:normal;opacity:.7;margin-right:10px}
 #world .chk{display:flex;align-items:center;gap:10px;min-height:44px}#world .chk input{flex:none;width:22px;height:22px;accent-color:#f0955a}
 body:not(.touch) .tiltset{display:none}
 .seg{display:flex;gap:3px;margin-top:6px;padding:3px;border-radius:13px;border:1px solid var(--line);background:rgba(0,0,0,.22)}.seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;font-size:17px;font-weight:700}
@@ -340,7 +340,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
     </div>
     <div id="infoCtl" hidden>
       <h2 class="ih">Klawiatura i mysz</h2>
-      <p>W / ↑ – gaz, S / ↓ – hamulec (na postoju przytrzymaj – wsteczny), spacja – pełny hamulec<br>Shift – szybka jazda (bez Shift maks. 90 km/h; tryb w Ustawieniach)<br>A / D / ← / → – skręt, Z / X – kierunkowskazy<br>L – światła, E – silnik, T – tankowanie, V – widok, C – reset kamery<br>M – mapa, J – zlecenia, P – ustawienia, R – na drogę, F – pełny ekran, Esc – zamknij<br>Mysz: przeciągnij – rozglądanie, kółko – zoom</p>
+      <p>W / ↑ – gaz, S / ↓ – hamulec (na postoju przytrzymaj – wsteczny), spacja – pełny hamulec<br>Shift – szybka jazda (bez Shift maks. 90 km/h; tryb w Ustawieniach)<br>A / D / ← / → – skręt, Z / X – kierunkowskazy<br>L – światła, E – silnik, T – tankowanie, V – widok, C – reset kamery<br>M – mapa, J – zlecenia, P – ustawienia, <span class="adm-only">R – na drogę (narzędzia administracyjne), </span>F – pełny ekran, Esc – zamknij<br>Mysz: przeciągnij – rozglądanie, kółko – zoom</p>
       <h2 class="ih">Pad (Xbox)</h2>
       <p>RT – gaz, LT – hamulec, lewa gałka – skręt, prawa gałka – rozglądanie<br>X – światła, Y – silnik, krzyżak ◀ ▶ – kierunkowskazy<br>View – mapa, Menu – zlecenia, A – przyciski na postoju (tankowanie: przytrzymaj A)<br>RS – widok, LS – reset kamery, RB – szybka jazda (gdy włączona opcja)<br>W menu: krzyżak – wybór, A – naciśnij, B – wróć, LB / RB – zakładki<br>Pola z wartością (suwak, lista, liczba): A – edycja (zielona ramka), ◀ ▶ – zmiana, A albo B – koniec edycji</p>
       <h2 class="ih">Telefon (poziomo)</h2>
@@ -395,7 +395,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <div class="grp" id="vrGrp" hidden><label class="chk"><input type="checkbox" id="vrLeanChk"> VR: kamera przechyla się z motocyklem</label>
       <div class="row" id="vrRow"><button id="bVR">Wejdź w VR</button></div></div>
       <div class="grp admg"><label>Narzędzia administracyjne</label>
-      <label class="chk"><input type="checkbox" id="admChk"> Pokaż narzędzia administracyjne (konfiguracja świata, kody gier, dziennik gry)</label></div>
+      <label class="chk"><input type="checkbox" id="admChk"> Pokaż narzędzia administracyjne (konfiguracja świata, kody gier, dziennik gry)</label><p class="adm" id="admLeft"></p></div>
       <div class="grp"><label>Pomoc</label>
       <div class="row hrow"><button id="wAbout">O grze</button><button id="wCtl">Sterowanie</button></div></div>
     </div>
@@ -1999,7 +1999,7 @@ addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
   if (!$('info').hidden) { if (e.code === 'Escape') openInfo(false); return; }
-  if (e.code === 'KeyR' && !st.crashed && !FAT.mode) resetNear();
+  if (e.code === 'KeyR' && ADM.on && !st.crashed && !FAT.mode) resetNear();
   if (e.code === 'KeyC') resetCam();
   if (e.code === 'KeyM') openMap(!MAP.open);
   if (e.code === 'KeyZ') setBlink(-1);
@@ -2058,7 +2058,7 @@ $('bReset').addEventListener('click', () => { resetNear(); openMap(false); });
 $('bLights').addEventListener('click', () => setLights((lightMode + 1) % 3));
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v46';
+const GAME_VER = 'v47';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2174,7 +2174,14 @@ const setPref = (k, v) => { try { localStorage.setItem('mg_' + k, v); } catch (_
 const ADM = { on: pref('admin', '0') === '1' };
 function setHelp(on) { document.body.classList.toggle('helpOn', on); $('helpChk').checked = on; setPref('help', on ? '1' : '0'); }
 setHelp(pref('help', '0') === '1'); $('helpChk').addEventListener('change', e => setHelp(e.target.checked));
-function setAdmin(on) { ADM.on = on; document.body.classList.toggle('admin', on); $('admChk').checked = on; setPref('admin', on ? '1' : '0'); if (!on && !$('paneWorld').hidden) setTab('game'); }
+const ADM_TTL = 3600e3;
+function admTouch() { if (!ADM.on) return; ADM.t = Date.now(); setPref('adminT', ADM.t); admInfo(); }
+function admInfo() { const el = $('admLeft'); if (el) el.textContent = ADM.on ? 'Widoczne jeszcze ok. ' + Math.max(1, Math.ceil((ADM.t + ADM_TTL - Date.now()) / 60e3)) + ' min – każda zmiana w narzędziach odnawia czas do 1 h.' : 'Po włączeniu widoczne przez 1 h od ostatniej zmiany w narzędziach, potem same się ukryją.'; }
+function setAdmin(on) { if (on && !ADM.on) { ADM.on = true; admTouch(); } ADM.on = on; document.body.classList.toggle('admin', on); $('admChk').checked = on; setPref('admin', on ? '1' : '0'); if (!on && !$('paneWorld').hidden) setTab('game'); admInfo(); }
+ADM.t = +pref('adminT', '0') || (ADM.on ? Date.now() : 0);
+if (ADM.on && Date.now() - ADM.t > ADM_TTL) ADM.on = false; /* wygasło, gdy gra była zamknięta */
+setInterval(() => { if (ADM.on && Date.now() - ADM.t > ADM_TTL) { setAdmin(false); note('Narzędzia administracyjne ukryte (1 h bez zmian).', 4000); } else admInfo(); }, 30e3);
+for (const ev of ['change', 'input', 'click']) document.addEventListener(ev, e => { if (ADM.on && e.target.closest && e.target.closest('.adm-only, #paneWorld')) admTouch(); }, true);
 setAdmin(ADM.on); $('admChk').addEventListener('change', e => setAdmin(e.target.checked));
 /* modyfikator Shift: 'unlock' – Shift zdejmuje ograniczenie, 'lock' – Shift je zakłada, 'off' – bez ograniczeń */
 Object.assign(MOD, { mode: ['unlock', 'lock', 'off'].includes(pref('modMode', 'unlock')) ? pref('modMode', 'unlock') : 'unlock',
