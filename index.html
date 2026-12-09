@@ -265,7 +265,11 @@ body.absOn .slider.brake,body.absOn .full.brake{box-shadow:0 0 0 3px #f5c542}.sl
 .cfg span{font-size:16px;font-weight:600}.cfg span i{font-style:normal;opacity:.7;font-weight:400;font-size:14px}
 .cfg input{width:100%;min-height:40px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font-size:16px;text-align:right;touch-action:auto;user-select:text;-webkit-user-select:text}
 .cfg input.chg{border-color:#f0955a;background:rgba(240,149,90,.18)}
-#jobs{z-index:6;touch-action:auto}#jobs.inMap{z-index:9;padding-top:64px}#jobs .card{width:min(620px,100%)}
+#jobs{z-index:6;touch-action:auto}#jobs.inMap{z-index:9;padding-top:64px}#jobs .card{width:min(1140px,100%)}
+.jcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 34px}
+.jtabs{margin:6px 0 0;flex-wrap:wrap}.jtabs button{font-size:15px;min-height:40px;padding:4px 6px 6px;white-space:nowrap}.jtabs button i{font-style:normal;opacity:.7;font-weight:600}
+.jsort{margin:6px 0 0!important;font-size:13px!important;opacity:.6}
+#jobs .brow{max-width:520px;margin-left:auto}#jobs .brow button{flex:1}
 #jobs .adm{margin:6px 0 4px;font-size:15px;opacity:.85}
 .jh{margin:16px 0 2px;font-size:19px;font-weight:800}
 .job{padding:10px 0;border-top:1px solid var(--line)}.job:first-child{border-top:0}
@@ -425,10 +429,10 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
 <div id="jobs" class="ovl" hidden>
   <div class="card glass">
     <p id="jInfo" class="adm"></p>
-    <h3 class="jh">Twoje zlecenia</h3>
-    <div id="jAct"></div>
-    <h3 class="jh">Oferty w okolicy</h3>
-    <div id="jOff"></div>
+    <div class="jcols">
+      <div><h3 class="jh">Twoje zlecenia</h3><div id="jAct"></div></div>
+      <div><h3 class="jh">Oferty w okolicy</h3><div class="utabs jtabs" id="jTabs"></div><p class="jsort">Od najbliższego odbioru / startu, potem krótsza trasa, potem wyższa zapłata.</p><div id="jOff"></div></div>
+    </div>
     <div class="row brow"><button id="jClose" class="play">Graj dalej</button></div>
   </div>
 </div>
@@ -2042,7 +2046,7 @@ $('bReset').addEventListener('click', () => { resetNear(); openMap(false); });
 $('bLights').addEventListener('click', () => setLights((lightMode + 1) % 3));
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v43';
+const GAME_VER = 'v44';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2926,8 +2930,8 @@ $('rvGo').addEventListener('click', () => {
    próba czasowa (przejazd przez punkty kontrolne na skrzyżowaniach; złoto / srebro / brąz).
    Terminy liczone w czasie gry (zegar biegnie też poza grą). Spóźnienie = −50%, drugie tyle czasu = zlecenie przepada.
    Rezygnacja kosztuje % zapłaty; upadek = utrata ładunku (i przerwana próba). */
-const JOBS = { list: [], offers: [], clock: 0, earned: 0, done: 0, seq: 1, genAt: null, open: false, fragile: false, lastReal: 0 };
-const JT = { parcel: { i: '📦', n: 'Paczka' }, house: { i: '🏠', n: 'Dostawa pod dom' }, fragile: { i: '🥚', n: 'Delikatny ładunek' }, trial: { i: '⏱️', n: 'Próba czasowa' } };
+const JOBS = { tab: 'all', list: [], offers: [], clock: 0, earned: 0, done: 0, seq: 1, genAt: null, open: false, fragile: false, lastReal: 0 };
+const JT = { parcel: { i: '📦', n: 'Paczka', s: 'Paczki' }, house: { i: '🏠', n: 'Dostawa pod dom', s: 'Pod dom' }, fragile: { i: '🥚', n: 'Delikatny ładunek', s: 'Delikatne' }, trial: { i: '⏱️', n: 'Próba czasowa', s: 'Próby' } };
 const kmTxt = z => 'km ' + (z / 1000).toFixed(1).replace('.', ',');
 const ptStation = s => ({ kind: 'st', k: s.k, m: s.m, x: s.x, z: s.z, name: 'Stacja ' + roadName(0, s.k) + ', ' + kmTxt(s.z) });
 function ptHouse(k, m) {
@@ -3109,9 +3113,15 @@ function renderJobs() {
     h += '<div class="job"><div class="jt"><span>' + JT[j.type].i + ' ' + JT[j.type].n + '</span><b>' + zl(j.pay) + '</b></div>' + d +
       '<div class="jbtn"><button class="go" data-g="' + j.id + '">Prowadź</button><button data-x="' + j.id + '">Zrezygnuj' + (fee ? ' (−' + zl(fee) + ')' : '') + '</button></div></div>';
   }
-  $('jAct').innerHTML = h || '<div class="jempty">Brak – wybierz ofertę poniżej.</div>';
+  $('jAct').innerHTML = h || '<div class="jempty">Brak – wybierz ofertę z listy ofert.</div>';
+  /* zakładki rodzajów ofert + sortowanie: odległość do odbioru / startu, potem długość trasy, potem zapłata (malejąco) */
+  const dist = o => Math.hypot(st.x - o.from.x, st.z - o.from.z), cnt = t => JOBS.offers.filter(o => t === 'all' || o.type === t).length;
+  if (JOBS.tab !== 'all' && !JT[JOBS.tab]) JOBS.tab = 'all';
+  $('jTabs').innerHTML = ['all', 'parcel', 'house', 'fragile', 'trial'].map(t => '<button data-jt="' + t + '"' + (JOBS.tab === t ? ' class="on"' : '') + '>' + (t === 'all' ? 'Wszystkie' : JT[t].i + ' ' + JT[t].s) + ' <i>' + cnt(t) + '</i></button>').join('');
+  const offs = JOBS.offers.filter(o => JOBS.tab === 'all' || o.type === JOBS.tab).map(o => [o, dist(o)])
+    .sort((a, b) => Math.abs(a[1] - b[1]) > 50 ? a[1] - b[1] : Math.abs(a[0].len - b[0].len) > 50 ? a[0].len - b[0].len : b[0].pay - a[0].pay).map(x => x[0]);
   h = '';
-  for (const o of JOBS.offers) {
+  for (const o of offs) {
     const da = Math.hypot(st.x - o.from.x, st.z - o.from.z), tr = o.type === 'trial', dis = moving || full || (tr && L.some(q => q.type === 'trial'));
     h += '<div class="job"><div class="jt"><span>' + JT[o.type].i + ' ' + JT[o.type].n + '</span><b>' + (tr ? 'do ' : '') + zl(o.pay) + '</b></div>' +
       (tr ? '<div class="jd">Start: ' + o.from.name + ' (' + fmtDist(da) + ' stąd) · ' + o.cps.length + ' punktów · ' + (o.len / 1000).toFixed(1).replace('.', ',') + ' km</div><div class="jd">Złoto ' + fmtMS(o.gold) + ' · srebro ' + fmtMS(o.silver) + ' (70%) · brąz ' + fmtMS(o.bronze) + ' (45%)</div>'
@@ -3119,11 +3129,12 @@ function renderJobs() {
       (() => { const tot = da * 1.3 + o.len, r = rangeM(); return tot > r ? '<div class="jd warn">⛽ Razem ok. ' + fmtRng(tot) + ', zasięg ~' + fmtRng(r) + ' – zatankuj przed lub po drodze</div>' : ''; })() +
       '<div class="jbtn"><button class="go" data-a="' + o.id + '"' + (dis ? ' disabled' : '') + '>Przyjmij</button></div></div>';
   }
-  $('jOff').innerHTML = h || '<div class="jempty">Brak ofert w okolicy – podjedź bliżej stacji.</div>';
+  $('jOff').innerHTML = h || '<div class="jempty">' + (JOBS.offers.length ? 'Brak ofert tego rodzaju w okolicy.' : 'Brak ofert w okolicy – podjedź bliżej stacji.') + '</div>';
 }
 $('jobs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.a) { acceptJob(+b.dataset.a); renderJobs(); }
+  if (b.dataset.jt) { JOBS.tab = b.dataset.jt; renderJobs(); }
+  else if (b.dataset.a) { acceptJob(+b.dataset.a); renderJobs(); }
   else if (b.dataset.g) { const j = JOBS.list.find(q => q.id === +b.dataset.g); guide(j); openMap(true, 'map'); if (nav.target) { MAP.cx = (st.x + nav.target.x) / 2; MAP.cz = (st.z + nav.target.z) / 2; drawMap(); } }
   else if (b.dataset.x) twoStep(b, () => { abandonJob(+b.dataset.x); renderJobs(); });
 });
