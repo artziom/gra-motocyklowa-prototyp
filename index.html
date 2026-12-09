@@ -247,7 +247,11 @@ body.absOn .slider.brake,body.absOn .full.brake{box-shadow:0 0 0 3px #f5c542}.sl
 .stats div{display:flex;flex-direction:column;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.08)}
 .stats b{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}.stats span{font-size:15px;opacity:.8}
 #world{z-index:6;touch-action:auto}
-#world .card{width:min(460px,100%)}
+#world .card{width:min(1140px,100%)}
+#world .pane{columns:310px 3;column-gap:32px;column-rule:1px solid rgba(255,255,255,.08)}
+#world .grp{break-inside:avoid;padding-bottom:6px}
+#world .cfgh{margin-top:6px!important}
+#world .brow{max-width:520px;margin-left:auto}
 #world label{display:block;margin-top:12px;font-size:17px;font-weight:700}
 #world label b{float:right;font-variant-numeric:tabular-nums}
 #world input[type=range]{display:block;width:100%;height:36px;margin-top:4px;accent-color:#f0955a;touch-action:manipulation}
@@ -256,7 +260,7 @@ body.absOn .slider.brake,body.absOn .full.brake{box-shadow:0 0 0 3px #f5c542}.sl
 #world .adm{margin:10px 0 0;font-size:15px;opacity:.8}
 #calInfo{opacity:.95!important;line-height:1.35}
 .cfgh{margin-top:18px!important}
-.cfg{display:grid;grid-template-columns:1fr 92px;gap:6px 10px;align-items:center;margin-top:6px}
+.cfg{margin-top:6px}.cfgr{display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center;margin-bottom:6px;break-inside:avoid}
 .cfg span{font-size:16px;font-weight:600}.cfg span i{font-style:normal;opacity:.7;font-weight:400;font-size:14px}
 .cfg input{width:100%;min-height:40px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font-size:16px;text-align:right;touch-action:auto;user-select:text;-webkit-user-select:text}
 .cfg input.chg{border-color:#f0955a;background:rgba(240,149,90,.18)}
@@ -276,7 +280,7 @@ body.touch .mjob{font-size:12px;padding:2px 5px}
 #fps{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);padding:2px 10px;border-radius:8px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;z-index:7;pointer-events:none}
 body.touch #fps{top:auto;bottom:max(4px,env(safe-area-inset-bottom))}
 
-#world .modrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}#world .modrow span{min-width:210px}#world .modrow input{width:64px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:inherit;font:inherit;text-align:right}#world .modrow[hidden]{display:none}#world .modrow i{font-style:normal;opacity:.7;margin-right:10px}
+#world .modrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}#world .modrow{flex-wrap:nowrap}#world .modrow span{flex:1;min-width:0}#world .modrow i{flex:none;width:34px;font-style:normal}#world textarea{display:block;width:100%;box-sizing:border-box}#world .modrow input{width:64px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:inherit;font:inherit;text-align:right}#world .modrow[hidden]{display:none}#world .modrow i{font-style:normal;opacity:.7;margin-right:10px}
 #world .chk{display:flex;align-items:center;gap:10px;min-height:44px}#world .chk input{flex:none;width:22px;height:22px;accent-color:#f0955a}
 body:not(.touch) .tiltset{display:none}
 .seg{display:flex;gap:3px;margin-top:6px;padding:3px;border-radius:13px;border:1px solid var(--line);background:rgba(0,0,0,.22)}.seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;font-size:17px;font-weight:700}
@@ -357,43 +361,43 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
 <div id="world" class="ovl" hidden>
   <div class="card glass">
     <div class="utabs"><button id="tabGame" class="on">Ustawienia</button><button id="tabSave">Zapisane gry</button><button id="tabWorld" class="proto">Konfiguracja świata</button></div>
-    <div id="paneGame">
-      <div class="tiltset"><label>Sterowanie na telefonie</label>
+    <div id="paneGame" class="pane">
+      <div class="tiltset grp"><label>Sterowanie na telefonie</label>
         <div class="seg"><button id="cPad" class="on">Pad skrętu</button><button id="cTilt">Przechylanie telefonu</button></div>
         <div class="tiltrow"><button id="tCal">Wyzeruj środek</button><label class="chk"><input type="checkbox" id="tInv"> Odwróć kierunek</label></div></div>
-      <label>Klawiatura: wolna i szybka jazda (jak chodzenie / bieganie)</label>
+      <div class="grp"><label>Klawiatura: wolna i szybka jazda (jak chodzenie / bieganie)</label>
       <div class="seg"><button id="mUnl" class="on">Shift – szybciej</button><button id="mLock">Shift – wolniej</button><button id="mOff">Bez ograniczeń</button></div>
       <div id="mRow"><div class="modrow"><span>Wolna jazda – maks. prędkość</span><input id="modSpdIn" type="text" inputmode="numeric" autocomplete="off"><i>km/h</i></div><div class="modrow"><span>Hamulec S / ↓ – maks. siła</span><input id="modBrkIn" type="text" inputmode="numeric" autocomplete="off"><i>%</i></div></div>
       <p class="adm">W wolnej jeździe gaz sam odpuszcza przy ustawionej prędkości, a hamulec S / ↓ nie przekracza ustawionej siły. Spacja zawsze daje pełny hamulec.</p>
       <label class="chk"><input type="checkbox" id="mPad"> Ograniczenia także dla pada i ekranu dotykowego (na padzie przytrzymany RB działa jak Shift)</label>
-      <p class="adm" id="padInfo">🎮 Pad: –</p>
-      <label>Nawigacja GPS (minimapa)</label>
+      <p class="adm" id="padInfo">🎮 Pad: –</p></div>
+      <div class="grp"><label>Nawigacja GPS (minimapa)</label>
       <div class="seg"><button id="gpsColor" class="on">Kolorowa</button><button id="gpsDark">Przezroczysta – tylko drogi</button></div>
       <label>Widok</label>
-      <div class="seg"><button id="vEyes" class="on">Z oczu</button><button id="vBack">Zza motocykla</button></div>
-      <label>Głośność <b id="volLab">100%</b><input type="range" id="volSl" min="0" max="100" step="5" value="100"></label>
+      <div class="seg"><button id="vEyes" class="on">Z oczu</button><button id="vBack">Zza motocykla</button></div></div>
+      <div class="grp"><label>Głośność <b id="volLab">100%</b><input type="range" id="volSl" min="0" max="100" step="5" value="100"></label>
       <label class="chk"><input type="checkbox" id="fsChk"> Pełny ekran</label>
       <label class="chk"><input type="checkbox" id="bloomChk"> Poświata (bloom)</label>
-      <label class="chk"><input type="checkbox" id="fpsChk"> Licznik FPS</label>
-      <label class="chk"><input type="checkbox" id="vrLeanChk"> VR: kamera przechyla się z motocyklem</label>
-      <div class="row" id="vrRow" hidden><button id="bVR">Wejdź w VR</button></div>
-      <label>Pomoc</label>
-      <div class="row hrow"><button id="wAbout">O grze</button><button id="wCtl">Sterowanie</button></div>
+      <label class="chk"><input type="checkbox" id="fpsChk"> Licznik FPS</label></div>
+      <div class="grp"><label class="chk"><input type="checkbox" id="vrLeanChk"> VR: kamera przechyla się z motocyklem</label>
+      <div class="row" id="vrRow" hidden><button id="bVR">Wejdź w VR</button></div></div>
+      <div class="grp"><label>Pomoc</label>
+      <div class="row hrow"><button id="wAbout">O grze</button><button id="wCtl">Sterowanie</button></div></div>
     </div>
-    <div id="paneSave" hidden>
-      <p class="adm">Gra zapisuje się sama na bieżąco (także pozycja) i po powrocie wznawia się w tym samym miejscu – na poboczu, z wyłączonym silnikiem. 4 miejsca to 4 osobne gry. „Kod” kopiuje grę jako tekst – kopia zapasowa albo przeniesienie na inne urządzenie.</p>
-      <div id="slots"></div>
-      <label>Dziennik gry</label>
+    <div id="paneSave" class="pane" hidden>
+      <div class="grp"><p class="adm">Gra zapisuje się sama na bieżąco (także pozycja) i po powrocie wznawia się w tym samym miejscu – na poboczu, z wyłączonym silnikiem. 4 miejsca to 4 osobne gry. „Kod” kopiuje grę jako tekst – kopia zapasowa albo przeniesienie na inne urządzenie.</p>
+      <div id="slots"></div></div>
+      <div class="grp"><label>Dziennik gry</label>
       <p class="adm">Zapisuje od początku tej gry: zlecenia, zderzenia i uszkodzenia, tankowanie, naprawy i koszty, odpoczynek, komunikaty i co 2 km stan motocykla. Skopiuj i wklej Claude'owi.</p>
       <div class="row"><button id="logCopy">Kopiuj dziennik</button><button id="logClear">Wyczyść dziennik</button></div>
-      <textarea id="logOut" rows="3" readonly placeholder="Tu pojawi się dziennik, jeśli schowek nie zadziała."></textarea>
-      <label>Wczytaj z kodu (do wolnego miejsca)<textarea id="codeIn" rows="2" placeholder="Wklej kod gry…"></textarea></label>
-      <div class="row"><button id="codeLoad">Wczytaj z kodu</button></div>
+      <textarea id="logOut" rows="3" readonly placeholder="Tu pojawi się dziennik, jeśli schowek nie zadziała."></textarea></div>
+      <div class="grp"><label>Wczytaj z kodu (do wolnego miejsca)<textarea id="codeIn" rows="2" placeholder="Wklej kod gry…"></textarea></label>
+      <div class="row"><button id="codeLoad">Wczytaj z kodu</button></div></div>
     </div>
-    <div id="paneWorld" hidden>
-      <p class="protoNote">🧪 Sekcja prototypu – tylko do testów, w gotowej grze jej nie będzie.</p>
-      <p class="adm">Ustawienia administracyjne – zmieniają świat gry, a nie sposób grania. Docelowo ta konfiguracja będzie jedna, na serwerze.</p>
-      <label>Czas w grze</label>
+    <div id="paneWorld" class="pane" hidden>
+      <div class="grp"><p class="protoNote">🧪 Sekcja prototypu – tylko do testów, w gotowej grze jej nie będzie.</p>
+      <p class="adm">Ustawienia administracyjne – zmieniają świat gry, a nie sposób grania. Docelowo ta konfiguracja będzie jedna, na serwerze.</p></div>
+      <div class="grp"><label>Czas w grze</label>
       <div class="seg"><button id="tmSrv" class="on">Z serwera (wspólny)</button><button id="tmMan">Ręcznie (test)</button></div>
       <p id="calInfo" class="adm"></p>
       <div id="manBox" hidden>
@@ -402,16 +406,16 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
         <label>Upływ czasu
           <select id="tSp"><option value="0">Zatrzymany</option><option value="cfg" selected>Jak na serwerze</option><option value="0.1666667">10 minut na sekundę</option><option value="0.000277778">Jak w rzeczywistości</option></select>
         </label>
-      </div>
-      <label>Pogoda
+      </div></div>
+      <div class="grp"><label>Pogoda
         <select id="wSel"><option value="auto" selected>Zmienna (zależna od pory roku)</option><option value="sun">Pogodnie</option><option value="fog">Mgła</option><option value="rain">Deszcz</option><option value="downpour">Ulewa</option><option value="snow">Śnieg</option><option value="storm">Burza</option><option value="wind">Wichura</option></select>
       </label>
       <label>Test: ustaw zmęczenie</label>
-      <div class="seg" id="fatTest"><button data-v="0">0%</button><button data-v="0.5">50%</button><button data-v="0.7">70%</button><button data-v="0.85">85%</button><button data-v="0.95">95%</button></div>
-      <label class="cfgh">Konfiguracja świata</label>
-      <div class="cfg" id="cfgBox"></div>
-      <label>Kod konfiguracji<textarea id="cfgCode" rows="2" placeholder="Wklej kod konfiguracji…"></textarea></label>
-      <div class="row"><button id="cfgCopy">Kopiuj kod</button><button id="cfgLoad">Wczytaj kod</button><button id="cfgReset">Domyślne</button></div>
+      <div class="seg" id="fatTest"><button data-v="0">0%</button><button data-v="0.5">50%</button><button data-v="0.7">70%</button><button data-v="0.85">85%</button><button data-v="0.95">95%</button></div></div>
+      <div class="cfgg"><label class="cfgh">Konfiguracja świata</label>
+      <div class="cfg" id="cfgBox"></div></div>
+      <div class="grp"><label>Kod konfiguracji<textarea id="cfgCode" rows="2" placeholder="Wklej kod konfiguracji…"></textarea></label>
+      <div class="row"><button id="cfgCopy">Kopiuj kod</button><button id="cfgLoad">Wczytaj kod</button><button id="cfgReset">Domyślne</button></div></div>
     </div>
     <div class="row brow"><button id="bReset">Wróć na drogę</button><button id="wClose" class="play">Graj dalej</button></div>
   </div>
@@ -2013,7 +2017,7 @@ $('bReset').addEventListener('click', () => { resetNear(); openMap(false); });
 $('bLights').addEventListener('click', () => setLights((lightMode + 1) % 3));
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v41';
+const GAME_VER = 'v42';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2113,7 +2117,7 @@ function applyCfg() {
   if (GAR.open) renderGarage();
   refreshCal();
 }
-$('cfgBox').innerHTML = CFG_UI.map(([k, l, u, lo, hi, st]) => '<span>' + l + ' <i>' + u + '</i></span><input id="cfg_' + k + '" type="text" inputmode="decimal" autocomplete="off" title="domyślnie ' + fmtNum(CFG_DEF[k]) + ', zakres ' + lo + '–' + hi + '">').join('');
+$('cfgBox').innerHTML = CFG_UI.map(([k, l, u, lo, hi, st]) => '<div class="cfgr"><span>' + l + ' <i>' + u + '</i></span><input id="cfg_' + k + '" type="text" inputmode="decimal" autocomplete="off" title="domyślnie ' + fmtNum(CFG_DEF[k]) + ', zakres ' + lo + '–' + hi + '"></div>').join('');
 for (const [k] of CFG_UI) $('cfg_' + k).addEventListener('change', e => { const c = cfgClean({ [k]: e.target.value.replace(',', '.') }); if (k in c) CFG[k] = c[k]; e.target.value = fmtNum(CFG[k]); applyCfg(); });
 const cfgCode = () => btoa(JSON.stringify({ ...CFG, v: 1 }));
 $('cfgCopy').addEventListener('click', () => { const c = cfgCode(); $('cfgCode').value = c; try { navigator.clipboard.writeText(c).then(() => note('Kod konfiguracji skopiowany.', 2000), () => note('Kod konfiguracji w polu tekstowym.', 2500)); } catch (_) { note('Kod konfiguracji w polu tekstowym.', 2500); } });
