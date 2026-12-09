@@ -432,7 +432,8 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <p class="adm">Ustawienia administracyjne – zmieniają świat gry, a nie sposób grania. Docelowo ta konfiguracja będzie jedna, na serwerze.</p></div>
       <div class="grp"><label>Interfejs</label>
       <label class="chk"><input type="checkbox" id="helpChk"> Ściąga klawiszy / pada w lewym górnym rogu (widok zza, komputer)</label>
-      <label class="mgrow">Rozmiar manetek na kierownicy <input type="range" id="mgSize" min="60" max="200" step="10"> <b id="mgSizeV"></b></label>
+      <label class="mgrow">Rozmiar manetek na kierownicy <input type="range" id="mgSize" min="40" max="200" step="10"> <b id="mgSizeV"></b></label>
+      <label class="mgrow">Wysokość ekranu motocykla (widok z oczu) <input type="range" id="dashY" min="-20" max="4" step="1"> <b id="dashYV"></b></label>
       <label class="mgrow">Przybliżenie kierownicy (widok z oczu) <input type="range" id="mgZoom" min="0" max="100" step="5"> <b id="mgZoomV"></b></label></div>
       <div class="grp"><label>Czas w grze</label>
       <div class="seg"><button id="tmSrv" class="on">Z serwera (wspólny)</button><button id="tmMan">Ręcznie (test)</button></div>
@@ -1292,7 +1293,12 @@ const mgLCv = document.createElement('canvas'); mgLCv.width = 360; mgLCv.height 
 const mgRCv = document.createElement('canvas'); mgRCv.width = 360; mgRCv.height = 288; const mgRTex = new THREE.CanvasTexture(mgRCv); mgRTex.colorSpace = THREE.SRGBColorSpace;
 const mgL = new THREE.Mesh(new THREE.PlaneGeometry(.15, .12), new THREE.MeshBasicMaterial({ map: mgLTex, toneMapped: false, transparent: true }));
 const mgR = new THREE.Mesh(new THREE.PlaneGeometry(.15, .12), new THREE.MeshBasicMaterial({ map: mgRTex, toneMapped: false, transparent: true }));
-mgL.position.set(.325, 1.2, -.02); mgL.rotation.set(.62, Math.PI, 0); mgR.position.set(-.325, 1.2, -.02); mgR.rotation.set(.62, Math.PI, 0); fork.add(mgL, mgR);
+mgL.rotation.set(1.0, Math.PI - .25, 0); mgR.rotation.set(1.0, Math.PI + .25, 0);
+/* obudowy: manetki osadzone na rurze kierownicy, ekran w obudowie z uchwytem */
+for (const m of [mgL, mgR]) { const hb = new THREE.Mesh(new THREE.BoxGeometry(.15, .12, .05), mBlack); hb.position.z = -.029; m.add(hb);
+  const cl = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .16, 8), mBlack); cl.rotation.z = Math.PI / 2; cl.position.set(0, -.03, -.05); m.add(cl); }
+{ const hb = new THREE.Mesh(new THREE.BoxGeometry(.49, .23, .035), mBlack); hb.position.z = -.022; dash.add(hb);
+  const st_ = new THREE.Mesh(new THREE.BoxGeometry(.05, .03, .16), mBlack); st_.position.set(0, -.08, -.1); dash.add(st_); } fork.add(mgL, mgR);
 /* przełącznik ENGINE STOP jak w motocyklu: czerwony kołyskowy, u góry ⊘ (stop), na dole ↻ (praca) */
 function runSym(g, x, y, r, col, cross) {
   g.strokeStyle = g.fillStyle = col; g.lineWidth = r * .28; g.lineCap = 'round';
@@ -2110,7 +2116,7 @@ for (const [id, k] of [['bIgn', 'ign'], ['bLights', 'lt'], ['bHorn', 'horn']]) {
 for (const b of document.querySelectorAll('#blk button')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = +b.dataset.b; if (d) setBlink(d); else toggleHazard(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v55', GAME_SEMVER = '0.24.0';
+const GAME_VER = 'v56', GAME_SEMVER = '0.24.1';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2519,7 +2525,8 @@ const HOLD = { crank: {}, pass: {}, horn: {} };
 const held = k => { for (const s in HOLD[k]) if (HOLD[k][s]) return true; return false; };
 const hold = (k, src, on) => { HOLD[k][src] = !!on; };
 let hazard = false;
-const MG = { size: +pref('mgSize', '100') / 100, zoom: +pref('mgZoom', '0') / 100, sig: '', ptr: null, T: {}, horn: null };
+const DASH_Y0 = -6; /* domyślne obniżenie ekranu motocykla [cm] (prośba Artura 09.12) */
+const MG = { size: +pref('mgSize2', '60') / 100, zoom: +pref('mgZoom', '0') / 100, dashY: +pref('dashY', String(DASH_Y0)) / 100, sig: '', ptr: null, T: {}, horn: null };
 const PTR = { ign: false, lt: false };
 function lightEff() { return held('pass') || LIGHT.flashT > 0 ? 2 : lightMode; }
 function lightsOnOff() { if (!running) return; setLights(lightMode ? 0 : (LIGHT.hi ? 2 : 1)); }
@@ -2558,17 +2565,21 @@ function hornSound(on) {
     MG.horn.gain.setTargetAtTime(on && soundOn ? .045 : 0, actx.currentTime, .015);
   } catch (_) {}
 }
+/* zapłon (telefon, pad Y): przytrzymaj – gdy silnik pracuje: wyłącz (STOP), gdy zgaszony: rozrusznik; krótko – tylko podpowiedź */
+function ignHold(src) { if (st.engine) killToggle(false); else { ENG.run = true; hold('crank', src, true); } }
+function ignTap() { note(st.engine ? 'Przytrzymaj, żeby wyłączyć silnik' : 'Przytrzymaj, żeby uruchomić silnik'); }
+const eLightTap = () => lightMode < 2;
 function ctrlTick(dt, now) {
   const live = running && !st.crashed && !MAP.open && !GAR.open && !FAT.mode && !renderer.xr.isPresenting;
   /* klawiatura: E – rozrusznik, Q – PASS, H – klakson (przytrzymaj) */
   hold('crank', 'key', live && keys.KeyE); hold('pass', 'key', live && keys.KeyQ); hold('horn', 'key', live && keys.KeyH);
   /* pad: Y krótko – STOP, trzymaj – rozrusznik; X krótko – światła, trzymaj – PASS; LB – klakson */
-  TH('padY', live && PADB.y, now, 300, () => killToggle(), () => hold('crank', 'padY', true), () => hold('crank', 'padY', false));
+  TH('padY', live && PADB.y, now, 300, ignTap, () => ignHold('padY'), () => hold('crank', 'padY', false));
   TH('padX', live && PADB.x, now, 300, lightsOnOff, () => hold('pass', 'padX', true), () => hold('pass', 'padX', false));
   hold('horn', 'pad', live && PADB.lb);
   /* telefon (widok zza): zapłon – dotknij: STOP / bieg, przytrzymaj: rozrusznik; światła – dotknij: mignięcie drogowymi, przytrzymaj: tryb */
-  TH('ign', live && PTR.ign, now, 300, () => killToggle(), () => { if (!ENG.run && !st.engine) ENG.run = true; hold('crank', 'ign', true); }, () => hold('crank', 'ign', false));
-  TH('lt', live && PTR.lt, now, 450, () => { if (lightMode < 2) LIGHT.flashT = .45; }, () => setLights((lightMode + 1) % 3), null);
+  TH('ign', live && PTR.ign, now, 400, ignTap, () => ignHold('ign'), () => hold('crank', 'ign', false));
+  TH('lt', live && PTR.lt, now, 450, () => { if (eLightTap()) LIGHT.flashT = .45; }, lightsOnOff, null);
   if (!live) { for (const k in HOLD) for (const s in HOLD[k]) if (s !== 'vr') HOLD[k][s] = false; }
   LIGHT.flashT = Math.max(0, LIGHT.flashT - dt);
   /* rozrusznik */
@@ -2643,11 +2654,13 @@ function drawMG() {
 }
 function mgHit(mesh, uv) { const x = uv.x * 360, y = (1 - uv.y) * 288; for (const r of mesh.userData.R || []) if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return r; return null; }
 function mgPlace() {
-  const s = MG.size; for (const [m, sd] of [[mgL, 1], [mgR, -1]]) { m.scale.setScalar(s); m.position.set(sd * (.25 + .075 * s), 1.2 - .02 * (s - 1), -.02); }
-  $('mgSizeV').textContent = Math.round(s * 100) + '%'; $('mgZoomV').textContent = Math.round(MG.zoom * 100) + '%';
+  const s = MG.size; for (const [m, sd] of [[mgL, 1], [mgR, -1]]) { m.scale.setScalar(s); m.position.set(sd * (.255 - .075 * s), 1.075 + .06 * s * .5, -.2 - .06 * s * .3); }
+  dash.position.set(0, 1.27 + MG.dashY, -.06 + MG.dashY * .35);
+  $('mgSizeV').textContent = Math.round(s * 100) + '%'; $('mgZoomV').textContent = Math.round(MG.zoom * 100) + '%'; $('dashYV').textContent = (MG.dashY >= 0 ? '+' : '') + Math.round(MG.dashY * 100) + ' cm';
 }
-$('mgSize').value = Math.round(MG.size * 100); $('mgZoom').value = Math.round(MG.zoom * 100);
-$('mgSize').addEventListener('input', e => { MG.size = +e.target.value / 100; setPref('mgSize', e.target.value); mgPlace(); });
+$('mgSize').value = Math.round(MG.size * 100); $('mgZoom').value = Math.round(MG.zoom * 100); $('dashY').value = Math.round(MG.dashY * 100);
+$('mgSize').addEventListener('input', e => { MG.size = +e.target.value / 100; setPref('mgSize2', e.target.value); mgPlace(); });
+$('dashY').addEventListener('input', e => { MG.dashY = +e.target.value / 100; setPref('dashY', e.target.value); mgPlace(); });
 $('mgZoom').addEventListener('input', e => { MG.zoom = +e.target.value / 100; setPref('mgZoom', e.target.value); mgPlace(); });
 mgPlace();
 function updateCamera(dt) {
