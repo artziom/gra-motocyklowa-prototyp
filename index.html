@@ -284,23 +284,46 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
 .row{display:flex;gap:10px;margin-top:16px}
 .row button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.1);font-size:18px;font-weight:700}
 @media (max-height:430px){.card{padding:14px 20px}.card h1{font-size:32px}.card p{margin:4px 0 8px;font-size:15px}.big{margin-top:10px;min-height:46px}#world label{margin-top:6px}}
+.card .ver{margin:4px 0 0;font-size:17px;opacity:.7;font-variant-numeric:tabular-nums}
+.irow{margin-top:10px}.irow button{min-height:42px;font-size:16px}
+#info{z-index:12;touch-action:auto}#info .card{width:min(620px,100%)}#info .tabs{margin:0 0 6px}
+#info .ih{margin:14px 0 2px;font-size:18px}#info .ih span{font-weight:600;opacity:.7}#info p{margin:4px 0 8px;font-size:15px;line-height:1.45}
 #rot{display:none;position:fixed;inset:0;z-index:9;place-items:center;padding:24px;background:#16201b;text-align:center;font-size:24px;font-weight:700}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:grid}}
 </style>
 <div id="start" class="ovl">
   <div class="card glass">
     <h1>Gra Motocyklowa</h1>
-    <p>Prototyp jazdy po bajkowej, low-poly okolicy: drogi z 1–3 pasami w każdą stronę, szutrowe boczne drogi, skrzyżowania i pasy zjazdowe. Pora dnia i roku płynie z prawdziwego zegara, pogoda się zmienia, a mokra lub ośnieżona jezdnia i ostre manewry mogą skończyć się poślizgiem i upadkiem. Pilnuj paliwa i zmęczenia – na stacji zatankujesz, napijesz się kawy albo prześpisz w motelu. Gra zapisuje się sama i wraca tam, gdzie skończyłeś.</p>
-    <div class="ctl">
-      <div><h2>Klawiatura i mysz</h2>W / ↑ – gaz, S / ↓ – hamulec (oba narastają płynnie), Shift – szybka jazda (bez Shift maks. 90 km/h, do zmiany w Ustawieniach), spacja – pełny hamulec; na postoju przytrzymaj hamulec – wsteczny<br>A / D / ← / → – skręt<br>L – światła mijania / drogowe, V – widok<br>P – pora dnia i pogoda, R – na drogę, M – dźwięk<br>Mysz: przeciągnij – kamera, kółko – zoom<br>Pad: spusty – gaz i hamulec, lewa gałka – skręt</div>
-      <div><h2>Telefon (poziomo)</h2>Lewy kciuk – pad skrętu<br>Prawy kciuk – suwaki Gaz i Hamulec (puszczony wraca do zera), Max – 100% gdy trzymany<br>Przeciągnij po ekranie – obrót kamery<br>Ustawienia – sterowanie przechyleniem (hamulec przechodzi wtedy na lewą stronę), styl GPS, pora dnia i pogoda<br>Na stacji: przyciski silnika i tankowania pojawiają się same<br>Minimapa – dotknij, żeby otworzyć mapę i wyznaczyć trasę</div>
-    </div>
+    <p class="ver" id="verTxt">prototyp</p>
     <button id="go" class="big" disabled>Ładowanie…</button>
-    <button id="goLoad" class="big alt" hidden>Wszystkie gry</button>
     <p id="goInfo" hidden></p>
+    <button id="goLoad" class="big alt" hidden>Wszystkie gry</button>
     <button id="goVR" class="big vr" hidden>Jedź w VR</button>
-    <p id="vrHelp" class="vrh" hidden>Quest 3: przytrzymaj grip prawego kontrolera – to chwyt manetki; obróć nadgarstek do siebie – gaz (albo prawa gałka w przód). Prawy spust – hamulec, lewy spust – tylny hamulec, lewa gałka – skręt. A – światła, B – przechył kamery z motocyklem, X – na drogę / jedź jeszcze raz, Y – silnik wł./wył., lewy grip – tankowanie przy dystrybutorze. Głowa: rozglądasz się naturalnie; przytrzymaj przycisk Meta, żeby wycentrować widok.</p>
+    <div class="row irow"><button id="sAbout">O grze</button><button id="sCtl">Sterowanie</button></div>
     <div id="msg"></div>
+  </div>
+</div>
+<div id="info" class="ovl" hidden>
+  <div class="card glass">
+    <div class="seg tabs"><button id="iAbout" class="on">O grze</button><button id="iCtl">Sterowanie</button></div>
+    <div id="infoAbout">
+      <h2 class="ih">Gra Motocyklowa <span id="verTxt2"></span></h2>
+      <p>Prototyp jazdy motocyklem po nieskończonej, low-poly okolicy: drogi z 1–3 pasami w każdą stronę, pobocza, polne i szutrowe drogi, skrzyżowania ze światłami i znakami STOP, ruch drogowy z korkami.</p>
+      <p>Pora dnia i roku płynie z prawdziwego zegara (doba trwa 30 minut, pora roku tydzień), pogoda się zmienia, a mokra lub ośnieżona jezdnia i ostre manewry mogą skończyć się poślizgiem i upadkiem.</p>
+      <p>Zarabiasz na zleceniach: paczki między stacjami, dostawy pod dom, delikatny ładunek i próby czasowe. Pilnuj paliwa, stanu motocykla i zmęczenia – na stacji zatankujesz, naprawisz motocykl w serwisie, napijesz się kawy albo prześpisz w motelu.</p>
+      <p>Gra zapisuje się sama i wraca tam, gdzie skończyłeś. 4 miejsca to 4 osobne gry (Ustawienia → Gry).</p>
+    </div>
+    <div id="infoCtl" hidden>
+      <h2 class="ih">Klawiatura i mysz</h2>
+      <p>W / ↑ – gaz, S / ↓ – hamulec (na postoju przytrzymaj – wsteczny), spacja – pełny hamulec<br>Shift – szybka jazda (bez Shift maks. 90 km/h; tryb w Ustawieniach → Gra)<br>A / D / ← / → – skręt, Z / X – kierunkowskazy<br>L – światła, E – silnik, T – tankowanie, V – widok, C – reset kamery<br>M – mapa, J – zlecenia, P – ustawienia, R – na drogę, F – pełny ekran, Esc – zamknij<br>Mysz: przeciągnij – rozglądanie, kółko – zoom</p>
+      <h2 class="ih">Pad (Xbox)</h2>
+      <p>RT – gaz, LT – hamulec, lewa gałka – skręt, prawa gałka – rozglądanie<br>X – światła, Y – silnik, krzyżak ◀ ▶ – kierunkowskazy<br>View – mapa, Menu – zlecenia, A – przyciski na postoju (tankowanie: przytrzymaj A)<br>RS – widok, LS – reset kamery, RB – szybka jazda (gdy włączona opcja)<br>W menu: krzyżak – wybór, A – naciśnij, B – wróć, LB / RB – zakładki</p>
+      <h2 class="ih">Telefon (poziomo)</h2>
+      <p>Lewy kciuk – pad skrętu, prawy – suwaki Gaz i Hamulec (Max – 100%)<br>Przeciągnij po ekranie – rozglądanie<br>Ustawienia → Gra – sterowanie przechylaniem telefonu (hamulec przechodzi na lewo)<br>Dotknij mapy na ekranie motocykla – pełna mapa i trasa, paska zleceń – Zlecenia<br>Na stacji i po zatrzymaniu przyciski pojawiają się same</p>
+      <h2 class="ih">VR (Quest)</h2>
+      <p id="vrHelp" class="vrh">Quest 3: przytrzymaj grip prawego kontrolera – to chwyt manetki; obróć nadgarstek do siebie – gaz (albo prawa gałka w przód). Prawy spust – hamulec, lewy spust – tylny hamulec, lewa gałka – skręt. A – światła, B – przechył kamery z motocyklem, X – na drogę / jedź jeszcze raz, Y – silnik wł./wył., lewy grip – tankowanie przy dystrybutorze. Głowa: rozglądasz się naturalnie; przytrzymaj przycisk Meta, żeby wycentrować widok.</p>
+    </div>
+    <div class="row"><button id="infoClose">Wróć</button></div>
   </div>
 </div>
 <div id="over" class="ovl" hidden>
@@ -325,7 +348,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
 </div>
 <div id="world" class="ovl" hidden>
   <div class="card glass">
-    <div class="row qrow"><button id="bReset">Na drogę</button><button id="bView">Widok: zza</button><button id="bCam" class="nt">Kamera</button><button id="bFull">Pełny ekran</button><button id="bVR" hidden>VR</button></div>
+    <div class="row qrow"><button id="bReset">Na drogę</button><button id="bView">Widok: zza</button><button id="bCam" class="nt">Kamera</button><button id="bFull">Pełny ekran</button><button id="bVR" hidden>VR</button><button id="wAbout">O grze</button><button id="wCtl">Sterowanie</button></div>
     <div class="seg tabs"><button id="tabGame" class="on">Gra</button><button id="tabWorld">Świat gry</button><button id="tabSave">Gry</button></div>
     <div id="paneGame">
       <div class="tiltset"><label>Sterowanie na telefonie</label>
@@ -1788,6 +1811,7 @@ setInterval(() => { const el = $('padInfo'); if (el && !$('world').hidden) { get
 addEventListener('pointerdown', () => document.body.classList.remove('padUI'), true);
 const padEls = roots => roots.flatMap(r => [...r.querySelectorAll('button,input,select')]).filter(e => !e.disabled && e.type !== 'hidden' && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
 function padLayer() {
+  if (!$('info').hidden) return { roots: [$('info')], k: 'info', pref: ['infoClose'] };
   if (!$('over').hidden) return { roots: [$('over')], k: 'over', pref: ['rvGo', 'again'] };
   if (!$('rest').hidden) return { roots: [$('rest')], k: 'rest', pref: ['restUp'] };
   if (GAR.open) return { roots: [$('garage')], k: 'gar' };
@@ -1823,6 +1847,7 @@ function padAdjust(e, d) {
   return false;
 }
 function padBack(L) {
+  if (L.k === 'info') { openInfo(false); return; }
   if (L.k === 'act') { PADB.act = false; return; }
   if (L.k === 'gar') { openGarage(false); return; }
   if (L.k.startsWith('map')) { if (!$('mSel').hidden) { $('mSel').hidden = true; nav.sel = null; drawMap(); } else openMap(false); }
@@ -1913,6 +1938,7 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
+  if (!$('info').hidden) { if (e.code === 'Escape') openInfo(false); return; }
   if (e.code === 'KeyR' && !st.crashed && !FAT.mode) resetNear();
   if (e.code === 'KeyC') resetCam();
   if (e.code === 'KeyM') openMap(!MAP.open);
@@ -1974,7 +2000,7 @@ $('bLights').addEventListener('click', () => setLights((lightMode + 1) % 3));
 $('bSound').addEventListener('click', () => toggleSound());
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v39';
+const GAME_VER = 'v40';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2031,6 +2057,16 @@ const fsUpd = () => { const on = !!fsEl(); $('bFull').classList.toggle('on', on)
 document.addEventListener('fullscreenchange', fsUpd); document.addEventListener('webkitfullscreenchange', fsUpd);
 $('bFull').addEventListener('click', toggleFull);
 $('wClose').addEventListener('click', () => openMap(false));
+function openInfo(on, tab) {
+  $('info').hidden = !on; if (!on) return;
+  const ab = tab !== 'ctl'; $('infoAbout').hidden = !ab; $('infoCtl').hidden = ab;
+  $('iAbout').classList.toggle('on', ab); $('iCtl').classList.toggle('on', !ab); $('info').querySelector('.card').scrollTop = 0;
+}
+$('verTxt').textContent = 'prototyp · ' + GAME_VER; $('verTxt2').textContent = '· ' + GAME_VER;
+$('sAbout').addEventListener('click', () => openInfo(true, 'about')); $('sCtl').addEventListener('click', () => openInfo(true, 'ctl'));
+$('wAbout').addEventListener('click', () => openInfo(true, 'about')); $('wCtl').addEventListener('click', () => openInfo(true, 'ctl'));
+$('iAbout').addEventListener('click', () => openInfo(true, 'about')); $('iCtl').addEventListener('click', () => openInfo(true, 'ctl'));
+$('infoClose').addEventListener('click', () => openInfo(false));
 $('world').addEventListener('pointerdown', e => { if (e.target === $('world')) openMap(false); });
 const fmtT = t => { const h = Math.floor(t) % 24, m = Math.floor((t - Math.floor(t)) * 60); return h + ':' + String(m).padStart(2, '0'); };
 let sliding = false;
@@ -3173,7 +3209,7 @@ renderer.xr.addEventListener('sessionend', () => {
   camera.fov = fpv ? 72 : 62; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); camInit = false;
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
 });
-const showVR = ok => { $('goVR').hidden = $('bVR').hidden = !ok; $('vrHelp').hidden = !(ok || XR_UA); if (!ok && XR_UA) $('vrHelp').textContent = vrBlocked; };
+const showVR = ok => { $('goVR').hidden = $('bVR').hidden = !ok; if (!ok && XR_UA) $('vrHelp').textContent = vrBlocked; };
 if (navigator.xr && navigator.xr.isSessionSupported) navigator.xr.isSessionSupported('immersive-vr').then(showVR).catch(() => showVR(false)); else showVR(false);
 $('goVR').addEventListener('click', enterVR); $('bVR').addEventListener('click', enterVR);
 
