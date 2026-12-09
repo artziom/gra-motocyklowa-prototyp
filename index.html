@@ -107,7 +107,11 @@ body.fpv #miniw,body:not(.touch) #miniw{display:none}
 #dash2d{position:fixed;top:auto;right:auto;height:auto;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:min(500px,46vw);aspect-ratio:1024/448;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:3;cursor:pointer}
 body.fpv #dash2d{display:none}
 body.touch #dash2d{top:max(8px,env(safe-area-inset-top));bottom:auto;width:min(50vw,520px)}body.touch.tilt #dash2d{left:max(110px,calc(env(safe-area-inset-left) + 96px))}
-#dash2d{touch-action:none}#miniw,#act,#navb,#slipw,#hit,#bLights{display:none!important}
+#dash2d{touch-action:none}#miniw,#act,#navb,#slipw,#hit{display:none!important}
+#bIgn{position:fixed;top:max(10px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 70px);z-index:3}
+#bLights,#bIgn{width:58px;height:48px;min-width:0!important;min-height:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#8a969c}#bLights svg,#bIgn svg{width:30px;height:30px}
+#bLights.l1{color:#46d27a}#bLights.l2{color:#4aa3ff;box-shadow:none}#bLights.l0{opacity:1}#bIgn{color:#ff4a32}#bIgn.on{color:#46d27a}
+body:not(.touch) #bLights,body:not(.touch) #bIgn,body.fpv #bLights,body.fpv #bIgn{display:none!important}
 #bLights{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-height:44px;min-width:96px;padding:0 14px;border-radius:12px;font-size:17px;font-weight:700;z-index:3}
 #bLights.l2{box-shadow:inset 0 0 0 2px #4aa3ff}#bLights.l0{opacity:.75}
 body.touch #bLights{min-height:40px;min-width:84px;font-size:15px}body.fpv #bLights{display:none}
@@ -140,7 +144,7 @@ body.touch #spd{font-size:40px}
 <div id="hit" hidden>Kolizja!</div>
 <div id="note" class="glass" hidden></div>
 <div id="slipw" class="glass" hidden>Poślizg <i><em id="slipb"></em></i></div>
-<button id="bLights" class="glass">Mijania</button>
+<button id="bLights" class="glass" aria-label="Światła"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 5c4.5 0 8.5 3 8.5 7s-4 7-8.5 7c-1.3 0-2-3-2-7s.7-7 2-7z" fill="currentColor"/><path d="M9 7.5H3M9 11H3M9 14.5H3M9 18H3"/></svg></button><button id="bIgn" class="glass" aria-label="Zapłon – silnik wł./wył."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 6a7.75 7.75 0 1 0 10 0M12 3.5v8"/></svg></button>
 <canvas id="dash2d" width="1024" height="448" aria-label="Ekran motocykla – kliknij mapę, żeby ją otworzyć"></canvas>
 <div id="miniw" class="glass">
   <div class="mrow mtopr"><span><b id="clock">17:30</b> <span id="seasonL">zima</span></span><b id="money">300 zł</b></div>
@@ -350,7 +354,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <h2 class="ih">Pad (Xbox)</h2>
       <p>RT – gaz, LT – hamulec, lewa gałka – skręt, prawa gałka – rozglądanie<br>X – światła, Y – silnik, krzyżak ◀ ▶ – kierunkowskazy<br>View – mapa, Menu – zlecenia, A – przyciski na postoju (tankowanie: przytrzymaj A)<br>RS – widok, LS – reset kamery, RB – szybka jazda (gdy włączona opcja)<br>W menu: krzyżak – wybór, A – naciśnij, B – wróć, LB / RB – zakładki<br>Pola z wartością (suwak, lista, liczba): A – edycja (zielona ramka), ◀ ▶ – zmiana, A albo B – koniec edycji</p>
       <h2 class="ih">Telefon (poziomo)</h2>
-      <p>Lewy kciuk – pad skrętu, prawy – suwaki Gaz i Hamulec (Max – 100%)<br>Przeciągnij po ekranie – rozglądanie<br>Ustawienia – sterowanie przechylaniem telefonu (hamulec przechodzi na lewo)<br>Dotknij mapy na ekranie motocykla – pełna mapa i trasa, paska zleceń – Zlecenia, kontrolki silnika / świateł – włącz / wyłącz<br>Na stacji i po zatrzymaniu przyciski pojawiają się na ekranie motocykla zamiast mapy</p>
+      <p>Lewy kciuk – pad skrętu, prawy – suwaki Gaz i Hamulec (Max – 100%)<br>Przeciągnij po ekranie – rozglądanie<br>Ustawienia – sterowanie przechylaniem telefonu (hamulec przechodzi na lewo)<br>Dotknij mapy na ekranie motocykla – pełna mapa i trasa, paska zleceń – Zlecenia<br>Zapłon i światła: przyciski na kierownicy (widok z oczu) albo w prawym górnym rogu (widok zza)<br>Na stacji i po zatrzymaniu przyciski pojawiają się na ekranie motocykla zamiast mapy</p>
       <h2 class="ih">VR (Quest)</h2>
       <p id="vrHelp" class="vrh">Quest 3: przytrzymaj grip prawego kontrolera – to chwyt manetki; obróć nadgarstek do siebie – gaz (albo prawa gałka w przód). Prawy spust – hamulec, lewy spust – tylny hamulec, lewa gałka – skręt. A – światła, B – przechył kamery z motocyklem, X – na drogę / jedź jeszcze raz, Y – silnik wł./wył., lewy grip – tankowanie przy dystrybutorze. Głowa: rozglądasz się naturalnie; przytrzymaj przycisk Meta, żeby wycentrować widok.</p>
     </div>
@@ -1280,6 +1284,15 @@ dash.position.set(0, 1.27, -.06); dash.rotation.set(.62, Math.PI, 0); fork.add(d
 const lbCv = document.createElement('canvas'); lbCv.width = 160; lbCv.height = 112; const lbTex = new THREE.CanvasTexture(lbCv); lbTex.colorSpace = THREE.SRGBColorSpace;
 const lightBtn = new THREE.Mesh(new THREE.PlaneGeometry(.085, .06), new THREE.MeshBasicMaterial({ map: lbTex, toneMapped: false }));
 lightBtn.position.set(.33, 1.2, -.02); lightBtn.rotation.set(.62, Math.PI, 0); fork.add(lightBtn);
+const igCv = document.createElement('canvas'); igCv.width = 160; igCv.height = 112; const igTex = new THREE.CanvasTexture(igCv); igTex.colorSpace = THREE.SRGBColorSpace;
+const ignBtn = new THREE.Mesh(new THREE.PlaneGeometry(.085, .06), new THREE.MeshBasicMaterial({ map: igTex, toneMapped: false }));
+ignBtn.position.set(-.33, 1.2, -.02); ignBtn.rotation.set(.62, Math.PI, 0); fork.add(ignBtn);
+function drawIgnBtn() {
+  const g = igCv.getContext('2d'), on = st.engine, col = on ? '#46d27a' : '#ff4a32'; drawIgnBtn.s = on;
+  g.fillStyle = on ? '#121a1f' : '#2a1210'; g.fillRect(0, 0, 160, 112); g.strokeStyle = col; g.lineWidth = 8; g.strokeRect(4, 4, 152, 104);
+  g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.arc(80, 60, 28, -Math.PI / 2 + .75, Math.PI * 1.5 - .75); g.stroke(); g.beginPath(); g.moveTo(80, 22); g.lineTo(80, 56); g.stroke();
+  igTex.needsUpdate = true;
+}
 function drawLightBtn() {
   const g = lbCv.getContext('2d'), m = lightMode, col = m === 2 ? '#4aa3ff' : m === 1 ? '#46d27a' : '#6b7780';
   g.fillStyle = '#121a1f'; g.fillRect(0, 0, 160, 112); g.strokeStyle = col; g.lineWidth = 8; g.strokeRect(4, 4, 152, 104);
@@ -1299,7 +1312,7 @@ const HEAD_I = [[0, 0], [75, 0], [150, 120]];
 let lightMode = 1;
 const LIGHT_NAMES = ['Światła: wył.', 'Mijania', 'Drogowe'];
 function setLights(m) {
-  lightMode = m; $('bLights').textContent = ['Światła: wył.', 'Mijania', 'Drogowe'][m]; $('bLights').className = 'glass l' + m; if (typeof drawLightBtn === 'function') drawLightBtn();
+  lightMode = m; $('bLights').title = ['Światła: wył.', 'Mijania', 'Drogowe'][m]; $('bLights').className = 'glass l' + m; if (typeof drawLightBtn === 'function') drawLightBtn();
   headL.intensity = HEAD_I[m][0]; headH.intensity = HEAD_I[m][1];
   /* drogowe: snop mijania sięga dalej i płynnie przechodzi w daleki snop – bez przerwy */
   /* bliski snop zostaje bez zmian – drogowe tylko dokładają światło od motocykla w dal */
@@ -2054,8 +2067,9 @@ cvs.addEventListener('click', e => {
   if (!fpv || Math.hypot(e.clientX - tapX, e.clientY - tapY) > 10) return;
   const r = cvs.getBoundingClientRect(); devP.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
   devRay.setFromCamera(devP, camera);
-  const h = devRay.intersectObjects([dash, lightBtn], false)[0]; if (!h) return;
+  const h = devRay.intersectObjects([dash, lightBtn, ignBtn], false)[0]; if (!h) return;
   if (h.object === lightBtn) { setLights((lightMode + 1) % 3); try { navigator.vibrate && navigator.vibrate(15); } catch (_) {} }
+  else if (h.object === ignBtn) { toggleEngine(); try { navigator.vibrate && navigator.vibrate(15); } catch (_) {} }
   else if (h.uv) dashTap(h.uv.x * 1024, (1 - h.uv.y) * 448);
 });cvs.addEventListener('pointerdown', e => { if (dragId !== null) return; dragId = e.pointerId; dragX = e.clientX; dragY = e.clientY; try { cvs.setPointerCapture(e.pointerId); } catch (_) {} });
 cvs.addEventListener('pointermove', e => { if (e.pointerId !== dragId) return; camOff -= (e.clientX - dragX) * .006; camPitch = clamp(camPitch + (e.clientY - dragY) * .004, .04, 1.1); dragX = e.clientX; dragY = e.clientY; lastCamT = performance.now(); });
@@ -2084,10 +2098,10 @@ for (const sl of document.querySelectorAll('.slider')) {
 }
 $('vEyes').addEventListener('click', () => { if (!fpv) toggleView(); }); $('vBack').addEventListener('click', () => { if (fpv) toggleView(); });
 $('bReset').addEventListener('click', () => { resetNear(); openMap(false); });
-$('bLights').addEventListener('click', () => setLights((lightMode + 1) % 3));
+$('bLights').addEventListener('click', () => setLights((lightMode + 1) % 3)); $('bIgn').addEventListener('click', () => toggleEngine());
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v52', GAME_SEMVER = '0.23.15';
+const GAME_VER = 'v53', GAME_SEMVER = '0.23.16';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2384,7 +2398,7 @@ function wrapLines(g, t, w, max) {
   if (out.length > max) { out.length = max; let l = out[max - 1]; while (g.measureText(l + '…').width > w && l.length > 2) l = l.slice(0, -1); out[max - 1] = l + '…'; }
   return out;
 }
-const ACT_DEF = [['bTank', 'pump'], ['bJob', 'pkg'], ['bRepair', 'wrench'], ['bCoffee', 'cup'], ['bMotel', 'bed'], ['bNap', 'moon'], ['bEngine', 'power']];
+const ACT_DEF = [['bTank', 'pump'], ['bJob', 'pkg'], ['bRepair', 'wrench'], ['bCoffee', 'cup'], ['bMotel', 'bed'], ['bNap', 'moon']];
 function actItems() {
   if (!ACT.show) return [];
   if (ACT.peek) return [{ t: 'Akcje', ic: 'grid', fn: () => { ACT.peek = false; } }];
@@ -2397,7 +2411,7 @@ function actItems() {
 }
 function drawDash() {
   const g = dctx, F = w => w + ' "Barlow Condensed", system-ui, sans-serif', W_ = 1024, H_ = 448, now = performance.now();
-  DH = []; g.textBaseline = 'alphabetic';
+  DH = []; g.textBaseline = 'alphabetic'; if (drawIgnBtn.s !== st.engine) { drawIgnBtn(); const b = $('bIgn'); if (b) b.classList.toggle('on', st.engine); }
   g.fillStyle = '#05080a'; g.fillRect(0, 0, W_, H_); g.fillStyle = '#0c1317'; g.fillRect(8, 8, W_ - 16, H_ - 16);
   /* pasek statusu: godzina, pora roku, zmęczenie, pogoda, saldo */
   g.fillStyle = '#eaf6ff'; g.font = F('700 34px'); g.textAlign = 'left'; g.fillText(fmtT(W.time) + '  ' + SEASONS[CAL.season], 24, 48);
@@ -2426,8 +2440,8 @@ function drawDash() {
   /* kontrolki – ikonki (świeci tylko to, co ważne) */
   { const DIM = 'rgba(255,255,255,.17)', blinkF = (simT * 6 | 0) % 2 === 0, sl = Math.max(Math.abs(st.slip) / .62, st.over * 1.5), dl = dmgLevel();
     const K = [
-      ['eng', gEngine, st.engine ? DIM : '#ff4a32', () => { if (!st.engine || Math.abs(st.v) < .5) toggleEngine(); }],
-      ['lights', lightMode === 2 ? gLamp(true) : gLamp(false), lightMode === 2 ? '#4aa3ff' : lightMode === 1 ? '#46d27a' : DIM, () => setLights((lightMode + 1) % 3)],
+      ['eng', gEngine, st.engine ? DIM : '#ff4a32'],
+      ['lights', lightMode === 2 ? gLamp(true) : gLamp(false), lightMode === 2 ? '#4aa3ff' : lightMode === 1 ? '#46d27a' : DIM],
       ['dmg', gWrench, dl === 2 ? '#ff4a32' : dl ? '#f5a020' : DIM],
       ['fuel', gPump, low ? (st.fuel < 1 && !blinkF ? 'rgba(245,197,66,.35)' : '#f5c542') : DIM],
       ['slip', gSlip, sl >= .18 ? (sl > .6 ? (blinkF ? '#ff4a32' : 'rgba(255,74,50,.35)') : '#f5c542') : DIM]];
@@ -3500,7 +3514,7 @@ function frame(now) {
   if (st.tankHold && st.pump && st.engine && Math.abs(st.v) < .5) st.engine = false; /* tankowanie samo gasi silnik */
   { const gi = gearInfo(st.v), tg = !st.engine || st.crashed ? 0 : Math.abs(st.v) < .5 ? 1300 + thr * 2600 : 1600 + gi.r * 8400 + (st.over > .05 && thr > .3 ? 1500 : 0);
     st.rpm += (tg - st.rpm) * Math.min(1, dt * (st.engine ? 7 : 2.5)); st.lphS += (st.lph - st.lphS) * Math.min(1, dt * 3); }
-  if (running && !st.engine && !st.crashed && thr > .3 && hintT <= 0 && !st.pump) { hintT = 4; note(st.fuel > 0 ? 'Silnik wyłączony – uruchom go (E, Y na padzie albo kontrolka silnika na ekranie).' : 'Bak jest pusty.'); }
+  if (running && !st.engine && !st.crashed && thr > .3 && hintT <= 0 && !st.pump) { hintT = 4; note(st.fuel > 0 ? 'Silnik wyłączony – uruchom go (E, Y na padzie albo przycisk zapłonu na kierownicy).' : 'Bak jest pusty.'); }
   updateWeather(dt);
   acc += dt; while (acc >= 1 / 120) { step(1 / 120, thr, brk, sIn); acc -= 1 / 120; }
   updateTraffic(dt); updateSignals(); checkRules();
