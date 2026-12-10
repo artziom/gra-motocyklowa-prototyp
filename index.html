@@ -113,6 +113,7 @@ body.touch #dash2d{top:max(8px,env(safe-area-inset-top));bottom:auto;width:min(5
 #bLights,#bIgn,#bHorn,#bPass{touch-action:none;width:58px;height:48px;min-width:0!important;min-height:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#8a969c}#bLights svg,#bIgn svg,#bHorn svg{width:30px;height:30px}#bIgn .x{display:none}#bIgn.stop .x{display:inline}#bIgn{color:#d8dde0}#bIgn.on{color:#46d27a}#bIgn.stop{color:#ff4a32}#bIgn.crank{color:#f5c542}#bHorn.on{color:#fff}
 #blk{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 126px);display:none;gap:8px;z-index:3}body.touch #blk{display:flex}body.touch.tilt #blk{left:max(110px,calc(env(safe-area-inset-left) + 96px));bottom:max(18px,env(safe-area-inset-bottom))}
 #blk button{touch-action:none;width:60px;height:44px;min-width:0;min-height:0;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#8a969c}#blk svg{width:26px;height:26px}#blk button.on{color:#46d27a}#blk button.hz.on{color:#ff8a2a}
+body.padOn #steer,body.padOn .pcol,body.padOn #blk,body.padOn #bHorn,body.padOn #bIgn,body.padOn #bLights,body.padOn #bPass,body.padOn #tiltInd,body.padOn #miniw{display:none!important}body.touch.tilt.padOn #dash2d{left:max(14px,env(safe-area-inset-left))}
 #bLights.l1{color:#46d27a}#bLights.l2{color:#4aa3ff;box-shadow:none}#bLights.l0{opacity:1}
 body:not(.touch) #bLights,body:not(.touch) #bIgn,body:not(.touch) #bHorn,body:not(.touch) #bPass,body.fpv.noFpvBtn #bLights,body.fpv.noFpvBtn #bIgn,body.fpv.noFpvBtn #bHorn,body.fpv.noFpvBtn #bPass,body.fpv.noFpvBtn #blk{display:none!important}body:not(.touch) .tonly{display:none}
 #bLights{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-height:44px;min-width:96px;padding:0 14px;border-radius:12px;font-size:17px;font-weight:700;z-index:3}
@@ -462,7 +463,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <div class="cfgg"><label class="cfgh">Konfiguracja świata</label>
       <div class="cfg" id="cfgBox"></div></div>
       <div class="grp"><label>Kod konfiguracji<textarea id="cfgCode" rows="2" placeholder="Wklej kod konfiguracji…"></textarea></label>
-      <div class="row"><button id="cfgCopy">Kopiuj kod</button><button id="cfgLoad">Wczytaj kod</button><button id="cfgReset">Domyślne</button></div><p class="adm">„Domyślne” przywraca wszystkie narzędzia administracyjne: konfigurację świata, interfejs (ściąga, manetki, ekran, przybliżenia – dla tego urządzenia), czas i pogodę.</p></div>
+      <div class="row"><button id="cfgCopy">Kopiuj kod</button><button id="cfgLoad">Wczytaj kod</button><button id="cfgReset">Domyślne</button></div><p class="adm">„Domyślne” przywraca wszystkie narzędzia administracyjne: konfigurację świata, interfejs (ściąga, manetki, ekran, przybliżenia – dla tego urządzenia), czas, pogodę i zmęczenie sprzed testu zmęczenia.</p></div>
     </div>
     <div class="row brow"><button id="bReset" class="adm-only">Wróć na drogę</button><button id="wClose" class="play">Graj dalej</button></div>
   </div>
@@ -1863,7 +1864,7 @@ const mThr = $('mThr'), mBrk = $('mBrk');
 let camOff = 0, camPitch = .26, camDist = 5.6, lastCamT = -1e9, dragId = null, dragX = 0, dragY = 0;
 const resetCam = () => { camOff = 0; camPitch = .26; camDist = 5.6; };
 /* ===== pad: przyciski w jeździe, rozglądanie prawą gałką, obsługa menu (fokus na przyciskach) ===== */
-const PADB = { prev: [], rep: {}, last: 0, look: false, back: false, tank: false, act: false, el: null, key: '' };
+const PADB = { on: false, prev: [], rep: {}, last: 0, look: false, back: false, tank: false, act: false, el: null, key: '' };
 /* v39: tylko pady z układem „standard” (inaczej przyciski i osie są pomieszane – np. pad podłączony przy otwartej przeglądarce), spośród nich ostatnio używany */
 const PADS = { warned: '', info: 'nie wykryto – podłącz pada przed otwarciem gry i naciśnij dowolny przycisk' };
 const padName = g => ((g && g.id) || 'pad').replace(/\s*\(.*$/, '').trim() || 'pad';
@@ -1963,9 +1964,11 @@ function padAct(cur, pr, lx, ly) {
   if (pr(1)) { PADB.act = false; hudT = 1; }
   if (pr(8)) openMap(true); if (pr(9)) openMap(true, 'jobs');
 }
+function padOnSet(on) { if (PADB.on === on) return; PADB.on = on; document.body.classList.toggle('padOn', on); tilt.steer = 0; if (running || on) note(on ? 'Pad podłączony – przyciski dotykowe ukryte' + (tilt.on ? ', przechylanie wstrzymane' : '') : 'Pad odłączony – wracają przyciski dotykowe' + (tilt.on ? ' i przechylanie' : ''), 3500); if (!on && tilt.on) tilt.center = tilt.raw; }
 function padTick(now) {
   const rdt = clamp((now - (PADB.last || now)) / 1000, 0, .1); PADB.last = now;
   const gp = renderer.xr.isPresenting ? null : getPad();
+  padOnSet(isTouch && !!gp);
   if (!gp) { PADB.prev = []; PADB.tank = false; PADB.y = PADB.x = PADB.lb = PADB.up = false; return; }
   const cur = []; for (let i = 0; i < 17; i++) { const b = gp.buttons[i]; cur[i] = !!(b && (b.pressed || b.value > .5)); }
   const ax = i => { const v = gp.axes[i] || 0; return Math.abs(v) > .18 ? (v - Math.sign(v) * .18) / .82 : 0; };
@@ -2125,7 +2128,7 @@ for (const [id, k] of [['bIgn', 'ign'], ['bLights', 'lt'], ['bHorn', 'horn'], ['
 for (const b of document.querySelectorAll('#blk button')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = +b.dataset.b; if (d) setBlink(d); else toggleHazard(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v59', GAME_SEMVER = '0.24.4';
+const GAME_VER = 'v60', GAME_SEMVER = '0.24.5';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2233,7 +2236,8 @@ $('cfgLoad').addEventListener('click', () => { let o = null; try { o = JSON.pars
 $('cfgReset').addEventListener('click', e => twoStep(e.currentTarget, () => {
   Object.assign(CFG, CFG_DEF); applyCfg(); setHelp(false); mgDefaults(); setTimeMode('server'); $('tSp').value = 'cfg'; $('tSp').dispatchEvent(new Event('change'));
   $('wSel').value = 'auto'; W.mode = 'auto'; W.next = 120;
-  note('Przywrócono domyślne ustawienia administracyjne (konfiguracja, interfejs, czas, pogoda).', 2500); }));
+  if (FAT.pre != null) { FAT.v = FAT.pre; FAT.pre = null; FAT.warn = 0; while (FAT.warn < 4 && FAT.v >= FAT_L[FAT.warn]) FAT.warn++; fatSel(); }
+  note('Przywrócono domyślne ustawienia administracyjne (konfiguracja, interfejs, czas, pogoda, zmęczenie sprzed testu).', 2500); }));
 $('bloomChk').checked = bloom.enabled;
 $('bloomChk').addEventListener('change', e => { bloom.enabled = e.target.checked; try { localStorage.setItem('mg_bloom', bloom.enabled ? '1' : '0'); } catch (_) {} });
 $('wSel').addEventListener('change', e => { W.mode = e.target.value; if (W.mode === 'auto') W.next = 120; });
@@ -3061,7 +3065,7 @@ $('bRepair').addEventListener('click', () => openGarage(true));
    Narasta z realnego czasu jazdy (nie z zegara gry). Objawy: komunikat → mruganie i zawężenie widzenia →
    wolniejsza reakcja → mikrosny. Odpoczynek: kawa na stacji, drzemka na poboczu, sen w motelu przy stacji.
    Czas poza grą liczy się jak sen (gdy gracz skończył w motelu) albo jak drzemka (gdzie indziej). */
-const FAT = { v: 0, mode: null, t: 0, floor: 0, coffees: 0, warn: 0, curv: 0, react: 1, blinkT: 12, blink: 0, msT: 20, ms: 0, msThr: 0, hold: 0 };
+const FAT = { v: 0, pre: null, mode: null, t: 0, floor: 0, coffees: 0, warn: 0, curv: 0, react: 1, blinkT: 12, blink: 0, msT: 20, ms: 0, msThr: 0, hold: 0 };
 const FAT_L = [.5, .65, .8, .9];
 const FAT_MSG = ['Robisz się senny – czas na przerwę: kawa na stacji, drzemka na poboczu albo sen w motelu.', 'Kleją ci się oczy – mrugasz i widzisz coraz węziej.', 'Jesteś bardzo zmęczony – reagujesz wolniej.', 'Zasypiasz za kierownicą! Zatrzymaj się jak najszybciej.'];
 const sleepSec = () => CFG.sleepH * CFG.dayMin * 60 / 24;
@@ -3151,7 +3155,7 @@ $('restUp').addEventListener('click', () => { if (FAT.mode === 'coffee') { FAT.m
 $('bCoffee').addEventListener('click', () => startRest('coffee'));
 $('bMotel').addEventListener('click', () => startRest('bed'));
 $('bNap').addEventListener('click', () => startRest('nap'));
-document.querySelectorAll('#fatTest button').forEach(b => b.addEventListener('click', () => { FAT.v = +b.dataset.v; FAT.warn = 0; while (FAT.warn < 4 && FAT.v >= FAT_L[FAT.warn]) FAT.warn++; note('Zmęczenie ustawione na ' + pct(FAT.v) + ' (test).', 2000); fatSel(); }));
+document.querySelectorAll('#fatTest button').forEach(b => b.addEventListener('click', () => { if (FAT.pre == null) FAT.pre = FAT.v; FAT.v = +b.dataset.v; FAT.warn = 0; while (FAT.warn < 4 && FAT.v >= FAT_L[FAT.warn]) FAT.warn++; note('Zmęczenie ustawione na ' + pct(FAT.v) + ' (test).', 2000); fatSel(); }));
 
 /* ================= zapis gry: autozapis, 4 osobne gry ================= */
 const SLOTS = 4, SKEY = i => 'mg_save_' + i;
@@ -3203,7 +3207,7 @@ function applySnap(d) {
   $('wSel').value = W.mode;
   setLights([0, 1, 2].includes(d.lights) ? d.lights : 1);
   /* zmęczenie + czas poza grą */
-  Object.assign(FAT, { v: num(d.fat, 0, 0, 1), mode: null, coffees: num(d.coffees, 0, 0, 20), blink: 0, ms: 0, warn: 0 });
+  Object.assign(FAT, { v: num(d.fat, 0, 0, 1), pre: null, mode: null, coffees: num(d.coffees, 0, 0, 20), blink: 0, ms: 0, warn: 0 });
   const bed = d.rest === 'bed', off = (Date.now() - num(d.ts, Date.now(), 0, 1e15)) / 1000, r = d.over ? null : restOffline(off, bed);
   jobsLoad(d.jobs, off);
   while (FAT.warn < 4 && FAT.v >= FAT_L[FAT.warn]) FAT.warn++;
@@ -3289,7 +3293,7 @@ function restart() {
   vehicles.length = 0; used.fill(0); nav.route = nav.target = null;
   if (!placeAtStation(0, START_Z)) placeOnRoad(0, 0, START_Z, 1);
   st.odo = 0; st.driveT = 0; st.maxV = 0; st.fuel = FUEL.start; st.lpm = 0; st.engine = true; st.dry = false; st.dryT = 0; st.added = 0; st.rpm = 0; PARTS.forEach(p => { DMG[p.id] = 100; }); WALLET.money = WALLET.start; WALLET.acc = 0;
-  Object.assign(FAT, { v: 0, mode: null, coffees: 0, warn: 0, blink: 0, ms: 0 }); $('rest').hidden = true; st.crashed = false;
+  Object.assign(FAT, { v: 0, pre: null, mode: null, coffees: 0, warn: 0, blink: 0, ms: 0 }); $('rest').hidden = true; st.crashed = false;
   jobsLoad(null, 0);
   resetCam(); camInit = false; $('over').hidden = true;
   rebuild(st.x, st.z);
@@ -3698,7 +3702,7 @@ function frame(now) {
   let thr = live ? Math.max(Math.min(kThr, tc), Math.min(touch.gasS, tp), touch.gasB ? tp : 0, gp ? Math.min(gp.thr, tp) : 0) : 0;
   let brk = live ? Math.max(Math.min(kBrk, bc), keys.Space ? 1 : 0, Math.min(touch.brakeS, bp), touch.brakeB ? 1 : 0, gp ? Math.min(gp.brk, bp) : 0) : 0;
   const ks = ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0);
-  let sIn = live ? clamp(ks + (tilt.on ? tiltSteer(dt) : touch.steer) + (gp ? gp.steer : 0), -1, 1) : 0;
+  let sIn = live ? clamp(ks + (tilt.on && !PADB.on ? tiltSteer(dt) : touch.steer) + (gp ? gp.steer : 0), -1, 1) : 0;
   fatigueTick(dt, live);
   /* zmęczenie: wolniejsza reakcja na gaz i hamulec; mikrosen – ręce bez czucia (skręt do zera, gaz zostaje) */
   if (FAT.ms > 0) { sIn = 0; thr = FAT.msThr; brk = 0; } else FAT.msThr = thr;
