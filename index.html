@@ -526,6 +526,10 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
     <p id="restTip" class="adm">Możesz zamknąć grę – czas poza grą liczy się jako sen w motelu. Zegar gry biegnie normalnie.</p>
   </div>
 </div></div>
+<div id="nick" class="devf" hidden><div class="dvi"><div class="dsb"></div>
+<div class="dtrw"><div class="utabs dtr"><span class="ntl" id="nickT" data-ic="user">Nowa gra – kto jedzie?</span></div><button id="nickGo" class="dex" data-ic="exit">Jedź</button></div>
+<div class="dbody tx" id="nickBody"><label for="nickIn" id="nickL">Twój nick</label><div class="nrow"><input id="nickIn" type="text" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button id="nickRnd" data-ic="dice">Losuj</button></div><div id="nickErr"></div><p id="nickHint">Nick widać w dzienniku gry. Zmienisz go później w zakładce Zapisane gry.</p></div>
+</div></div>
 <div id="tut" class="devf" hidden><div class="dvi"><div class="dsb"></div>
 <div class="dtrw"><div class="utabs dtr" id="tutTabs"></div><span id="tutDev"></span></div>
 <div class="dbody tx" id="tutBody"></div>
@@ -534,7 +538,10 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
 <style>
 /* v69: nakładki jak ekran motocykla – ramka, pasek statusu, zakładki, treść na całą szerokość */
 .devf{position:fixed;inset:0;z-index:8;display:block;background:#05080a;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));touch-action:auto}
-#info.devf{z-index:12}#garage.devf,#rest.devf{z-index:9}#tut.devf{z-index:13}
+#info.devf{z-index:12}#garage.devf,#rest.devf{z-index:9}#tut.devf{z-index:13}#nick.devf{z-index:14}
+.ntl{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(127,182,255,.65);background:#1a2b3c;color:#d6e8ff;font-size:18px;font-weight:700;white-space:nowrap}.ntl svg{width:22px;height:22px}
+#nickBody{font-size:20px;padding:22px 24px}#nickL{display:block;color:#9fb0c2;margin-bottom:8px}.nrow{display:flex;gap:10px;max-width:640px}#nickIn{flex:1 1 auto;min-width:0;height:52px;padding:0 14px;border-radius:10px;border:1px solid rgba(127,182,255,.65);background:#070b0e;color:#fff;font-size:22px;font-weight:700}#nickRnd{flex:0 0 auto;display:flex;align-items:center;gap:8px;height:52px;padding:0 18px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:#2a333d;color:#fff;font-size:18px;font-weight:700}#nickRnd svg{width:24px;height:24px}#nickErr{min-height:24px;margin-top:6px;color:#ff8a80;font-size:17px}#nickHint{color:#8496a8;margin:4px 0 0;font-size:17px}
+@media (max-height:430px){.ntl{min-height:36px;font-size:15px;padding:0 9px}.ntl svg{width:18px;height:18px}#nickBody{padding:10px 14px;font-size:16px}#nickIn,#nickRnd{height:42px;font-size:18px}#nickRnd{font-size:15px}#nickErr,#nickHint{font-size:14px}#nickErr{min-height:18px}}
 .dvi{width:100%;height:100%;background:#0c1317;border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
 .dsb{display:flex;align-items:center;gap:18px;padding:6px 16px;font-size:21px;font-weight:700;border-bottom:1px solid rgba(255,255,255,.1);white-space:nowrap;overflow:hidden;flex:0 0 auto}
 .dsb .df{display:flex;align-items:center;gap:8px}.dsb svg{width:24px;height:24px}
@@ -2108,6 +2115,7 @@ const padEls = roots => roots.flatMap(r => [...r.querySelectorAll('button,input,
 const OV = { tab: 'map' }, OV_T = { map: 'tMap', jobs: 'tJobs', set: 'tSet', save: 'tSave', adm: 'tAdm' }; /* zakładki nakładki (v69) */
 const TUT = { open: false, i: 0, dev: 'pc' }; /* samouczek (v69) */
 function padLayer() {
+  if (NICK.open) return { roots: [$('nick')], k: 'nick', pref: ['nickGo'] };
   if (TUT.open) return { roots: [$('tut')], k: 'tut', pref: ['tutNext'] };
   if (!$('info').hidden) return { roots: [$('info')], k: 'info', pref: ['infoClose'] };
   if (!$('over').hidden) return { roots: [$('over')], k: 'over', pref: ['rvGo', 'again'] };
@@ -2280,6 +2288,7 @@ function readPad() {
 addEventListener('keydown', e => {
   document.body.classList.remove('padUI');
   if (e.target && (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT')) return;
+  if (NICK.open) { if (e.code === 'Enter') nickOk(); else if (e.code === 'Escape') nickCancel(); return; }
   keys[e.code] = true;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
@@ -2357,7 +2366,7 @@ for (const [id, k] of [['bIgn', 'ign'], ['bLights', 'lt'], ['bHorn', 'horn'], ['
 for (const b of document.querySelectorAll('#blk button')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = +b.dataset.b; if (d) setBlink(d); else toggleHazard(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v70', GAME_SEMVER = '0.25.8';
+const GAME_VER = 'v71', GAME_SEMVER = '0.25.9';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2401,7 +2410,7 @@ function rlogPush(d, tag, t, line) {
 }
 function rlogKick(ms) { if (!RLOG.tm && !RLOG.busy) RLOG.tm = setTimeout(rlogFlush, Math.max(ms, RLOG.wait)); }
 function rlogBody(n) {
-  const head = 'slot' + SAVE.slot, b = { device: RLOG.dev, deviceName: RLOG.name, session: RLOG.sess, version: GAME_SEMVER, build: GAME_VER, slot: SAVE.slot,
+  const head = 'slot' + SAVE.slot, b = { player: NICK.v || null, device: RLOG.dev, deviceName: RLOG.name, session: RLOG.sess, version: GAME_SEMVER, build: GAME_VER, slot: SAVE.slot,
     platform: isTouch ? 'dotyk' : 'komputer', userAgent: navigator.userAgent, page: location.hostname || 'podgląd', sentAt: new Date().toISOString(), entries: RLOG.q.slice(0, n) };
   if (RLOG.hdr !== head) { try { b.header = logHead().join('\n'); } catch (_) {} }
   return { b, head };
@@ -2445,6 +2454,7 @@ function logHead() {
   const act = JOBS.list.map(j => '#' + j.id + ' ' + JT[j.type].n + ' (' + j.stage + (j.type === 'fragile' && j.stage === 'drop' ? ', ładunek ' + Math.round(j.cond) + '%' : '') + ', zostało ' + fmtGH(j.deadline - JOBS.clock) + ' gry)').join('; ') || 'brak';
   const t = Math.floor(st.driveT);
   return ['Gra Motocyklowa – dziennik gry ' + SAVE.slot + ' · ' + GAME_SEMVER + ' (' + GAME_VER + ')' + ' · skopiowano ' + new Date().toLocaleString('pl-PL'),
+    'Gracz: ' + (NICK.v || 'bez nicku'),
     'Teraz: ' + f1(st.odo / 1000) + ' km · czas jazdy ' + Math.floor(t / 3600) + ':' + String(Math.floor(t / 60) % 60).padStart(2, '0') + ' · ' + Math.floor(WALLET.money) + ' zł · paliwo ' + f1(st.fuel) + ' l (zasięg ' + fmtRng(rangeM()) + ') · zmęczenie ' + pct(FAT.v) + (st.crashed ? ' · KONIEC GRY: ' + st.reason : ''),
     'Części: ' + partsLine(),
     'Zlecenia aktywne: ' + act + ' · wykonane ' + JOBS.done + ', zarobione ' + zl(JOBS.earned),
@@ -2516,6 +2526,42 @@ function openTut(on) {
 function tutEnd() { setPref('tut', '0'); $('tutChk').checked = false; openTut(false); }
 function tutStep(d) { const n = TUT.i + d; if (n < 0) return; if (n >= TUT_S.length) { tutEnd(); return; } TUT.i = n; renderTut(); }
 function tutMaybe(isNew) { const p = pref('tut', ''); if (p === '0' || renderer.xr.isPresenting) return; if (p === '' || isNew) openTut(true); }
+/* nick gracza (v71): zapisany w grze, w dzienniku i na webhooku; pytany przy nowej grze i przy pierwszym wznowieniu gry bez nicku */
+const NICK = { v: '', open: false, mode: 'new', then: null };
+const NICK_I = ['Kuba', 'Marek', 'Ola', 'Zosia', 'Tomek', 'Bartek', 'Ania', 'Wojtek', 'Kasia', 'Piotrek', 'Ewa', 'Staszek', 'Magda', 'Janek', 'Igor', 'Hania', 'Adam', 'Julka', 'Filip', 'Basia'];
+const NICK_P = ['Szprycha', 'Zakręt', 'Gaźnik', 'Turbo', 'Kask', 'Asfalt', 'Rozrusznik', 'Wydech', 'Szuter', 'Bak', 'Kontra', 'Sprzęgło', 'Poślizg', 'Manetka', 'Łańcuch', 'Mgiełka'];
+const nickRand = () => { let n; do n = NICK_I[Math.random() * NICK_I.length | 0] + ' ' + NICK_P[Math.random() * NICK_P.length | 0]; while (n === NICK.v || n === $('nickIn').value); return n; };
+const nickClean = t => String(t || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+const escH = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+function nickSet(v, why) { const old = NICK.v; NICK.v = v; if (v === old) return; glog('GRACZ', (old ? 'zmiana nicku: ' + old + ' → ' : 'nick: ') + v + (why ? ' (' + why + ')' : '')); RLOG.hdr = ''; LOG.dirty = true; if (running) autosave(); }
+function openNick(mode, then) {
+  NICK.mode = mode; NICK.then = then || null; NICK.open = true; $('nick').hidden = false;
+  if (TUT.open) openTut(false);
+  const T = { new: ['Nowa gra – kto jedzie?', 'Jedź'], resume: ['Kto jeździ tą grą?', 'Jedź dalej'], edit: ['Zmień nick', 'Zapisz'] }[mode];
+  $('nickT').lastChild.textContent = T[0]; $('nickGo').lastChild.textContent = T[1];
+  $('nickIn').value = mode === 'edit' && NICK.v ? NICK.v : nickRand(); $('nickErr').textContent = '';
+  dsbUpd(); if (!isTouch) setTimeout(() => { try { $('nickIn').focus(); $('nickIn').select(); } catch (_) {} }, 30);
+}
+function nickOk() {
+  const v = nickClean($('nickIn').value);
+  if (!v) { $('nickErr').textContent = 'Wpisz nick albo naciśnij Losuj'; return; }
+  const then = NICK.then, mode = NICK.mode; NICK.open = false; NICK.then = null; $('nick').hidden = true; try { $('nickIn').blur(); } catch (_) {}
+  nickSet(v, mode === 'edit' ? '' : mode === 'new' ? 'nowa gra' : 'pierwsze wznowienie');
+  if (mode === 'edit') renderSaves(); else note('Jedziesz jako ' + v + '.', 3000);
+  if (then) then();
+}
+function nickCancel() { if (NICK.mode !== 'edit') return; NICK.open = false; $('nick').hidden = true; }
+/* po nowej grze / wznowieniu: najpierw nick (gdy gra go nie ma), potem samouczek */
+function startFlow(isNew, tut = true) {
+  const go = () => { if (tut) tutMaybe(isNew); };
+  if (NICK.v) return go();
+  if (renderer.xr.isPresenting) { nickSet(nickRand(), 'losowy – VR'); return go(); }
+  openNick(isNew ? 'new' : 'resume', go);
+}
+$('nickGo').addEventListener('click', nickOk);
+$('nickRnd').addEventListener('click', () => { $('nickIn').value = nickRand(); $('nickErr').textContent = ''; });
+$('nickIn').addEventListener('input', () => { $('nickErr').textContent = ''; });
+$('nickIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); nickOk(); } else if (e.key === 'Escape') nickCancel(); });
 $('tutNext').addEventListener('click', () => tutStep(1)); $('tutBack').addEventListener('click', () => tutStep(-1)); $('tutSkip').addEventListener('click', tutEnd);
 $('tutTabs').addEventListener('click', e => { const b = e.target.closest('[data-ts]'); if (b) { TUT.i = +b.dataset.ts; renderTut(); } });
 $('iTut').addEventListener('click', () => { openInfo(false); openTut(true); }); $('wTut').addEventListener('click', () => openTut(true));
@@ -2623,7 +2669,7 @@ function initAudio() {
   } catch (_) { actx = null; }
 }
 function thunder() {
-  if (!actx || !soundOn || !running || MAP.open || GAR.open || TUT.open) return;
+  if (!actx || !soundOn || !running || MAP.open || GAR.open || TUT.open || NICK.open) return;
   const s = actx.createBufferSource(); s.buffer = noiseBuf; s.playbackRate.value = .45;
   const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260; const g = actx.createGain(), t = actx.currentTime;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.7, t + .08); g.gain.exponentialRampToValueAtTime(.001, t + 3.5);
@@ -2733,7 +2779,9 @@ const ICO_S = {
   school: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6',
   zoom: 'M4 10a6 6 0 1 0 12 0a6 6 0 1 0-12 0M20 20l-5.5-5.5M10 7v6M7 10h6',
   screen: 'M3 5h18v11H3zM8 20h8M12 16v4',
-  bike: 'M2 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M16 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 17l4-7h5l5 7M9 10l-2-3H5M14 10l1-3h3'
+  bike: 'M2 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M16 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 17l4-7h5l5 7M9 10l-2-3H5M14 10l1-3h3',
+  user: 'M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2',
+  dice: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01'
 };
 const ICO = Object.fromEntries(Object.entries(ICO_S).map(([k, v]) => [k, new Path2D(v)]));
 /* ikonki w HTML (v69): <svg> z tych samych ścieżek co na ekranie motocykla */
@@ -2963,7 +3011,7 @@ function ignTap() { if (st.engine) note('Przytrzymaj, żeby wyłączyć silnik')
 function lightTap() { if (!running) return; setLights(lightMode === 2 ? 1 : lightMode ? 0 : 1); }
 function lightHold() { if (!running) return; setLights(lightMode === 1 ? 2 : lightMode === 2 ? 0 : 1); }
 function ctrlTick(dt, now) {
-  const live = running && !st.crashed && !MAP.open && !GAR.open && !FAT.mode && !renderer.xr.isPresenting;
+  const live = running && !st.crashed && !MAP.open && !GAR.open && !FAT.mode && !NICK.open && !renderer.xr.isPresenting;
   /* klawiatura: E – rozrusznik, Q – PASS, H – klakson (przytrzymaj) */
   hold('crank', 'key', live && keys.KeyE); hold('pass', 'key', live && keys.KeyQ); hold('horn', 'key', live && keys.KeyH);
   /* pad: Y krótko – STOP, trzymaj – rozrusznik; X krótko – światła, trzymaj – PASS; LB – klakson */
@@ -3638,7 +3686,7 @@ function snapshot() {
   return { v: 3, ts: Date.now(), jobs: jobsSnap(), x: st.x, z: st.z, yaw: st.yaw, fuel: st.fuel, lpm: st.lpm || 0, odo: st.odo, driveT: st.driveT, maxV: st.maxV, money: WALLET.money,
     dmg: Object.fromEntries(PARTS.map(p => [p.id, DMG[p.id]])), time: W.time, speed: W.speed, wmode: W.mode, wtarget: W.target, wcur: { ...W.cur }, wet: W.wet, snow: W.snowCover, lights: lightMode,
     fat: FAT.v, rest: FAT.mode === 'bed' || FAT.mode === 'nap' ? FAT.mode : null, nfloor: FAT.floor, coffees: FAT.coffees,
-    over: st.crashed ? { reason: st.reason, fell: !!st.fell } : null };
+    over: st.crashed ? { reason: st.reason, fell: !!st.fell } : null, nick: NICK.v || undefined };
 }
 function autosave() {
   if (!running) return;
@@ -3663,7 +3711,7 @@ function parkRoadside() {
   Object.assign(st, { x, z, yaw, velYaw: yaw }); st.y = st.lastG = H(x, z);
 }
 function applySnap(d) {
-  logLoad(SAVE.slot);
+  logLoad(SAVE.slot); NICK.v = nickClean(d.nick);
   vehicles.length = 0; used.fill(0); nav.route = nav.target = null;
   const yaw = num(d.yaw, 0);
   Object.assign(st, { x: num(d.x, 0), z: num(d.z, START_Z), yaw, velYaw: yaw, v: 0, vy: 0, lean: 0, steer: 0, air: false, susp: 0, suspV: 0, slip: 0, over: 0, latV: 0, crashed: false, crashT: 0,
@@ -3692,7 +3740,7 @@ function applySnap(d) {
 }
 function slotText(d) {
   const P = roadAt(num(d.x, 0), num(d.z, 0)), where = d.over ? 'koniec gry' : stationPad(num(d.x, 0), num(d.z, 0)) ? 'na stacji' + (d.rest === 'bed' ? ' (motel)' : '') : P.on ? roadName(P.best.t, P.best.i) : 'poza drogą', t = Math.floor(num(d.driveT, 0));
-  return where + ' · ' + (num(d.odo, 0) / 1000).toFixed(1) + ' km · ' + Math.floor(t / 60) + ' min jazdy · zmęczenie ' + pct(num(d.fat, 0, 0, 1)) + '<br>' +
+  return (d.nick ? '<b>' + escH(nickClean(d.nick)) + '</b> · ' : '') + where + ' · ' + (num(d.odo, 0) / 1000).toFixed(1) + ' km · ' + Math.floor(t / 60) + ' min jazdy · zmęczenie ' + pct(num(d.fat, 0, 0, 1)) + '<br>' +
     Math.floor(num(d.money, 0)).toLocaleString('pl-PL') + ' zł · paliwo ' + num(d.fuel, 0).toFixed(1) + ' l · ostatnio ' + new Date(num(d.ts, 0, 0, 1e15)).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' });
 }
 function renderSaves() {
@@ -3702,7 +3750,7 @@ function renderSaves() {
   for (let i = 1; i <= SLOTS; i++) {
     const d = readSlot(i), act = i === SAVE.slot;
     h += '<div class="slot' + (act ? ' act' : '') + '"><b>Gra ' + i + (act ? ' · aktywna' : '') + '</b><div class="si">' + (d ? slotText(d) : 'pusto') + '</div><div class="sbtns">' +
-      (act ? '<button class="sv" data-a="fresh" data-i="' + i + '">Zacznij od nowa</button>'
+      (act ? '<button class="sv" data-a="fresh" data-i="' + i + '">Zacznij od nowa</button><button data-a="nick" data-i="' + i + '">Zmień nick</button>'
         : '<button class="' + (d ? 'ld' : 'sv') + '" data-a="' + (d ? 'play' : 'new') + '" data-i="' + i + '">' + (d ? 'Graj' : 'Nowa gra tutaj') + '</button>') +
       '<button class="adm-only" data-a="code" data-i="' + i + '"' + (d ? '' : ' disabled') + '>Kod</button>' +
       '<button data-a="del" data-i="' + i + '"' + (d && !act ? '' : ' disabled') + '>Usuń</button></div></div>';
@@ -3739,7 +3787,8 @@ $('logClear').addEventListener('click', e => twoStep(e.currentTarget, () => { LO
 $('slots').addEventListener('click', e => {
   const b = e.target.closest('button[data-a]'); if (!b) return;
   const i = +b.dataset.i, a = b.dataset.a, d = readSlot(i);
-  if (a === 'play' && d) { playSlot(i); openMap(false); }
+  if (a === 'play' && d) { playSlot(i); openMap(false); startFlow(false, false); }
+  else if (a === 'nick' && i === SAVE.slot) openNick('edit');
   else if (a === 'new') { newGameIn(i); }
   else if (a === 'fresh') twoStep(b, () => newGameIn(i));
   else if (a === 'del' && d && i !== SAVE.slot) twoStep(b, () => { try { localStorage.removeItem(SKEY(i)); localStorage.removeItem(LKEY(i)); } catch (_) {} renderSaves(); });
@@ -3751,12 +3800,12 @@ $('codeLoad').addEventListener('click', () => {
   let free = 0; for (let i = 1; i <= SLOTS; i++) if (!readSlot(i)) { free = i; break; }
   if (!free) { note('Brak wolnego miejsca – usuń którąś grę, żeby wczytać kod.', 4000); return; }
   try { localStorage.setItem(SKEY(free), JSON.stringify(d)); } catch (_) { note('Przeglądarka nie pozwala zapisać – wczytuję bez zapisu.', 4000); if (running) autosave(); SAVE.slot = free; if (!running) startRide(); resumeNote(applySnap(d)); openMap(false); return; }
-  playSlot(free); openMap(false);
+  playSlot(free); openMap(false); startFlow(false, false);
 });
 function newGame() {
   if (!running) startRide(); if (CAL.mode !== 'server') W.time = 16.9;
-  restart(); openMap(false); LOG.a = []; LOG.km = -1; LOG.tank = 0; glog('GRA', 'nowa gra w miejscu ' + SAVE.slot + ' · ' + GAME_SEMVER + ' (' + GAME_VER + ')' + ' · ' + new Date().toLocaleDateString('pl-PL') + ' · konfiguracja: ' + cfgDiff() + ' · start: ' + zl(WALLET.money) + ', ' + f1(st.fuel) + ' l'); LOG.dirty = true; autosave(); note('Nowa gra (gra ' + SAVE.slot + ').', 2500);
-  tutMaybe(true);
+  restart(); openMap(false); LOG.a = []; LOG.km = -1; LOG.tank = 0; glog('GRA', 'nowa gra w miejscu ' + SAVE.slot + ' · ' + GAME_SEMVER + ' (' + GAME_VER + ')' + ' · ' + new Date().toLocaleDateString('pl-PL') + ' · konfiguracja: ' + cfgDiff() + ' · start: ' + zl(WALLET.money) + ', ' + f1(st.fuel) + ' l'); LOG.dirty = true; autosave(); note('Nowa gra (gra ' + SAVE.slot + '). Silnik wyłączony.', 3500);
+  startFlow(true);
 }
 $('overLoad').addEventListener('click', () => { $('over').hidden = true; openMap(true, 'save'); });
 $('goLoad').addEventListener('click', () => { startRide(); openMap(true, 'save'); });
@@ -3764,7 +3813,7 @@ $('goLoad').addEventListener('click', () => { startRide(); openMap(true, 'save')
 function restart() {
   vehicles.length = 0; used.fill(0); nav.route = nav.target = null;
   if (!placeAtStation(0, START_Z)) placeOnRoad(0, 0, START_Z, 1);
-  st.odo = 0; st.driveT = 0; st.maxV = 0; st.fuel = FUEL.start; st.lpm = 0; st.engine = true; st.dry = false; st.dryT = 0; st.added = 0; st.rpm = 0; PARTS.forEach(p => { DMG[p.id] = 100; }); WALLET.money = WALLET.start; WALLET.acc = 0;
+  st.odo = 0; st.driveT = 0; st.maxV = 0; st.fuel = FUEL.start; st.lpm = 0; st.engine = false; ENG.run = true; NICK.v = ''; /* v71: nowa gra – silnik wyłączony, jak przy wznowieniu */ st.dry = false; st.dryT = 0; st.added = 0; st.rpm = 0; PARTS.forEach(p => { DMG[p.id] = 100; }); WALLET.money = WALLET.start; WALLET.acc = 0;
   Object.assign(FAT, { v: 0, pre: null, mode: null, coffees: 0, warn: 0, blink: 0, ms: 0 }); $('rest').hidden = true; st.crashed = false;
   jobsLoad(null, 0);
   resetCam(); camInit = false; $('over').hidden = true;
@@ -3801,7 +3850,7 @@ $('rvGo').addEventListener('click', () => {
   WALLET.money -= cost; PARTS.forEach(p => { if (p.crit) DMG[p.id] = Math.max(DMG[p.id], X); });
   vehicles.length = 0; used.fill(0); nav.route = nav.target = null;
   if (!placeAtStation(st.x, st.z)) { st.crashed = false; resetNear(); }
-  st.dry = false; st.dryT = 0; st.rpm = 0; st.engine = st.fuel > .3;
+  st.dry = false; st.dryT = 0; st.rpm = 0; st.engine = false; ENG.run = true; /* v71: start przy dystrybutorze zawsze ze zgaszonym silnikiem */
   resetCam(); camInit = false; $('over').hidden = true; rebuild(st.x, st.z);
   glog('KONTYNUACJA', (st.fell ? 'szpital i holowanie ' : 'holowanie ') + zl(fee) + ' · naprawa części do jazdy do ' + X + '% za ' + zl(rep) + ' · razem ' + zl(cost) + ' · stan: ' + partsLine());
   autosave(); note('Zapłacono ' + zl(cost) + '.' + (rp ? ' Części potrzebne do jazdy naprawione do co najmniej ' + X + '%.' : ' Bez naprawy.') + (PARTS.some(p => !p.crit && hasPart(p) && DMG[p.id] < 60) ? ' Owiewki, światła' + (hasABS() ? ' i ABS' : '') + ' – w serwisie na stacji.' : '') + ' Ruszasz ze stacji.' + (st.engine ? '' : ' Zatankuj i uruchom silnik.'), 4000);
@@ -4143,6 +4192,7 @@ async function enterVR() {
   catch (e) { $('msg').textContent = vrBlocked + ' (' + ((e && e.message) || e) + ')'; $('start').hidden = false; }
 }
 renderer.xr.addEventListener('sessionstart', () => {
+  if (running && !NICK.v) nickSet(nickRand(), 'losowy – VR');
   helm.visible = visor.visible = false; vrPanel.visible = true; vr.grab = false; drawPanel();
   if (sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
 });
@@ -4161,7 +4211,7 @@ function frame(now) {
   if (GFX.cap && !AUTO.on && !renderer.xr.isPresenting) { if (now - PERF.capT < 1000 / GFX.cap - 2.5) return; PERF.capT = now; } /* limit klatek (v62) */
   const tF = performance.now(); renderer.info.reset(); perfFrame(now);
   if (FPS.on) { FPS.n++; if (now - FPS.t > 500) { $('fps').textContent = Math.round(FPS.n * 1000 / (now - FPS.t)) + ' FPS'; FPS.n = 0; FPS.t = now; } }
-  const dt = MAP.open || GAR.open || TUT.open ? 0 : clamp((now - last) / 1000, 0, .25); last = now; simT += dt; /* do v61 limit 0,05 s – poniżej 20 FPS gra zwalniała */
+  const dt = MAP.open || GAR.open || TUT.open || NICK.open ? 0 : clamp((now - last) / 1000, 0, .25); last = now; simT += dt; /* do v61 limit 0,05 s – poniżej 20 FPS gra zwalniała */
   if (running && !st.crashed && dt > 0) WALLET.money += CFG.income * gameHps() * dt;
   jobsTick(dt, now);
   kThr = clamp(kThr + ((keys.KeyW || keys.ArrowUp) ? 2.2 : -6) * dt, 0, 1);
@@ -4265,7 +4315,7 @@ $('tInv').checked = tilt.inv;
 $('tInv').addEventListener('change', e => { tilt.inv = e.target.checked; try { localStorage.setItem('mg_tinv', tilt.inv ? '1' : '0'); } catch (_) {} });
 go.addEventListener('click', () => {
   startRide();
-  if (!(SAVE.has && playSlot(SAVE.slot))) newGame(); else tutMaybe(false);
+  if (!(SAVE.has && playSlot(SAVE.slot))) newGame(); else startFlow(false);
   try { if (isTouch && localStorage.getItem('mg_tilt') === '1') setTilt(true); } catch (_) {}
   if (isTouch) { try { const el = document.documentElement, p = el.requestFullscreen && el.requestFullscreen({ navigationUI: 'hide' }); if (p) p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (_) {} }
 });
