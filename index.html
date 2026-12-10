@@ -818,6 +818,11 @@ const terrain = new THREE.Mesh(tGeo, terrainMat); terrain.receiveShadow = true; 
 const TC = { g1: new THREE.Color(0x5fbf38), g2: new THREE.Color(0xb6d84a), deep: new THREE.Color(0x3f9a45), ochre: new THREE.Color(0xe2a23c), dirt: new THREE.Color(0xdc845c), yard: new THREE.Color(0x8fd44a) };
 const tmpC = new THREE.Color();
 const gX = new Float32Array(TN * TN), gZ = new Float32Array(TN * TN), gH = new Float32Array(TN * TN);
+/* dwa bufory terenu (v64): przebudowa w tle pisze do tylnego, podmiana w jednej klatce; normalne liczone przy budowie (zamiast computeVertexNormals) */
+const TBUF = [0, 1].map(i => { const P = i ? new Float32Array(tPos.length) : tPos, C = i ? new Float32Array(tCol.length) : tCol, N = new Float32Array(tPos.length);
+  return { P, C, N, aP: i ? new THREE.BufferAttribute(P, 3) : tGeo.attributes.position, aC: i ? new THREE.BufferAttribute(C, 3) : tGeo.attributes.color, aN: new THREE.BufferAttribute(N, 3),
+    gX: i ? new Float32Array(TN * TN) : gX, gZ: i ? new Float32Array(TN * TN) : gZ, gH: i ? new Float32Array(TN * TN) : gH, cx: 1e9, cz: 1e9 }; });
+let TF = 0; tGeo.setAttribute('normal', TBUF[0].aN);
 
 /* jezdnia: wstęgi z shaderem malującym linie wg liczby pasów; boczne jednopasmówki są szutrowe */
 const RU = { uWet: { value: 0 }, uSnow: { value: 0 } };
@@ -907,10 +912,10 @@ const tuftGeo = merged([-1, 0, 1].map(i => { const g = new THREE.ConeGeometry(.1
 /* roślinność w kaflach 256 × 256 m (v61): każdy kafel osobny InstancedMesh z własną bryłą ograniczającą –
    przy GFX.cull rysowane są tylko kafle w kadrze, a w przebiegu cieni tylko te w zasięgu kamery cieni (~110 m) */
 const VEGT = { TS: 256, geo: { spruce: spruceGeo, fruit: fruitGeo, bush: bushGeo, rock: rockGeo, tuft: tuftGeo }, cap: { spruce: 360, fruit: 360, bush: 360, rock: 360, tuft: 1400 }, pools: {}, used: [] };
-function vegMesh(k) {
+function vegMesh(k, list) {
   const p = VEGT.pools[k] || (VEGT.pools[k] = []); let m = p.pop();
   if (!m) { m = new THREE.InstancedMesh(VEGT.geo[k], vegMat, VEGT.cap[k]); m.userData.k = k; m.castShadow = k !== 'tuft' && !!GFX.vegSh; m.boundingSphere = new THREE.Sphere(); m.setColorAt(0, WHITE); scene.add(m); }
-  m.visible = true; VEGT.used.push(m); return m;
+  m.visible = false; list.push(m); return m;
 }
 const postM = instD(merged([Bx(.14, 1.1, .14, 0xf4efe2, 0, .55, 0), Bx(.15, .14, .15, 0xe8452c, 0, .95, 0)]), 900);
 
@@ -1196,52 +1201,75 @@ let cx = 1e9, cz = 1e9, activeSpines = [], activeCross = [];
 function placeObj(m, i, x, y, z, yaw, s = 1, pitch = 0, sz = s) {
   E.set(pitch, yaw, 0, 'YXZ'); Q.setFromEuler(E); V.set(x, y, z); S.set(s, s, sz); M4.compose(V, Q, S); m.setMatrixAt(i, M4); return M4;
 }
-function rebuild(px, pz) { const t0 = performance.now(); rebuildNow(px, pz); PERF.rb = performance.now() - t0; PERF.rbN++; }
-function rebuildNow(px, pz) {
-  cx = Math.round(px / 200) * 200; cz = Math.round(pz / 200) * 200;
-  const x0 = cx - TSEG * TSTEP / 2, z0 = cz - TSEG * TSTEP / 2;
-  for (let j = 0; j < TN; j++) for (let i = 0; i < TN; i++) {
+/* przebudowa świata (v64, plan 55 – paczka C): w tle po kawałku (budżet ms na klatkę), teren przesuwany –
+   wspólna część siatki kopiowana ze starego bufora, liczony tylko nowy pas; podmiana gotowego świata w jednej klatce */
+const RB = { job: null, nv: null, deadline: Infinity, t: 0, n: 0, mx: 0, BUD: 4 };
+function rbCancel() { if (RB.nv) for (const m of RB.nv) { m.visible = false; m.count = 0; VEGT.pools[m.userData.k].push(m); } RB.nv = null; RB.job = null; }
+function rebuild(px, pz) { rbCancel(); const t0 = performance.now(); RB.deadline = Infinity; const g = rebuildGen(px, pz); while (!g.next().done); PERF.rb = performance.now() - t0; PERF.rbF = 1; PERF.rbMx = PERF.rb; PERF.rbN++; }
+function rebuildTick() {
+  if (!RB.job) {
+    const dx = Math.abs(st.x - cx), dz = Math.abs(st.z - cz);
+    if (dx > 400 || dz > 400) { rebuild(st.x, st.z); return; }
+    if (dx <= 120 && dz <= 120) return;
+    RB.job = rebuildGen(st.x, st.z); RB.t = 0; RB.n = 0; RB.mx = 0;
+  }
+  const t0 = performance.now(); RB.deadline = t0 + RB.BUD; const r = RB.job.next(); const d = performance.now() - t0; RB.t += d; RB.n++; if (d > RB.mx) RB.mx = d;
+  if (r.done) { RB.job = null; PERF.rb = RB.t; PERF.rbF = RB.n; PERF.rbMx = RB.mx; PERF.rbN++; }
+  else if (Math.abs(st.x - cx) > 330 || Math.abs(st.z - cz) > 330) { RB.deadline = Infinity; while (!RB.job.next().done); RB.job = null; PERF.rbN++; } /* awaryjnie: świat by się skończył */
+}
+function* terrainGen(ncx, ncz) {
+  const F = TBUF[TF], B = TBUF[1 - TF], G = { X: B.gX, Z: B.gZ, H: B.gH };
+  const x0 = ncx - TSEG * TSTEP / 2, z0 = ncz - TSEG * TSTEP / 2;
+  const di = Math.round((ncx - F.cx) / TSTEP), dj = Math.round((ncz - F.cz) / TSTEP), reuse = Math.abs(di) < TSEG && Math.abs(dj) < TSEG;
+  for (let j = 0; j < TN; j++) {
+    const oj = j + dj, ok = reuse && oj >= 0 && oj < TN, i0 = Math.max(0, -di), i1 = Math.min(TN - 1, TN - 1 - di);
+    if (ok && i1 >= i0) { const so = oj * TN + i0 + di, d = j * TN + i0, n = i1 - i0 + 1; B.gX.set(F.gX.subarray(so, so + n), d); B.gZ.set(F.gZ.subarray(so, so + n), d); B.gH.set(F.gH.subarray(so, so + n), d); }
+    for (let i = 0; i < TN; i++) {
+      if (ok && i >= i0 && i <= i1) continue;
     let x = x0 + i * TSTEP, z = z0 + j * TSTEP;
     const ix = Math.round(x / TSTEP), iz = Math.round(z / TSTEP);
     let ep = edgeParts(x, z);
     if (Math.min(ep.er, ep.eh) > 12) { x += (hash(ix, iz) - .5) * 6; z += (hash(ix + 7, iz - 3) - .5) * 6; ep = edgeParts(x, z); }
     const e = Math.min(ep.er, ep.eh), t = sstep(5, 26, e), h = R(x, z) * (1 - t) + nat(x, z) * t;
-    const o = j * TN + i; gX[o] = x; gZ[o] = z; gH[o] = h - .6 * (1 - sstep(-.5, 4, ep.er));
+    const o = j * TN + i; B.gX[o] = x; B.gZ[o] = z; B.gH[o] = h - .6 * (1 - sstep(-.5, 4, ep.er));
+    }
+    if (performance.now() > RB.deadline) yield;
   }
   let w = 0;
   const tri = (a, b, c) => {
-    const mx = (gX[a] + gX[b] + gX[c]) / 3, mz = (gZ[a] + gZ[b] + gZ[c]) / 3, mh = (gH[a] + gH[b] + gH[c]) / 3, ep = edgeParts(mx, mz);
+    const mx = (G.X[a] + G.X[b] + G.X[c]) / 3, mz = (G.Z[a] + G.Z[b] + G.Z[c]) / 3, mh = (G.H[a] + G.H[b] + G.H[c]) / 3, ep = edgeParts(mx, mz);
     const n = .5 + .5 * Math.sin(mx * .021 + Math.sin(mz * .017) * 2) * Math.cos(mz * .019 - mx * .007);
     tmpC.copy(TC.g1).lerp(TC.g2, sstep(.35, .75, n)).lerp(TC.deep, sstep(.6, .9, 1 - n) * .5).lerp(TC.ochre, sstep(13, 25, mh) * .85);
     if (ep.eh < -1) tmpC.lerp(TC.yard, .5);
     tmpC.lerp(TC.dirt, (1 - sstep(-1, .6, ep.er)) * .6);
     tmpC.multiplyScalar(.93 + hash(a, b) * .12);
-    for (const v of [a, b, c]) { tPos[w] = gX[v]; tPos[w + 1] = gH[v]; tPos[w + 2] = gZ[v]; tCol[w] = tmpC.r; tCol[w + 1] = tmpC.g; tCol[w + 2] = tmpC.b; w += 3; }
+    const ax = G.X[a], ay = G.H[a], az = G.Z[a], bx = G.X[b], by = G.H[b], bz = G.Z[b], qx = G.X[c], qy = G.H[c], qz = G.Z[c];
+    const ux = qx - bx, uy = qy - by, uz = qz - bz, vx = ax - bx, vy = ay - by, vz = az - bz; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+    for (const v of [a, b, c]) { B.P[w] = G.X[v]; B.P[w + 1] = G.H[v]; B.P[w + 2] = G.Z[v]; B.C[w] = tmpC.r; B.C[w + 1] = tmpC.g; B.C[w + 2] = tmpC.b; B.N[w] = nx; B.N[w + 1] = ny; B.N[w + 2] = nz; w += 3; }
   };
-  for (let j = 0; j < TSEG; j++) for (let i = 0; i < TSEG; i++) {
-    const a = j * TN + i, b = a + 1, c = a + TN, d = c + 1;
-    if ((i + j) & 1) { tri(a, c, b); tri(b, c, d); } else { tri(a, c, d); tri(a, d, b); }
+  for (let j = 0; j < TSEG; j++) {
+    const oj = j + dj, ok = reuse && oj >= 0 && oj < TSEG, i0 = Math.max(0, -di), i1 = Math.min(TSEG - 1, TSEG - 1 - di);
+    if (ok && i1 >= i0) { const so = (oj * TSEG + i0 + di) * 18, d = (j * TSEG + i0) * 18, n = (i1 - i0 + 1) * 18; B.P.set(F.P.subarray(so, so + n), d); B.C.set(F.C.subarray(so, so + n), d); B.N.set(F.N.subarray(so, so + n), d); }
+    for (let i = 0; i < TSEG; i++) {
+      if (ok && i >= i0 && i <= i1) continue;
+      w = (j * TSEG + i) * 18; const a = j * TN + i, b = a + 1, c = a + TN, d = c + 1;
+      if ((i + j) & 1) { tri(a, c, b); tri(b, c, d); } else { tri(a, c, d); tri(a, d, b); }
+    }
+    if (performance.now() > RB.deadline) yield;
   }
-  tGeo.attributes.position.needsUpdate = true; tGeo.attributes.color.needsUpdate = true; tGeo.computeVertexNormals();
-
-  activeSpines = []; activeCross = [];
-  const k0 = Math.round(cx / SPX), j0 = Math.round(cz / SPZ);
-  for (let k = k0 - 1; k <= k0 + 1; k++) if (Math.abs(SX(k, cz) - cx) < 1000) activeSpines.push(k);
-  for (let j = j0 - 1; j <= j0 + 1; j++) if (Math.abs(CZ(j, cx) - cz) < 1000) activeCross.push(j);
-  spineRib.forEach((m, i) => { if (i < activeSpines.length) fillRibbon(m, 0, activeSpines[i], cz); else m.visible = false; });
-  crossRib.forEach((m, i) => { if (i < activeCross.length) fillRibbon(m, 1, activeCross[i], cx); else m.visible = false; });
-
-  for (const m of VEGT.used) { m.visible = false; m.count = 0; VEGT.pools[m.userData.k].push(m); } VEGT.used = [];
+  B.cx = ncx; B.cz = ncz;
+}
+function* vegGen(ncx, ncz, list) {
   const VB = new Map(), TS = VEGT.TS, vegK = GFX.veg / 100, tuftK = GFX.tuft / 100;
   const put = (key, x, z, s, r) => {
     if (((r * 7919) % 1) >= (key === 'tuft' ? tuftK : vegK)) return; /* gęstość z narzędzi (deterministycznie) */
     const tx = Math.floor(x / TS), tz = Math.floor(z / TS), id = key + tx + ',' + tz; let b = VB.get(id);
-    if (!b) { b = { m: vegMesh(key), n: 0, y0: 1e9, y1: -1e9, tx, tz }; VB.set(id, b); }
+    if (!b) { b = { m: vegMesh(key, list), n: 0, y0: 1e9, y1: -1e9, tx, tz }; VB.set(id, b); }
     if (b.n >= VEGT.cap[key]) return;
     const y = H(x, z) - .15; placeObj(b.m, b.n, x, y, z, r * 40, s); tmpC.setScalar(.86 + ((r * 97) % 1) * .24); b.m.setColorAt(b.n, tmpC); b.n++;
     if (y < b.y0) b.y0 = y; if (y > b.y1) b.y1 = y;
   };
-  const CS = 14, RR = Math.min(770, GFX.vr);
+  const CS = 14, RR = Math.min(770, GFX.vr), cx = ncx, cz = ncz;
   for (let ix = Math.floor((cx - RR) / CS); ix <= Math.floor((cx + RR) / CS); ix++) {
     for (let iz = Math.floor((cz - RR) / CS); iz <= Math.floor((cz + RR) / CS); iz++) {
       const r = hash(ix, iz), dens = .05 + .5 * sstep(.15, .75, .5 + .5 * Math.sin(ix * .09 + 1) * Math.cos(iz * .07 - 2));
@@ -1252,15 +1280,33 @@ function rebuildNow(px, pz) {
       else if (tp < .9) { if (e > 4) put('bush', x, z, s, r); }
       else if (e > 3) put('rock', x, z, s, r);
     }
+    if (performance.now() > RB.deadline) yield;
   }
   const CT = 7, RT2 = 420 * Math.min(1, GFX.vr / 770);
   for (let ix = Math.floor((cx - RT2) / CT); ix <= Math.floor((cx + RT2) / CT); ix++) for (let iz = Math.floor((cz - RT2) / CT); iz <= Math.floor((cz + RT2) / CT); iz++) {
     const r = hash(ix + 999, iz - 77); if (r > .3) continue;
     const x = (ix + hash(ix + 5, iz + 1)) * CT, z = (iz + hash(ix - 2, iz + 8)) * CT;
     if (edgeDist(x, z) > 1.5) put('tuft', x, z, .8 + r * 1.6, r);
+    if (iz === Math.floor((cz + RT2) / CT) && performance.now() > RB.deadline) yield;
   }
   for (const b of VB.values()) { const m = b.m; m.count = b.n; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; m.frustumCulled = !!GFX.cull;
     m.boundingSphere.center.set((b.tx + .5) * TS, (b.y0 + b.y1) / 2, (b.tz + .5) * TS); m.boundingSphere.radius = Math.hypot(TS * .7072, (b.y1 - b.y0) / 2 + 16); }
+
+}
+function* rebuildGen(px, pz) {
+  const ncx = Math.round(px / 200) * 200, ncz = Math.round(pz / 200) * 200;
+  yield* terrainGen(ncx, ncz);
+  RB.nv = []; yield* vegGen(ncx, ncz, RB.nv);
+  /* podmiana – jedna klatka */
+  cx = ncx; cz = ncz;
+  TF = 1 - TF; { const T = TBUF[TF]; tGeo.setAttribute('position', T.aP); tGeo.setAttribute('color', T.aC); tGeo.setAttribute('normal', T.aN); T.aP.needsUpdate = T.aC.needsUpdate = T.aN.needsUpdate = true; }
+  for (const m of VEGT.used) { m.visible = false; m.count = 0; VEGT.pools[m.userData.k].push(m); } VEGT.used = RB.nv; RB.nv = null; for (const m of VEGT.used) m.visible = true;
+  activeSpines = []; activeCross = [];
+  const k0 = Math.round(cx / SPX), j0 = Math.round(cz / SPZ);
+  for (let k = k0 - 1; k <= k0 + 1; k++) if (Math.abs(SX(k, cz) - cx) < 1000) activeSpines.push(k);
+  for (let j = j0 - 1; j <= j0 + 1; j++) if (Math.abs(CZ(j, cx) - cz) < 1000) activeCross.push(j);
+  spineRib.forEach((m, i) => { if (i < activeSpines.length) fillRibbon(m, 0, activeSpines[i], cz); else m.visible = false; });
+  crossRib.forEach((m, i) => { if (i < activeCross.length) fillRibbon(m, 1, activeCross[i], cx); else m.visible = false; });
 
   let nps = 0;
   const posts = (rt, ri, center) => {
@@ -2198,7 +2244,7 @@ for (const [id, k] of [['bIgn', 'ign'], ['bLights', 'lt'], ['bHorn', 'horn'], ['
 for (const b of document.querySelectorAll('#blk button')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = +b.dataset.b; if (d) setBlink(d); else toggleHazard(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v63', GAME_SEMVER = '0.25.1';
+const GAME_VER = 'v64', GAME_SEMVER = '0.25.2';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2863,7 +2909,7 @@ function perfFrame(now) {
     'rysowania ' + inf.calls + ' · trójkąty ' + (inf.triangles / 1e6).toFixed(2).replace('.', ',') + ' mln\n' +
     'obraz ' + Math.round(innerWidth * pr) + '×' + Math.round(innerHeight * pr) + ' (skala ' + GFX.scale + '% × dyn ' + DYN.k.toFixed(2).replace('.', ',') + ', PR ' + pr.toFixed(2).replace('.', ',') + ')\n' +
     'jakość ' + (GFX.q === 'auto' ? 'Auto→' + (AUTO.on ? 'pomiar' : GQ_N[GFX.aq] || '?') : GQ_N[GFX.q]) + ' · limit ' + (GFX.cap ? GFX.cap : '–') + '\n' +
-    'przebudowa świata ' + f0(PERF.rb) + ' ms (' + PERF.rbN + '×)';
+    'przebudowa świata ' + f0(PERF.rb) + ' ms w ' + (PERF.rbF || 1) + ' kl. (najdł. ' + f0(PERF.rbMx || PERF.rb) + ' ms) · ' + PERF.rbN + '×';
 }
 function perfSeg() { const t = PERF.segT > 0 ? ' · FPS śr. ' + f0(PERF.segN * 1000 / PERF.segT) + ', min ' + (PERF.segMin < 1e9 ? f0(PERF.segMin) : '–') : ''; PERF.segN = PERF.segT = 0; PERF.segMin = 1e9; return t; }
 function updateCamera(dt) {
@@ -3887,7 +3933,7 @@ function frame(now) {
   updateWeather(dt);
   acc += dt; while (acc >= 1 / 120) { step(1 / 120, thr, brk, sIn); acc -= 1 / 120; }
   { const n = Math.max(1, Math.ceil(dt / (1 / 30) - 1e-6)); for (let i = 0; i < n; i++) updateTraffic(dt / n); } /* ruch drogowy w krokach ≤ 1/30 s */ updateSignals(); checkRules();
-  if (Math.abs(st.x - cx) > 170 || Math.abs(st.z - cz) > 170) rebuild(st.x, st.z);
+  rebuildTick(); /* przebudowa świata w tle (v64) */
 
   bike.position.set(st.x, st.y, st.z);
   bike.rotation.set(-st.pitch, st.yaw, st.lean + st.wLean, 'YXZ');
