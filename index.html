@@ -553,7 +553,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeVertices, mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 {
 const $ = id => document.getElementById(id);
 const isTouch = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
@@ -1024,15 +1024,63 @@ function signTex(lines, big) {
   g.font = '700 54px "Barlow Condensed", system-ui, sans-serif'; g.fillText(lines[1], 170, 196);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const canopyGeo = merged([Bx(13.5, .7, 18.5, 0xf4efe2, 0, 5.45, 0), Bx(13.7, .4, 18.7, 0xe8452c, 0, 5.0, 0), ...[-1, 1].flatMap(a => [-1, 1].map(b => Bx(.5, 4.8, .5, 0xf4efe2, a * 5.6, 2.4, b * 7.6)))]);
+/* stacje (v65): wiata z podświetlonym obrzeżem, lampy w suficie ze snopami światła, ekrany dystrybutorów, wysoki pylon, znaki 2 km / 500 m.
+   Bez prawdziwych świateł – materiały świecące (MeshBasic) i półprzezroczyste snopy, jasność wg pory dnia (updateSky). */
+const canopyGeo = merged([Bx(13.4, .66, 18.4, 0xf4efe2, 0, 5.45, 0), Bx(13.6, .38, 18.6, 0xe8452c, 0, 5.0, 0), Bx(13.2, .04, 18.2, 0xcfc9bd, 0, 4.79, 0), ...[-1, 1].flatMap(a => [-1, 1].map(b => Bx(.5, 4.8, .5, 0xf4efe2, a * 5.6, 2.4, b * 7.6)))]);
 const islandGeo = merged([Bx(1.2, .25, 12.4, 0xbdb6aa, 0, .12, 0), ...[-3.5, 3.5].flatMap(z => [Bx(.9, 1.8, .6, 0x22a39a, 0, 1.15, z), Bx(.94, .45, .5, 0x23242c, 0, 1.62, z), Bx(1, .22, .7, 0xe8452c, 0, 2.15, z), Bx(.08, .7, .08, 0x23242c, .5, 1.0, z + .2)])]);
 const shopGeo = merged([Bx(7, 3.6, 12, 0xf3dcb0, 0, 1.8, 0), Bx(7.6, .4, 12.6, 0x2b3a7a, 0, 3.8, 0), Bx(1.6, .15, 12.6, 0x22a39a, -4.3, 2.9, 0), Bx(.12, 2.2, 1.6, 0x2f8f8f, -3.52, 1.1, 0), Bx(.12, 1.2, 3, 0x2f8f8f, -3.52, 1.8, -3.6), Bx(.12, 1.2, 3, 0x2f8f8f, -3.52, 1.8, 3.6)]);
-const spostGeo = merged([Cy(.12, .14, 4.4, 6, 0x24504f, 0, 2.2, 0)]);
-const MAXS = 6;
-const canopyM = instD(canopyGeo, MAXS), islandM = instD(islandGeo, MAXS * 2), shopM = instD(shopGeo, MAXS), spostM = instD(spostGeo, MAXS * 3);
-const boardMk = tex => { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(3, 1.5), new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide }), MAXS * 2); m.frustumCulled = false; m.count = 0; m.castShadow = true; scene.add(m); return m; };
-const priceTex = () => signTex(['STACJA PALIWA', FUEL.price.toFixed(2).replace('.', ',') + ' zł/l'], 64);
-const boardM = boardMk(priceTex()), board500M = boardMk(signTex(['STACJA', 'za 500 m'], 84));
+const spostGeo = merged([Cy(.07, .08, 3.2, 6, 0x8a8f96, 0, 1.6, 0)]);
+const PYL_Y = 10.5;
+const pylonGeo = merged([Bx(.32, PYL_Y - 1.7, .32, 0x3a3f48, -.8, (PYL_Y - 1.7) / 2, 0), Bx(.32, PYL_Y - 1.7, .32, 0x3a3f48, .8, (PYL_Y - 1.7) / 2, 0), Bx(2.7, 3.9, .34, 0x2b2f36, 0, PYL_Y, 0), Bx(2.8, .22, .44, 0xe8452c, 0, PYL_Y + 2.05, 0)]);
+const ST_LAMPS = [-3, 3].flatMap(x => [-6.5, -2.2, 2.2, 6.5].map(z => [x, z]));
+const stGlowGeo = merged([
+  Bx(13.5, .62, .04, 0xfff8ea, 0, 5.45, 9.23), Bx(13.5, .62, .04, 0xfff8ea, 0, 5.45, -9.23), Bx(.04, .62, 18.5, 0xfff8ea, 6.73, 5.45, 0), Bx(.04, .62, 18.5, 0xfff8ea, -6.73, 5.45, 0),
+  Bx(13.7, .34, .04, 0xff3b22, 0, 5.0, 9.33), Bx(13.7, .34, .04, 0xff3b22, 0, 5.0, -9.33), Bx(.04, .34, 18.7, 0xff3b22, 6.83, 5.0, 0), Bx(.04, .34, 18.7, 0xff3b22, -6.83, 5.0, 0),
+  ...ST_LAMPS.map(([x, z]) => Bx(2.2, .05, .42, 0xfffbea, x, 4.745, z))]);
+const pumpGlowGeo = merged([-3.5, 3.5].flatMap(z => [Bx(.02, .3, .4, 0x8fe3ff, .48, 1.62, z), Bx(.02, .3, .4, 0x8fe3ff, -.48, 1.62, z)]));
+/* snopy pod lampami i plamy światła na płycie (dodawane, gaśnie w dzień) */
+const coneGeo = (() => {
+  const pos = [], col = [], quad = (a, b, c, d, ca, cb) => { pos.push(...a, ...b, ...c, ...a, ...c, ...d); col.push(ca, ca, ca, cb, cb, cb, ca, ca, ca, cb, cb, cb, ca, ca, ca, cb, cb, cb); };
+  for (const [x, z] of ST_LAMPS) {
+    const t = [[x - 1.1, 4.72, z - .21], [x + 1.1, 4.72, z - .21], [x + 1.1, 4.72, z + .21], [x - 1.1, 4.72, z + .21]];
+    const b = [[x - 2.3, .15, z - 1.5], [x + 2.3, .15, z - 1.5], [x + 2.3, .15, z + 1.5], [x - 2.3, .15, z + 1.5]];
+    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; pos.push(...t[i], ...b[i], ...b[j], ...t[i], ...b[j], ...t[j]); col.push(.07, .07, .06, 0, 0, 0, 0, 0, 0, .07, .07, .06, 0, 0, 0, .07, .07, .06); }
+    const N = 14; for (let i = 0; i < N; i++) { const a0 = i / N * Math.PI * 2, a1 = (i + 1) / N * Math.PI * 2;
+      pos.push(x, .12, z, x + Math.cos(a1) * 2.9, .12, z + Math.sin(a1) * 2.5, x + Math.cos(a0) * 2.9, .12, z + Math.sin(a0) * 2.5); col.push(.5, .48, .4, 0, 0, 0, 0, 0, 0); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g;
+})();
+const stGlowMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+const coneMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false, side: THREE.DoubleSide, color: 0xfff1c8 });
+const MAXS = 6, MAXP = 10, MAXSG = 12;
+const canopyM = instD(canopyGeo, MAXS), islandM = instD(islandGeo, MAXS * 2), shopM = instD(shopGeo, MAXS), spostM = instD(spostGeo, MAXSG * 2), pylonM = instD(pylonGeo, MAXP);
+const stGlowM = instD(stGlowGeo, MAXS, stGlowMat, false), pumpGlowM = instD(pumpGlowGeo, MAXS * 2, stGlowMat, false), coneM = instD(coneGeo, MAXS, coneMat, false);
+coneM.renderOrder = 2;
+function pylTex() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 384; const g = c.getContext('2d'), F = '"Barlow Condensed", system-ui, sans-serif';
+  g.fillStyle = '#f5f2e8'; g.fillRect(0, 0, 256, 384); g.fillStyle = '#d23a2e'; g.fillRect(0, 0, 256, 118);
+  g.fillStyle = '#ffd34d'; g.beginPath(); g.arc(128, 44, 26, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#d23a2e'; g.fillRect(117, 30, 16, 28); g.fillRect(120, 33, 10, 7); g.strokeStyle = '#d23a2e'; g.lineWidth = 4; g.beginPath(); g.moveTo(133, 38); g.lineTo(141, 38); g.lineTo(141, 54); g.stroke();
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '800 31px ' + F; g.fillText('STACJA PALIW', 128, 104);
+  g.fillStyle = '#2b2f36'; g.font = '700 28px ' + F; g.fillText('Pb 95 · zł/l', 128, 160);
+  g.fillStyle = '#1d222a'; g.fillRect(24, 174, 208, 110); g.fillStyle = '#ffd34d'; g.font = '800 92px ' + F; g.fillText(FUEL.price.toFixed(2).replace('.', ','), 128, 262);
+  g.fillStyle = '#2b2f36'; g.font = '700 26px ' + F; g.fillText('KAWA · MOTEL', 128, 326); g.fillText('SERWIS', 128, 358);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const pylMat = new THREE.MeshBasicMaterial({ map: pylTex(), toneMapped: false });
+const pylPanelGeo = (() => { const a = new THREE.PlaneGeometry(2.4, 3.6); a.translate(0, PYL_Y, .18); const b = new THREE.PlaneGeometry(2.4, 3.6); b.rotateY(Math.PI); b.translate(0, PYL_Y, -.18); return mergeGeometries([a, b]); })();
+const pylPanelM = new THREE.InstancedMesh(pylPanelGeo, pylMat, MAXP); pylPanelM.frustumCulled = false; pylPanelM.count = 0; scene.add(pylPanelM);
+function roadSignTex(dist) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 320; const g = c.getContext('2d');
+  g.fillStyle = '#1f5fb8'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#fff'; g.fillRect(34, 34, 188, 188);
+  g.fillStyle = '#1f5fb8'; g.fillRect(84, 66, 60, 120); g.fillStyle = '#fff'; g.fillRect(96, 80, 36, 26); g.fillStyle = '#1f5fb8'; g.fillRect(70, 186, 88, 14);
+  g.strokeStyle = '#1f5fb8'; g.lineWidth = 10; g.lineJoin = 'round'; g.beginPath(); g.moveTo(144, 100); g.lineTo(172, 100); g.lineTo(172, 160); g.lineTo(186, 160); g.stroke();
+  g.fillStyle = '#fff'; g.fillRect(8, 262, 240, 54); g.strokeStyle = '#111'; g.lineWidth = 4; g.strokeRect(10, 264, 236, 50);
+  g.fillStyle = '#111'; g.textAlign = 'center'; g.font = '800 44px "Barlow Condensed", system-ui, sans-serif'; g.fillText(dist, 128, 305);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const signMk = tex => { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.4, 1.75).translate(0, 0, .1), new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: 0x202020, side: THREE.DoubleSide }), MAXSG); m.frustumCulled = false; m.count = 0; m.castShadow = true; scene.add(m); return m; };
+const sign500M = signMk(roadSignTex('500 m')), sign2kM = signMk(roadSignTex('2 km'));
 const SLR = 39, SLC = 14, slabMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 const slabs = Array.from({ length: MAXS }, () => {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SLR * SLC * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(SLR * SLC * 3), 3));
@@ -1160,7 +1208,6 @@ function updateSignals() {
 function buildStations() {
   stationsNow = [];
   for (const k of activeSpines) for (let m = Math.floor((cz - 900) / SSEG); m <= Math.floor((cz + 900) / SSEG); m++) { const s = stationAt(k, m); if (s && Math.abs(s.z - cz) < 800 && stationsNow.length < MAXS) stationsNow.push(s); }
-  let nb = 0, n5 = 0, np = 0;
   slabs.forEach((m, i) => {
     const s = stationsNow[i]; m.visible = !!s; if (!s) return;
     const P = m.geometry.attributes.position.array, Cc = m.geometry.attributes.color.array;
@@ -1176,16 +1223,25 @@ function buildStations() {
     m.geometry.attributes.position.needsUpdate = true; m.geometry.attributes.color.needsUpdate = true; m.geometry.computeVertexNormals();
     const at = (mesh, idx, lx, lz, yaw = s.yaw) => { const [x, z] = toWorld(s, lx, lz); placeObj(mesh, idx, x, R(x, z) + .06, z, yaw); };
     at(canopyM, i, 0, 0); at(islandM, i * 2, -3, 0); at(islandM, i * 2 + 1, 3, 0); at(shopM, i, 12, 0);
-    const [ax, az] = toWorld(s, -30, -16), shw = spineInfo(SX(s.k, az), az).hw;
-    const [bx, bz] = toWorld(s, -30 + shw + 3, s.side > 0 ? -16 : 16);
-    placeObj(spostM, np++, bx, H(bx, bz), bz, 0); placeObj(boardM, nb++, bx, H(bx, bz) + 4.4, bz, Math.atan(s.d));
-    for (const dir of [1, -1]) {
-      const z = s.z - dir * 500, I = spineInfo(SX(s.k, z), z), x = SX(s.k, z) - dir * (I.hw + 2.5) * I.kf;
-      placeObj(spostM, np++, x, H(x, z), z, 0); placeObj(board500M, n5++, x, H(x, z) + 4.4, z, Math.atan(dSX(s.k, z)));
-    }
+    at(stGlowM, i, 0, 0); at(coneM, i, 0, 0); at(pumpGlowM, i * 2, -3, 0); at(pumpGlowM, i * 2 + 1, 3, 0);
   });
-  canopyM.count = shopM.count = stationsNow.length; islandM.count = stationsNow.length * 2; spostM.count = np; boardM.count = nb; board500M.count = n5;
-  for (const m of [canopyM, islandM, shopM, spostM, boardM, board500M]) m.instanceMatrix.needsUpdate = true;
+  canopyM.count = shopM.count = stGlowM.count = coneM.count = stationsNow.length; islandM.count = pumpGlowM.count = stationsNow.length * 2;
+  /* pylony widoczne z daleka (do ~1,7 km) i znaki 2 km / 500 m przed stacjami (także dalszymi niż 800 m) */
+  let np = 0, ny = 0, n5 = 0, n2 = 0;
+  for (const k of activeSpines) for (let m = Math.floor((cz - 2900) / SSEG); m <= Math.floor((cz + 2900) / SSEG); m++) {
+    const s = stationAt(k, m); if (!s) continue;
+    if (Math.abs(s.z - cz) < 1700 && ny < MAXP) {
+      const [bx, bz] = toWorld(s, -30, s.side > 0 ? -16 : 16), shw = spineInfo(SX(s.k, bz), bz).hw, [px, pz] = toWorld(s, -30 + shw + 3.5, s.side > 0 ? -16 : 16), y = H(px, pz);
+      placeObj(pylonM, ny, px, y, pz, Math.atan(s.d)); placeObj(pylPanelM, ny, px, y, pz, Math.atan(s.d)); ny++;
+    }
+    for (const dir of [1, -1]) for (const [d, M] of [[500, sign500M], [2000, sign2kM]]) {
+      const z = s.z - dir * d; if (Math.abs(z - cz) > 900 || (M === sign500M ? n5 : n2) >= MAXSG || np >= MAXSG * 2) continue;
+      const I = spineInfo(SX(s.k, z), z), x = SX(s.k, z) - dir * (I.hw + 2.5) * I.kf, y = H(x, z);
+      placeObj(spostM, np++, x, y, z, 0); placeObj(M, M === sign500M ? n5++ : n2++, x, y + 2.45, z, Math.atan(dSX(s.k, z)) + (dir > 0 ? Math.PI : 0));
+    }
+  }
+  spostM.count = np; pylonM.count = pylPanelM.count = ny; sign500M.count = n5; sign2kM.count = n2;
+  for (const m of [canopyM, islandM, shopM, spostM, pylonM, pylPanelM, sign500M, sign2kM, stGlowM, pumpGlowM, coneM]) m.instanceMatrix.needsUpdate = true;
 }
 function nextStation() {
   const P = st.road; if (!P || Math.abs(P.a.lat) > P.a.hw + 60) return null;
@@ -1689,6 +1745,8 @@ function applySky() {
   const lit = Math.max(nightF, cl * .5 * (1 - dayF * .6), fg * .4);
   glowMat.color.copy(CC.glowDay).lerp(cTmp.setRGB(1.8, 1.25, .55), lit);
   winMat.color.copy(CC.win).lerp(CC.winN, Math.max(nightF, cl * .35));
+  stGlowMat.color.setScalar(.92).lerp(cTmp.setRGB(1.75, 1.65, 1.5), lit); pylMat.color.setScalar(.9).lerp(cTmp.setRGB(1.4, 1.35, 1.3), lit);
+  coneMat.opacity = .7 * lit; sign500M.material.emissive.setScalar(.12 + .38 * lit); sign2kM.material.emissive.copy(sign500M.material.emissive); coneM.visible = lit > .03;
 }
 
 /* opady */
@@ -2244,7 +2302,7 @@ for (const [id, k] of [['bIgn', 'ign'], ['bLights', 'lt'], ['bHorn', 'horn'], ['
 for (const b of document.querySelectorAll('#blk button')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = +b.dataset.b; if (d) setBlink(d); else toggleHazard(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v64', GAME_SEMVER = '0.25.2';
+const GAME_VER = 'v65', GAME_SEMVER = '0.25.3';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2339,7 +2397,7 @@ function setTimeMode(m) {
 $('tmSrv').addEventListener('click', () => setTimeMode('server')); $('tmMan').addEventListener('click', () => setTimeMode('manual'));
 function applyCfg() {
   FUEL.scale = CFG.fuel;
-  if (FUEL.price !== CFG.fuelPrice) { FUEL.price = CFG.fuelPrice; const t = boardM.material.map; boardM.material.map = priceTex(); boardM.material.needsUpdate = true; t.dispose(); }
+  if (FUEL.price !== CFG.fuelPrice) { FUEL.price = CFG.fuelPrice; const t = pylMat.map; pylMat.map = pylTex(); pylMat.needsUpdate = true; t.dispose(); }
   try { const d = {}; for (const [k] of CFG_UI) if (CFG[k] !== CFG_DEF[k]) d[k] = CFG[k]; if (Object.keys(d).length) localStorage.setItem('mg_cfg', JSON.stringify(d)); else localStorage.removeItem('mg_cfg'); } catch (_) {}
   for (const [k] of CFG_UI) { const i = $('cfg_' + k); if (i) { if (document.activeElement !== i) i.value = fmtNum(CFG[k]); i.classList.toggle('chg', CFG[k] !== CFG_DEF[k]); } }
   if (GAR.open) renderGarage();
