@@ -362,7 +362,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <h2 class="ih">Pad (Xbox)</h2>
       <p>RT – gaz, LT – hamulec, lewa gałka – skręt, prawa gałka – rozglądanie<br>Y – zapłon: kliknij – ON / OFF, przytrzymaj przy ON – rozrusznik (przy OFF nic), przytrzymaj przy pracującym silniku – OFF<br>X – kliknij: światła wł./wył. (z drogowych – mijania), przytrzymaj: mijania → drogowe, drogowe → wył.<br>Krzyżak ▲ – mignięcie drogowymi (PASS), ▼ – awaryjne, ◀ ▶ – kierunkowskazy, LB – klakson<br>View – mapa, Menu – zlecenia, A – przyciski na postoju (tankowanie: przytrzymaj A)<br>RS – widok, LS – reset kamery, RB – szybka jazda (gdy włączona opcja)<br>W menu: krzyżak – wybór, A – naciśnij, B – wróć, LB / RB – zakładki<br>Pola z wartością (suwak, lista, liczba): A – edycja (zielona ramka), ◀ ▶ – zmiana, A albo B – koniec edycji</p>
       <h2 class="ih">Telefon (poziomo)</h2>
-      <p>Lewy kciuk – pad skrętu, prawy – suwaki Gaz i Hamulec (Max – 100%)<br>Przeciągnij po ekranie – rozglądanie<br>Ustawienia – sterowanie przechylaniem telefonu (hamulec przechodzi na lewo)<br>Dotknij mapy na ekranie motocykla – pełna mapa i trasa, etykiety zlecenia – Zlecenia<br>Widok z oczu: manetki na kierownicy – lewa: PASS, drogowe / mijania, kierunkowskazy, awaryjne, klakson; prawa: wyłącznik STOP, światła wł./wył., rozrusznik (przytrzymaj)<br>Widok zza (prawy górny róg): zapłon – jak Y na padzie (dotknij: ON / OFF, przytrzymaj: rozrusznik albo wyłączenie pracującego silnika); światła – jak X (dotknij: wł./wył., przytrzymaj przy mijania: drogowe); PASS – mignięcie drogowymi; klakson<br>Nad padem skrętu (przy przechylaniu – obok hamulca): ◀ ⚠ ▶ – kierunkowskazy i awaryjne<br>Na stacji i po zatrzymaniu przyciski pojawiają się na ekranie motocykla zamiast mapy</p>
+      <p>Lewy kciuk – pad skrętu, prawy – suwaki Gaz i Hamulec (Max – 100%)<br>Przeciągnij po ekranie – rozglądanie<br>Ustawienia – sterowanie przechylaniem telefonu (hamulec przechodzi na lewo)<br>Dotknij mapy na ekranie motocykla – pełna mapa i trasa, etykiety zlecenia – Zlecenia<br>Na postoju pod mapą / przyciskami rząd skrótów: duża mapa, zlecenia, ustawienia (w jeździe chowa się w dół); przycisk ze strzałką z kwadratu – powrót z przycisków do mapy<br>Widok z oczu: manetki na kierownicy – lewa: PASS, drogowe / mijania, kierunkowskazy, awaryjne, klakson; prawa: wyłącznik STOP, światła wł./wył., rozrusznik (przytrzymaj)<br>Widok zza (prawy górny róg): zapłon – jak Y na padzie (dotknij: ON / OFF, przytrzymaj: rozrusznik albo wyłączenie pracującego silnika); światła – jak X (dotknij: wł./wył., przytrzymaj przy mijania: drogowe); PASS – mignięcie drogowymi; klakson<br>Nad padem skrętu (przy przechylaniu – obok hamulca): ◀ ⚠ ▶ – kierunkowskazy i awaryjne<br>Na stacji i po zatrzymaniu przyciski pojawiają się na ekranie motocykla zamiast mapy</p>
       <h2 class="ih">VR (Quest)</h2>
       <p id="vrHelp" class="vrh">Quest 3: przytrzymaj grip prawego kontrolera – to chwyt manetki; obróć nadgarstek do siebie – gaz (albo prawa gałka w przód). Prawy spust – hamulec, lewy spust – tylny hamulec, lewa gałka – skręt. A – światła, B – przechył kamery z motocyklem, X – na drogę / jedź jeszcze raz, Y – wyłącznik STOP (przytrzymaj – rozrusznik), lewy grip – tankowanie przy dystrybutorze. Głowa: rozglądasz się naturalnie; przytrzymaj przycisk Meta, żeby wycentrować widok.</p>
     </div>
@@ -2135,10 +2135,14 @@ function padBack(L) {
 function padAct(cur, pr, lx, ly) {
   if (PADB.el) { padEdit(false); PADB.el.classList.remove('gpf'); PADB.el = null; } PADB.key = 'act';
   const n = ACT.items.length; if (!n) return; const s0 = ACT.sel, S = PADB.stk || (PADB.stk = {}), edge = (k, on) => { const f = on && !S[k]; S[k] = on; return f; };
-  if (edge('l', cur[14] || lx < -.6)) ACT.sel = Math.max(0, ACT.sel - 1);
-  if (edge('r', cur[15] || lx > .6)) ACT.sel = Math.min(n - 1, ACT.sel + 1);
-  if (edge('u', cur[12] || ly < -.6)) ACT.sel = ACT.sel >= 2 ? ACT.sel - 2 : ACT.sel;
-  if (edge('d', cur[13] || ly > .6)) ACT.sel = Math.min(n - 1, ACT.sel + 2);
+  const go = (dx, dy) => { const a = ACT.items[ACT.sel]; if (!a || a.cx == null) return; let best = -1, bd = 1e9;
+    ACT.items.forEach((b, i) => { if (i === ACT.sel || b.cx == null) return; const ex = b.cx - a.cx, ey = b.cy - a.cy, along = ex * dx + ey * dy, side = Math.abs(ex * dy - ey * dx);
+      if (along < 8 || side > along * 1.6 + 40) return; const d = along * 2 + side; if (d < bd) { bd = d; best = i; } });
+    if (best >= 0) ACT.sel = best; };
+  if (edge('l', cur[14] || lx < -.6)) go(-1, 0);
+  if (edge('r', cur[15] || lx > .6)) go(1, 0);
+  if (edge('u', cur[12] || ly < -.6)) go(0, -1);
+  if (edge('d', cur[13] || ly > .6)) go(0, 1);
   ACT.sel = clamp(ACT.sel, 0, n - 1); if (ACT.sel !== s0) hudT = 1;
   const it = ACT.items[ACT.sel];
   if (it.tank) PADB.tank = cur[0] && PADB.aRel; else if (pr(0) && PADB.aRel && it.fn) { it.fn(); hudT = 1; }
@@ -2237,7 +2241,7 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
-  if (/^Digit[1-9]$/.test(e.code) && ACT.show && running && !MAP.open && !GAR.open) { const it = ACT.items[+e.code[5] - 1]; if (it) { if (it.tank) ACT.kt = e.code; else if (it.fn) it.fn(); hudT = 1; } }
+  if (/^Digit[1-9]$/.test(e.code) && ACT.show && running && !MAP.open && !GAR.open) { const it = ACT.items.filter(q => !q.row)[+e.code[5] - 1]; if (it) { if (it.tank) ACT.kt = e.code; else if (it.fn) it.fn(); hudT = 1; } }
   if (!$('info').hidden) { if (e.code === 'Escape') openInfo(false); return; }
   if (e.code === 'KeyR' && ADM.on && !st.crashed && !FAT.mode) resetNear();
   if (e.code === 'Home') resetCam();
@@ -2310,7 +2314,7 @@ for (const [id, k] of [['bIgn', 'ign'], ['bLights', 'lt'], ['bHorn', 'horn'], ['
 for (const b of document.querySelectorAll('#blk button')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = +b.dataset.b; if (d) setBlink(d); else toggleHazard(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v67', GAME_SEMVER = '0.25.5';
+const GAME_VER = 'v68', GAME_SEMVER = '0.25.6';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2524,6 +2528,15 @@ $('bEngine').addEventListener('click', () => toggleEngine());
 /* ===== ekran motocykla (v50): powiadomienia, przyciski akcji zamiast mapy, kontrolki jako ikonki ===== */
 const NOTES = { list: [], flash: 0 };
 const ACT = { show: false, msg: '', items: [], sel: 0, peek: false, kt: '' };
+/* rząd skrótów pod mapą / przyciskami (v68): Duża mapa | Zlecenia | Ustawienia – widoczny na postoju, w jeździe płynnie zjeżdża w dół */
+const ROW = { k: 0, on: false, e: 0 };
+const ROW_ITEMS = [{ t: 'Duża mapa', ic: 'map', row: true, fn: () => openMap(true) }, { t: 'Zlecenia', ic: 'list', row: true, fn: () => openMap(true, 'jobs') }, { t: 'Ustawienia', ic: 'gear', row: true, fn: () => openMap(true, 'set') }];
+function rowTick(dt) {
+  const v = Math.abs(st.v), ok = running && !st.crashed && !FAT.mode;
+  if (!ok || v > 1.4) ROW.on = false; else if (v < .5) ROW.on = true;
+  const k0 = ROW.k; ROW.k = clamp(ROW.k + (ROW.on ? 1 : -1) * dt / .35, 0, 1);
+  ROW.e = ROW.k * ROW.k * (3 - 2 * ROW.k); return ROW.k !== k0;
+}
 let DH = [], fpvTank = false; /* obszary dotyku na ekranie motocykla (współrzędne płótna 1024×448) */
 function noteKind(t) {
   const lv = /💥|Zderzenie|czerwonym|STOP|rozbity|przepadł|Spóźnienie|zgasł|Brak pieniędzy|pusty|Zasypiasz|zaśniesz|nieudana|Brak paliwa/.test(t) ? 'red'
@@ -2572,6 +2585,9 @@ const ICO = Object.fromEntries(Object.entries({
   power: 'M7 6a7.75 7.75 0 1 0 10 0M12 4v8',
   map: 'M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13',
   grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  exit: 'M10 8.5V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-2.5M15 12H3M6.5 8.5L3 12l3.5 3.5',
+  gear: 'M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.4 1.8 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.8 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 0 0-2.5-1c-1.6.9-3.3-.9-2.4-2.4a1.7 1.7 0 0 0-1.1-2.6c-1.8-.4-1.8-3 0-3.4a1.7 1.7 0 0 0 1.1-2.5c-.9-1.6.8-3.3 2.4-2.4a1.7 1.7 0 0 0 2.5-1.1zM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+  list: 'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 3h6v4H9zM9 12h.01M13 12h2M9 16h.01M13 16h2',
   warn: 'M12 3.5L2.5 20h19zM12 10v4.5M12 17.2v.01',
   traffic: 'M8 2.5h8v19H8zM12 7v.01M12 12v.01M12 17v.01',
   flag: 'M5 21V4M5 4h12l-2.5 4.5L17 13H5',
@@ -2619,13 +2635,13 @@ function wrapLines(g, t, w, max) {
 const ACT_DEF = [['bTank', 'pump'], ['bJob', 'pkg'], ['bRepair', 'wrench'], ['bCoffee', 'cup'], ['bMotel', 'bed'], ['bNap', 'moon']];
 function actItems() {
   if (!ACT.show) return [];
-  if (ACT.peek) return [{ t: 'Akcje', ic: 'grid', fn: () => { ACT.peek = false; } }];
+  if (ACT.peek) return [{ t: 'Akcje', ic: 'grid', fn: () => { ACT.peek = false; } }, ...ROW_ITEMS];
   const L = [];
   for (const [id, ic] of ACT_DEF) { const b = $(id); if (!b || b.hidden) continue;
     const pr = id === 'bCoffee' ? zl(CFG.coffee) : id === 'bMotel' ? zl(CFG.motel) : id === 'bTank' ? (st.added > .05 ? '+' + (st.added * FUEL.price).toFixed(2).replace('.', ',') + ' zł' : FUEL.price.toFixed(2).replace('.', ',') + ' zł/l') : '';
     L.push({ t: id === 'bTank' ? 'Tankuj (trzymaj)' : b.textContent, ic, pr, on: id === 'bEngine' && st.engine, tank: id === 'bTank', fn: id === 'bTank' ? null : () => b.click() }); }
-  L.push({ t: 'Mapa', ic: 'map', fn: () => { ACT.peek = true; } });
-  return L;
+  L.push({ t: 'Wyjdź', ic: 'exit', fn: () => { ACT.peek = true; } });
+  return L.concat(ROW_ITEMS);
 }
 function drawDash() {
   const g = dctx, F = w => w + ' "Barlow Condensed", system-ui, sans-serif', W_ = 1024, H_ = 448, now = performance.now();
@@ -2671,12 +2687,13 @@ function drawDash() {
   ACT.items = actItems(); if (ACT.sel >= ACT.items.length) ACT.sel = Math.max(0, ACT.items.length - 1);
   g.save(); rrect(g, mx, my, mw, mh, 14); g.clip(); g.translate(mx, my);
   const reg = (x, y, w, h, fn, tank) => DH.push({ x: mx + x, y: my + y, w, h, fn, tank });
+  const RH = 72, rowY = mh - RH * ROW.e, ah = rowY, padSel = i => PADB.act && i === ACT.sel && document.body.classList.contains('padUI');
   if (ACT.show && !ACT.peek) {
     g.fillStyle = '#141c20'; g.fillRect(0, 0, mw, mh);
-    const top = 8, its = ACT.items, n = its.length, rows = Math.ceil(n / 2), gap = 8, bh = (mh - top - 8 - gap * (rows - 1)) / rows, bw = (mw - 16 - gap) / 2;
+    const top = 8, its = ACT.items.filter(q => !q.row), n = its.length, rows = Math.ceil(n / 2), gap = 8, bh = (ah - top - 8 - gap * (rows - 1)) / rows, bw = (mw - 16 - gap) / 2;
     its.forEach((it, i) => {
       const span = i === n - 1 && n % 2, x = 8 + (i % 2) * (bw + gap), y = top + Math.floor(i / 2) * (bh + gap), w = span ? mw - 16 : bw;
-      const hold = it.tank && st.tankHold, sel = PADB.act && i === ACT.sel && document.body.classList.contains('padUI');
+      const hold = it.tank && st.tankHold, sel = padSel(i); it.cx = x + w / 2; it.cy = y + bh / 2;
       g.fillStyle = hold ? '#4a5a62' : '#222d33'; rrect(g, x, y, w, bh, 12); g.fill();
       g.strokeStyle = sel ? '#fff' : 'rgba(255,255,255,.14)'; g.lineWidth = sel ? 5 : 2; rrect(g, x + g.lineWidth / 2, y + g.lineWidth / 2, w - g.lineWidth, bh - g.lineWidth, 11); g.stroke();
       const isz = Math.min(64, bh * (it.pr ? .46 : .62)), iy = it.pr ? y + bh / 2 - Math.min(18, bh * .17) : y + bh / 2;
@@ -2685,8 +2702,8 @@ function drawDash() {
       reg(x, y, w, bh, it.fn, it.tank);
     });
   } else {
-    reg(0, 0, mw, mh, () => openMap(true));
-    paintMini(g, mw, mh, 4, 2);
+    reg(0, 0, mw, ah, () => openMap(true));
+    paintMini(g, mw, ah, 4, 2);
     /* nawigacja: strzałka i następny manewr */
     let navH = 0;
     if (!$('navArrow').closest('#navb').hidden) {
@@ -2695,13 +2712,23 @@ function drawDash() {
       turnArrow(g, 36, 31, 50, k, k === 'U' ? '#f5c542' : '#7fb6ff');
       const nt = $('navTxt').textContent; let fs = 28; for (; fs > 20; fs--) { g.font = F('700 ' + fs + 'px'); if (g.measureText(nt).width <= mw - 82) break; } g.fillStyle = '#eaf6ff'; g.textAlign = 'left'; g.fillText(wrapLines(g, nt, mw - 82, 1)[0] || '', 70, 41);
     }
-    if (ACT.show) { g.fillStyle = 'rgba(16,22,20,.88)'; rrect(g, mw - 70, navH + 8, 62, 56, 10); g.fill(); g.strokeStyle = PADB.act && document.body.classList.contains('padUI') ? '#fff' : 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.stroke(); icon(g, mw - 39, navH + 36, 34, '#eaf2f5', 'grid'); reg(mw - 70, navH + 8, 62, 56, () => { ACT.peek = false; }); }
+    if (ACT.show) { const it0 = ACT.items[0]; if (it0) { it0.cx = mw - 39; it0.cy = navH + 36; } g.fillStyle = 'rgba(16,22,20,.88)'; rrect(g, mw - 70, navH + 8, 62, 56, 10); g.fill(); g.strokeStyle = padSel(0) ? '#fff' : 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.stroke(); icon(g, mw - 39, navH + 36, 34, '#eaf2f5', 'grid'); reg(mw - 70, navH + 8, 62, 56, () => { ACT.peek = false; }); }
     /* zlecenie (dotknięcie – aplikacja Zlecenia), stacja i nazwa drogi */
     { const jl = jobLine(false), E = { '📦': 'pkg', '🏠': 'house', '🥚': 'egg', '⏱': 'watch' }, em = (jl.text.match(/\p{Extended_Pictographic}/u) || [])[0];
-      const t = jl.text.replace(/\p{Extended_Pictographic}\uFE0F?\s?/gu, '').trim(), [x0, w] = chip(g, F, 8, mh - 100, 44, E[em] || 'pkg', t, jl.alert ? 'rgba(170,40,28,.92)' : JOBS.list.length ? 'rgba(30,104,58,.92)' : 'rgba(16,22,20,.85)', '#fff', false, mw - 16);
-      reg(x0, mh - 100, w, 44, () => openMap(true, 'jobs')); }
-    { const rn = curRoad(), [rx] = chip(g, F, mw - 8, mh - 50, 42, null, rn, 'rgba(16,22,20,.85)', '#fff', true, mw / 2);
-      const sd = nextStation(); if (sd != null) chip(g, F, 8, mh - 50, 42, 'pump', sd < 950 ? Math.max(0, Math.round(sd / 10) * 10) + ' m' : (sd / 1000).toFixed(1) + ' km', 'rgba(16,22,20,.85)', '#eaf2f5', false, rx - 16); }
+      const t = jl.text.replace(/\p{Extended_Pictographic}\uFE0F?\s?/gu, '').trim(), [x0, w] = chip(g, F, 8, ah - 100, 44, E[em] || 'pkg', t, jl.alert ? 'rgba(170,40,28,.92)' : JOBS.list.length ? 'rgba(30,104,58,.92)' : 'rgba(16,22,20,.85)', '#fff', false, mw - 16);
+      reg(x0, ah - 100, w, 44, () => openMap(true, 'jobs')); }
+    { const rn = curRoad(), [rx] = chip(g, F, mw - 8, ah - 50, 42, null, rn, 'rgba(16,22,20,.85)', '#fff', true, mw / 2);
+      const sd = nextStation(); if (sd != null) chip(g, F, 8, ah - 50, 42, 'pump', sd < 950 ? Math.max(0, Math.round(sd / 10) * 10) + ' m' : (sd / 1000).toFixed(1) + ' km', 'rgba(16,22,20,.85)', '#eaf2f5', false, rx - 16); }
+  }
+  /* rząd skrótów: Duża mapa | Zlecenia | Ustawienia (niebieskawy – inny niż przyciski akcji) */
+  if (ROW.e > .005) {
+    g.fillStyle = '#141c20'; g.fillRect(0, rowY, mw, mh - rowY);
+    const gap = 8, bw = (mw - 16 - gap * 2) / 3, by = rowY + 8;
+    ROW_ITEMS.forEach((it, j) => { const x = 8 + j * (bw + gap), i = ACT.items.indexOf(it), sel = i >= 0 && padSel(i);
+      g.fillStyle = '#1a2b3c'; rrect(g, x, by, bw, 56, 10); g.fill();
+      g.strokeStyle = sel ? '#fff' : 'rgba(127,182,255,.35)'; g.lineWidth = sel ? 5 : 2; rrect(g, x + g.lineWidth / 2, by + g.lineWidth / 2, bw - g.lineWidth, 56 - g.lineWidth, 9); g.stroke();
+      icon(g, x + bw / 2, by + 28, 36, '#a9cdff', it.ic, 2);
+      it.cx = x + bw / 2; it.cy = by + 28; if (ROW.e > .5) reg(x, by, bw, 56, it.fn); });
   }
   g.restore(); g.textBaseline = 'alphabetic';
   /* powiadomienia (jak w telefonie): na całą szerokość pod paskiem statusu, najnowsze na górze, najwyżej 2 */
@@ -2755,11 +2782,16 @@ function TH(id, down, now, ms, tap, h1, h0) {
   else if (down && s.d && !s.h && now - s.t > ms) { s.h = true; if (h1) h1(); }
   else if (!down && s.d) { s.d = false; if (s.h) { if (h0) h0(); } else if (tap) tap(); }
 }
+/* wibracja przy kręceniu rozrusznikiem (v68): telefon i pad, w rytm „chrupnięć” – słychać i czuć, że coś się dzieje */
+function crankBuzz() {
+  try { navigator.vibrate && navigator.vibrate(45); } catch (_) {}
+  try { const p = getPad(), h = p && p.vibrationActuator; if (h && h.playEffect) h.playEffect('dual-rumble', { duration: 70, strongMagnitude: .45, weakMagnitude: .25 }).catch(() => {}); } catch (_) {}
+}
 function chug() {
   if (!actx || !soundOn || actx.state !== 'running') return;
   try { const t0 = actx.currentTime, o = actx.createOscillator(), g = actx.createGain(), f = actx.createBiquadFilter();
     o.type = 'sawtooth'; o.frequency.value = 48 + Math.random() * 14; f.type = 'lowpass'; f.frequency.value = 420;
-    g.gain.setValueAtTime(.09, t0); g.gain.exponentialRampToValueAtTime(.0005, t0 + .1); o.connect(f); f.connect(g); g.connect(master || actx.destination); o.start(t0); o.stop(t0 + .11); } catch (_) {}
+    g.gain.setValueAtTime(.15, t0); g.gain.exponentialRampToValueAtTime(.0005, t0 + .1); o.connect(f); f.connect(g); g.connect(master || actx.destination); o.start(t0); o.stop(t0 + .11); } catch (_) {}
 }
 function hornSound(on) {
   if (!actx) return;
@@ -2797,7 +2829,7 @@ function ctrlTick(dt, now) {
   ENG.was = want;
   ENG.cranking = want && !st.engine && ENG.run && st.fuel > 0;
   if (ENG.cranking) {
-    ENG.crank += dt; ENG.chugT -= dt; if (ENG.chugT <= 0) { ENG.chugT = .11; chug(); }
+    ENG.crank += dt; ENG.chugT -= dt; if (ENG.chugT <= 0) { ENG.chugT = .11; chug(); crankBuzz(); }
     if (ENG.crank >= ENG.need) { ENG.crank = 0; ENG.need = .6 + Math.random() * .4; if (Math.random() < startP()) { st.engine = true; st.rpm = 0; st.dry = false; hudT = 1; } }
   } else { ENG.crank = 0; ENG.need = .8; }
   hornSound(held('horn') && !MAP.open && !GAR.open);
@@ -3024,7 +3056,8 @@ function updateHud(dt) {
   }
   { const sh = showAct && Math.abs(st.v) < .5; if (sh && !ACT.show) { ACT.sel = 0; hudT = 1; } ACT.show = sh; if (!sh) ACT.peek = false; ACT.msg = $('actMsg').textContent; }
   hintT -= dt;
-  hudT += dt; if (hudT < .1) return; hudT = 0;
+  const rowAnim = rowTick(dt);
+  hudT += dt; if (hudT < (rowAnim ? 0 : .1)) return; hudT = 0;
   if (FAT.mode) renderRest();
   { const fb = $('fatb'); fb.style.width = (FAT.v * 100) + '%'; fb.style.background = fatCol(FAT.v); $('fatP').textContent = pct(FAT.v); }
   if (renderer.xr.isPresenting) drawPanel();
