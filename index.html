@@ -195,7 +195,8 @@ body.touch #spd{font-size:40px}
       <div class="grp"><label>Nawigacja GPS (minimapa)</label>
       <div class="seg"><button id="gpsColor" class="on">Kolorowa</button><button id="gpsDark">Przezroczysta – tylko drogi</button></div>
       <label>Widok</label>
-      <div class="seg"><button id="vEyes" class="on">Z oczu</button><button id="vBack">Zza motocykla</button></div></div>
+      <div class="seg"><button id="vEyes">Z oczu</button><button id="vBack">Zza motocykla</button></div>
+      <label class="chk"><input type="checkbox" id="afcChk"> Na postoju patrz na ekran motocykla (autofocus, widok z oczu)</label></div>
       <div class="grp"><label>Powiadomienia na ekranie motocykla</label>
       <label class="mgrow">Zwykłe <input type="range" id="noteN" min="1" max="20" step="1"> <b id="noteNV"></b></label>
       <label class="mgrow">Ważne (czerwone) <input type="range" id="noteR" min="1" max="20" step="1"> <b id="noteRV"></b></label></div>
@@ -295,7 +296,7 @@ body.touch #spd{font-size:40px}
   </div>
 </div>
 </div></div></div>
-<div id="act" class="glass" hidden><div id="actMsg"></div><div class="arow"><button id="bTank" hidden>Tankuj (trzymaj)</button><button id="bRepair" hidden>Serwis</button><button id="bCoffee" hidden>Kawa</button><button id="bMotel" hidden>Motel</button><button id="bNap" hidden>Drzemka</button><button id="bJob" hidden>Odbierz</button><button id="bEngine">Uruchom silnik</button></div></div>
+<div id="act" class="glass" hidden><div id="actMsg"></div><div class="arow"><button id="bTank" hidden>Tankuj (trzymaj)</button><button id="bRepair" hidden>Serwis</button><button id="bCoffee" hidden>Kawa</button><button id="bMotel" hidden>Motel</button><button id="bNap" hidden>Drzemka</button><button id="bTow" hidden>Pomoc drogowa</button><button id="bJob" hidden>Odbierz</button><button id="bEngine">Uruchom silnik</button></div></div>
 
 <style>
 body.touch #miniw .nt{display:none}
@@ -462,7 +463,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
     </div>
     <div id="infoCtl" hidden>
       <h2 class="ih">Klawiatura i mysz</h2>
-      <p>W / ↑ – gaz, S / ↓ – hamulec (na postoju przytrzymaj – wsteczny), spacja – pełny hamulec<br>Shift – szybka jazda (bez Shift maks. 90 km/h; tryb w Ustawieniach)<br>A / D / ← / → – skręt, Z / X – kierunkowskazy<br>E (przytrzymaj) – rozrusznik, K – wyłącznik STOP, T – tankowanie (przy zgaszonym silniku)<br>L – światła wł./wył., B – drogowe / mijania, Q (przytrzymaj) – mignięcie drogowymi (PASS)<br>C – światła awaryjne, H – klakson, V – widok, Home – reset kamery<br>1–9 – przyciski na ekranie motocykla na postoju (tankowanie: przytrzymaj)<br>M – mapa, J – zlecenia, P – ustawienia, <span class="adm-only">R – na drogę (narzędzia administracyjne), </span>F – pełny ekran, Esc – zamknij<br>Mysz: przeciągnij – rozglądanie, kółko – zoom</p>
+      <p>W / ↑ – gaz, S / ↓ – hamulec (na postoju przytrzymaj – cofanie, wolno jak pchanie nogami), spacja – pełny hamulec<br>Przy zgaszonym silniku W / ↑ pcha motocykl (np. z pustym bakiem do stacji)<br>Shift – szybka jazda (bez Shift maks. 90 km/h; tryb w Ustawieniach)<br>A / D / ← / → – skręt, Z / X – kierunkowskazy<br>E (przytrzymaj) – rozrusznik, K – wyłącznik STOP, T – tankowanie (przy zgaszonym silniku)<br>L – światła wł./wył., B – drogowe / mijania, Q (przytrzymaj) – mignięcie drogowymi (PASS)<br>C – światła awaryjne, H – klakson, V – widok, Home – reset kamery<br>1–9 – przyciski na ekranie motocykla na postoju (tankowanie: przytrzymaj)<br>M – mapa, J – zlecenia, P – ustawienia, <span class="adm-only">R – na drogę (narzędzia administracyjne), </span>F – pełny ekran, Esc – zamknij<br>Mysz: przeciągnij – rozglądanie, kółko – zoom</p>
       <h2 class="ih">Pad (Xbox)</h2>
       <p>RT – gaz, LT – hamulec, lewa gałka – skręt, prawa gałka – rozglądanie<br>Y – zapłon: kliknij – ON / OFF, przytrzymaj przy ON – rozrusznik (przy OFF nic), przytrzymaj przy pracującym silniku – OFF<br>X – kliknij: światła wł./wył. (z drogowych – mijania), przytrzymaj: mijania → drogowe, drogowe → wył.<br>Krzyżak ▲ – mignięcie drogowymi (PASS), ▼ – awaryjne, ◀ ▶ – kierunkowskazy, LB – klakson<br>View – mapa, Menu – zlecenia, A – przyciski na postoju (tankowanie: przytrzymaj A)<br>RS – widok, LS – reset kamery, RB – szybka jazda (gdy włączona opcja)<br>W menu: krzyżak – wybór, A – naciśnij, B – wróć, LB / RB – zakładki<br>Pola z wartością (suwak, lista, liczba): A – edycja (zielona ramka), ◀ ▶ – zmiana, A albo B – koniec edycji</p>
       <h2 class="ih">Telefon (poziomo)</h2>
@@ -1590,6 +1591,7 @@ const ground = () => {
   const fx = Math.sin(st.yaw) * .7, fz = Math.cos(st.yaw) * .7, gF = H(st.x + fx, st.z + fz), gR = H(st.x - fx, st.z - fz);
   return { g: (gF + gR) / 2, slope: Math.atan2(gF - gR, 1.4) };
 };
+const PUSH = { fwd: 1, back: -.55, f: 1.6 }; /* v72: pchanie motocykla – prędkość do przodu / do tyłu [m/s], siła [m/s²] (pod stromą górkę nie da rady) */
 function step(dt, thr, brk, steerIn) {
   const G = ground();
   const P = roadAt(st.x, st.z); st.road = P; const pad = stationPad(st.x, st.z); st.pad = pad; st.off = !P.on && !pad;
@@ -1610,10 +1612,12 @@ function step(dt, thr, brk, steerIn) {
   let eng = 0, brD = 0;
   if (!st.air) {
     if (st.engine && thr > .001 && v > -.5) eng = thr * Math.max(0, 8 - .1 * v) * (st.off ? .65 : 1);
-    if (st.engine && reverse && v > -2.5) eng = -3;
+    /* v72: pchanie – przy zgaszonym silniku gaz pcha do przodu (~3,6 km/h), wsteczny zawsze jak pchanie nogami (~2 km/h; trzyma też przed staczaniem się) */
+    if (!st.engine && thr > .02 && v > -.3 && v < PUSH.fwd) eng = Math.min(PUSH.f, (PUSH.fwd - v) * 3) * Math.min(1, thr * 2);
+    if (reverse) eng = clamp((PUSH.back - v) * 3, -PUSH.f, PUSH.f);
     if (!reverse) brD = brk * 12 * eff(DMG.brakes, .3, 50);
     if (v < -.05 && thr > .001) brD += thr * 10; // gaz przy cofaniu najpierw zatrzymuje motocykl, potem rusza do przodu
-    if (eng > 0) eng *= eff(DMG.engine, .35) * eff(DMG.drive, .5);
+    if (eng > 0 && st.engine) eng *= eff(DMG.engine, .35) * eff(DMG.drive, .5);
   }
   const sp = Math.abs(v), k = sstep(2, 10, sp);
   st.steer += (steerIn - st.steer) * Math.min(1, dt * (isTouch ? 9 : 5) * FAT.react);
@@ -1635,10 +1639,10 @@ function step(dt, thr, brk, steerIn) {
   const pkw = 250 * Math.max(0, eng * sc) * Math.max(0, v) / 1000;
   st.lph = st.engine ? .35 + thr * 1.2 + .49 * pkw : 0;
   const fUsed = st.engine ? st.lph / 3600 * dt * FUEL.scale : 0;
-  if (st.engine) { st.fuel -= fUsed; if (st.fuel <= 0) { st.fuel = 0; st.engine = false; st.dry = true; note('Silnik zgasł – skończyło się paliwo! Dotocz się do stacji, jeśli zdążysz.'); } }
+  if (st.engine) { st.fuel -= fUsed; if (st.fuel <= 0) { st.fuel = 0; st.engine = false; st.dry = true; note('Silnik zgasł – skończyło się paliwo! Dopchaj motocykl do stacji albo wezwij pomoc drogową.', 8000); } }
   if (!st.air) { let drive = eng * sc; if (thr > .02 || brk > .02 || sp > 1) drive -= 9.81 * Math.sin(G.slope); v += drive * dt; }
   const rel = v - wAlong; if (sp > .4 || thr > .02) v -= .0012 * rel * Math.abs(rel) * dt;
-  const fric = st.air ? 0 : (st.off ? 1.4 : .15) + (v > 0 && st.engine ? .6 * (1 - thr) : 0) + (v < 0 && !reverse ? 2.5 : 0) + brD * sc;
+  const fric = st.air ? 0 : (st.off ? 1.4 : .15) + (v > 0 && st.engine ? .6 * (1 - thr) : 0) + (!st.engine && sp < 1.5 && thr < .02 && !reverse ? .6 : 0) /* v72: po puszczeniu pchania motocykl szybko staje */ + (v < 0 && !reverse ? 2.5 : 0) + brD * sc;
   const dv = fric * dt; v = Math.abs(v) <= dv ? 0 : v - Math.sign(v) * dv; st.v = v;
   st.yaw -= om * dt; st.velYaw -= om * sc * dt;
   if (over > 0 && Math.abs(st.slip) < .03) st.slipDir = Math.sign(st.steer) || (Math.random() < .5 ? -1 : 1);
@@ -1688,7 +1692,8 @@ function step(dt, thr, brk, steerIn) {
   if (st.pump && !st.engine && st.tankHold && sp < .5 && st.fuel < FUEL.cap) { const a = Math.min(FUEL.rate * dt, FUEL.cap - st.fuel, WALLET.money / FUEL.price); if (a > 1e-4) { st.fuel += a; st.added += a; st.dry = false; WALLET.money -= a * FUEL.price; } else if (!st.broke) { st.broke = true; note('Brak pieniędzy na paliwo.'); } }
   if (!st.tankHold) st.broke = false;
   if (!st.pump) st.added = 0;
-  if (st.fuel <= 0 && sp < .3 && !st.pump) { st.dryT += dt; if (st.dryT > 2.5) crash('Skończyło się paliwo.', false); } else st.dryT = 0;
+  /* v72: pusty bak nie kończy już gry sam – można pchać do stacji albo wezwać pomoc drogową (przycisk na ekranie motocykla) */
+  if (renderer.xr.isPresenting && st.fuel <= 0 && sp < .3 && !st.pump) { st.dryT += dt; if (st.dryT > 2.5) crash('Skończyło się paliwo.', false); } else st.dryT = 0; /* w VR nie ma ekranu z przyciskami – zostaje dawna zasada */
 }
 
 /* ================= pora dnia i pogoda ================= */
@@ -2257,7 +2262,7 @@ function padTick(now) {
     const tp = fpv ? clamp(.26 + ry * .6, -.35, .9) : clamp(.26 + ry * .5, .04, 1.05); camPitch += (tp - camPitch) * k;
     lastCamT = now; PADB.look = true; PADB.back = false;
   } else if (PADB.look) { PADB.look = false; PADB.back = true; lastCamT = now - 1800; }
-  if (PADB.back) { const k = Math.min(1, rdt * 6); camPitch += (.26 - camPitch) * k; camOff *= 1 - k; if (Math.abs(camPitch - .26) < .005 && Math.abs(camOff) < .005) PADB.back = false; }
+  if (PADB.back) { const k = Math.min(1, rdt * 6), tp = typeof AFC === 'object' ? AFC.p : .26; camPitch += (tp - camPitch) * k; camOff *= 1 - k; if (Math.abs(camPitch - tp) < .005 && Math.abs(camOff) < .005) PADB.back = false; }
 }
 /* kierunkowskazy: Z / X albo krzyżak ◀ ▶; drugi raz – wyłącz; gasną same po skręcie */
 const BLINK = { d: 0, yaw0: 0, turned: false, t: 0, ph: false };
@@ -2366,7 +2371,7 @@ for (const [id, k] of [['bIgn', 'ign'], ['bLights', 'lt'], ['bHorn', 'horn'], ['
 for (const b of document.querySelectorAll('#blk button')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = +b.dataset.b; if (d) setBlink(d); else toggleHazard(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v71', GAME_SEMVER = '0.25.9';
+const GAME_VER = 'v72', GAME_SEMVER = '0.26.0';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2495,12 +2500,12 @@ const TUT_DEV = { tel: 'telefon', pc: 'klawiatura i mysz', pad: 'pad' };
 function tutText(i, d) {
   const k = t => '<span class="k">' + t + '</span>', I = n => svgI(n, 'ii'), B = (n, col) => '<span class="ib" style="color:' + col + '">' + svgI(n) + '</span>';
   if (i === 0) return '<h2>Witaj w trasie!</h2><p>Jeździsz motocyklem po kraju i <b>zarabiasz na zleceniach</b> – przewozisz paczki między stacjami paliw i pod domy.</p><p>Pilnuj trzech rzeczy: <b>paliwa</b>, <b>stanu motocykla</b> i <b>swojego zmęczenia</b>. Gra zapisuje się sama i wraca tam, gdzie skończyłeś.</p><p style="opacity:.7">Samouczek zajmie minutę. „Pomiń” wyłącza go na stałe – wrócisz do niego w Ustawieniach → Pomoc → Samouczek.</p>';
-  if (i === 1) return '<h2>Uruchom i wyłącz silnik</h2>' + (d === 'tel'
+  if (i === 1) return '<h2>Uruchom i wyłącz silnik</h2><p style="opacity:.8">Na starcie gry silnik jest zgaszony, a wyłącznik stoi na <b>STOP</b> – najpierw przestaw go na „bieg”.</p>' + (d === 'tel'
     ? '<p>' + B('power', '#fff') + '<b>Dotknij</b> przycisku zapłonu w prawym górnym rogu – przełącza wyłącznik <b>STOP ↔ bieg</b> (czerwony przekreślony = STOP).</p><p>' + B('power', '#f5c542') + 'Przy „bieg” <b>przytrzymaj</b> ten przycisk – kręci rozrusznik (poczujesz wibrację). Trzymaj, aż silnik zaskoczy i ikonka zrobi się <b style="color:#46d27a">zielona</b>.</p><p>' + B('power', '#46d27a') + '<b>Wyłączenie:</b> przytrzymaj ten sam przycisk przy pracującym silniku.</p>'
     : d === 'pad'
     ? '<p>' + k('Y') + ' <b>krótko</b> – wyłącznik <b>STOP ↔ bieg</b>.</p><p>' + k('Y') + ' <b>przytrzymaj</b> przy „bieg” – rozrusznik (pad wibruje). Trzymaj, aż silnik zaskoczy.</p><p><b>Wyłączenie:</b> ' + k('Y') + ' przytrzymaj przy pracującym silniku.</p>'
     : '<p>' + k('K') + ' – wyłącznik <b>STOP ↔ bieg</b>.</p><p>' + k('E') + ' <b>przytrzymaj</b> – rozrusznik. Trzymaj, aż silnik zaskoczy (czerwona kontrolka silnika zgaśnie).</p><p><b>Wyłączenie:</b> ' + k('K') + ' przy pracującym silniku. W widoku z oczu możesz też klikać przełączniki na prawej manetce.</p>')
-    + '<p style="opacity:.75">Zniszczony silnik i mróz – silnik odpala gorzej, trzymaj rozrusznik dłużej. Tankować można tylko przy zgaszonym silniku.</p>';
+    + '<p style="opacity:.75">Zniszczony silnik i mróz – silnik odpala gorzej, trzymaj rozrusznik dłużej. Tankować można tylko przy zgaszonym silniku. Przy zgaszonym silniku gaz i wsteczny <b>pchają motocykl</b> (powoli, np. gdy skończy się paliwo).</p>';
   if (i === 2) return '<h2>Jazda</h2>' + (d === 'tel'
     ? '<p>Prawy kciuk – suwaki <b>Gaz</b> i <b>Hamulec</b> (Max = 100%). Lewy kciuk – <b>pad skrętu</b> (albo przechylanie telefonu – Ustawienia).</p><p>Nad padem skrętu <b>◀ ⚠ ▶</b> – kierunkowskazy i awaryjne. W prawym górnym rogu: klakson, zapłon, <b>światła</b> (dotknij – wł./wył., przytrzymaj – drogowe) i mignięcie drogowymi.</p>'
     : d === 'pad'
@@ -2701,7 +2706,7 @@ function toggleEngine() {
   if (st.fuel <= 0) { note('Bak jest pusty – zatankuj, żeby uruchomić silnik.'); return; }
   st.engine = true; st.rpm = 0; st.dry = false;
 }
-let tankTouch = false, hintT = 0;
+let tankTouch = false, hintT = 0, pushHint = false;
 { const b = $('bTank'), on = e => { e.preventDefault(); tankTouch = true; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (_) {} }, off = () => { tankTouch = false; b.classList.remove('on'); };
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off); }
 $('bEngine').addEventListener('click', () => toggleEngine());
@@ -2781,7 +2786,8 @@ const ICO_S = {
   screen: 'M3 5h18v11H3zM8 20h8M12 16v4',
   bike: 'M2 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M16 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 17l4-7h5l5 7M9 10l-2-3H5M14 10l1-3h3',
   user: 'M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2',
-  dice: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01'
+  dice: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01',
+  tow: 'M2 16V8h11v8M13 10.5h4.5L21 14v2h-8M4 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M15 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M8 16h7'
 };
 const ICO = Object.fromEntries(Object.entries(ICO_S).map(([k, v]) => [k, new Path2D(v)]));
 /* ikonki w HTML (v69): <svg> z tych samych ścieżek co na ekranie motocykla */
@@ -2834,13 +2840,13 @@ function wrapLines(g, t, w, max) {
   if (out.length > max) { out.length = max; let l = out[max - 1]; while (g.measureText(l + '…').width > w && l.length > 2) l = l.slice(0, -1); out[max - 1] = l + '…'; }
   return out;
 }
-const ACT_DEF = [['bTank', 'pump'], ['bJob', 'pkg'], ['bRepair', 'wrench'], ['bCoffee', 'cup'], ['bMotel', 'bed'], ['bNap', 'moon']];
+const ACT_DEF = [['bTank', 'pump'], ['bJob', 'pkg'], ['bRepair', 'wrench'], ['bCoffee', 'cup'], ['bMotel', 'bed'], ['bNap', 'moon'], ['bTow', 'tow']];
 function actItems() {
   if (!ACT.show) return [];
   if (ACT.peek) return [{ t: 'Akcje', ic: 'grid', fn: () => { ACT.peek = false; } }, ...ROW_ITEMS];
   const L = [];
   for (const [id, ic] of ACT_DEF) { const b = $(id); if (!b || b.hidden) continue;
-    const pr = id === 'bCoffee' ? zl(CFG.coffee) : id === 'bMotel' ? zl(CFG.motel) : id === 'bTank' ? (st.added > .05 ? '+' + (st.added * FUEL.price).toFixed(2).replace('.', ',') + ' zł' : FUEL.price.toFixed(2).replace('.', ',') + ' zł/l') : '';
+    const pr = id === 'bTow' ? zl(Math.round(CFG.hospital * .4)) : id === 'bCoffee' ? zl(CFG.coffee) : id === 'bMotel' ? zl(CFG.motel) : id === 'bTank' ? (st.added > .05 ? '+' + (st.added * FUEL.price).toFixed(2).replace('.', ',') + ' zł' : FUEL.price.toFixed(2).replace('.', ',') + ' zł/l') : '';
     L.push({ t: id === 'bTank' ? 'Tankuj (trzymaj)' : b.textContent, ic, pr, on: id === 'bEngine' && st.engine, tank: id === 'bTank', fn: id === 'bTank' ? null : () => b.click() }); }
   L.push({ t: 'Wyjdź', ic: 'exit', fn: () => { ACT.peek = true; } });
   return L.concat(ROW_ITEMS);
@@ -2950,7 +2956,7 @@ function drawDash() {
   dtex.needsUpdate = true;
 }
 /* ===== manetki kierownicy (0.24.0): ENGINE STOP, rozrusznik, światła, drogowe, PASS, kierunkowskazy, awaryjne, klakson ===== */
-const ENG = { run: true, crank: 0, need: .8, cranking: false, was: false, chugT: 0 };   /* run = przełącznik ENGINE STOP w pozycji „bieg” */
+const ENG = { run: false, crank: 0, need: .8, cranking: false, was: false, chugT: 0 };   /* run = przełącznik ENGINE STOP w pozycji „bieg” */
 const LIGHT = { hi: false, flashT: 0 };
 const HOLD = { crank: {}, pass: {}, horn: {} };
 const held = k => { for (const s in HOLD[k]) if (HOLD[k][s]) return true; return false; };
@@ -3212,9 +3218,19 @@ function perfFrame(now) {
     'przebudowa świata ' + f0(PERF.rb) + ' ms w ' + (PERF.rbF || 1) + ' kl. (najdł. ' + f0(PERF.rbMx || PERF.rb) + ' ms) · ' + PERF.rbN + '×';
 }
 function perfSeg() { const t = PERF.segT > 0 ? ' · FPS śr. ' + f0(PERF.segN * 1000 / PERF.segT) + ', min ' + (PERF.segMin < 1e9 ? f0(PERF.segMin) : '–') : ''; PERF.segN = PERF.segT = 0; PERF.segMin = 1e9; return t; }
+/* v72: autofocus – na postoju (widok z oczu) wzrok sam przechodzi na ekran motocykla po ~1,2 s; po rozglądaniu wraca na ekran, przy ruszeniu od razu na drogę */
+const AFC = { on: true, t: 0, p: .26, fp: .8 }, AFV = new THREE.Vector3();
+function afcTick(dt) {
+  const sp = Math.abs(st.v), ok = AFC.on && fpv && running && !st.crashed && !FAT.mode;
+  if (ok && sp < .3) AFC.t += dt; else if (!ok || sp > .45) AFC.t = 0;
+  if (ok) { dash.getWorldPosition(AFV); const dx = AFV.x - camera.position.x, dz = AFV.z - camera.position.z, rx = Math.atan2(AFV.y - camera.position.y, Math.hypot(dx, dz));
+    AFC.fp = clamp(.26 + (st.pitch * .8 - .17 - rx) / .8, .5, 1.1); }
+  AFC.p = ok && AFC.t > 1.2 ? AFC.fp : .26;
+}
 function updateCamera(dt) {
   if (renderer.xr.isPresenting) { updateVRCam(); return; }
-  if (dragId === null && performance.now() - lastCamT > 1800) { const k = Math.exp(-dt * 1.8); camOff *= k; if (!PADB.look) camPitch = .26 + (camPitch - .26) * k; }
+  afcTick(dt);
+  if (dragId === null && performance.now() - lastCamT > 1800) { const fo = AFC.p > .26, k = Math.exp(-dt * (fo ? 3.5 : camPitch > .45 && Math.abs(st.v) > .45 ? 4 : 1.8)); camOff *= k; if (!PADB.look) camPitch = AFC.p + (camPitch - AFC.p) * k; }
   const sp = Math.abs(st.v), shake = st.rumble ? .006 : st.off && !st.air ? Math.min(.05, sp * .002) : 0;
   if (fpv && !st.crashed) {
     bike.updateMatrixWorld(true);
@@ -3247,9 +3263,9 @@ function updateHud(dt) {
   if (showAct) {
     const shop = atPad && !atPump, stopped = Math.abs(st.v) < .5;
     $('actMsg').textContent = atPump ? (st.engine ? 'Dystrybutor – wyłącz silnik, żeby zatankować' : 'Bak ' + st.fuel.toFixed(1) + ' / ' + FUEL.cap + ' l' + (st.added > .05 ? ' · +' + st.added.toFixed(1) + ' l · ' + (st.added * FUEL.price).toFixed(2).replace('.', ',') + ' zł' : '') + (st.fuel >= FUEL.cap - .01 ? ' · pełny' : ''))
-      : atPad ? 'Stacja – serwis, kawa, motel' : jh.length ? 'Cel zlecenia: ' + (jh[0].act === 'pick' ? jh[0].j.from.name : jh[0].j.to.name) : st.fuel <= 0 ? 'Brak paliwa – dotocz się do stacji' : 'Postój – silnik wyłączony';
+      : atPad ? 'Stacja – serwis, kawa, motel' : jh.length ? 'Cel zlecenia: ' + (jh[0].act === 'pick' ? jh[0].j.from.name : jh[0].j.to.name) : st.fuel <= 0 ? 'Brak paliwa – dopchaj do stacji albo wezwij pomoc' : 'Postój – silnik wyłączony';
     $('bRepair').hidden = !atPad; $('bEngine').hidden = atPad && !atPump && st.engine;
-    $('bCoffee').hidden = $('bMotel').hidden = !shop; $('bNap').hidden = atPad || st.engine || !stopped;
+    $('bCoffee').hidden = $('bMotel').hidden = !shop; $('bNap').hidden = atPad || st.engine || !stopped; $('bTow').hidden = st.fuel > 0 || !stopped || !!st.pump; /* v72 */
     $('bCoffee').textContent = 'Kawa ' + zl(CFG.coffee); $('bMotel').textContent = 'Motel ' + zl(CFG.motel);
     $('bTank').hidden = !atPump;
     $('bJob').hidden = !jh.length;
@@ -3674,6 +3690,7 @@ $('restUp').addEventListener('click', () => { if (FAT.mode === 'coffee') { FAT.m
 $('bCoffee').addEventListener('click', () => startRest('coffee'));
 $('bMotel').addEventListener('click', () => startRest('bed'));
 $('bNap').addEventListener('click', () => startRest('nap'));
+$('bTow').addEventListener('click', () => { if (running && !st.crashed && st.fuel <= 0 && !st.pump) crash('Skończyło się paliwo – wezwana pomoc drogowa.', false); }); /* v72: holowanie zamiast automatycznego końca gry */
 document.querySelectorAll('#fatTest button').forEach(b => b.addEventListener('click', () => { if (FAT.pre == null) FAT.pre = FAT.v; FAT.v = +b.dataset.v; FAT.warn = 0; while (FAT.warn < 4 && FAT.v >= FAT_L[FAT.warn]) FAT.warn++; note('Zmęczenie ustawione na ' + pct(FAT.v) + ' (test).', 2000); fatSel(); }));
 
 /* ================= zapis gry: autozapis, 4 osobne gry ================= */
@@ -3716,7 +3733,7 @@ function applySnap(d) {
   const yaw = num(d.yaw, 0);
   Object.assign(st, { x: num(d.x, 0), z: num(d.z, START_Z), yaw, velYaw: yaw, v: 0, vy: 0, lean: 0, steer: 0, air: false, susp: 0, suspV: 0, slip: 0, over: 0, latV: 0, crashed: false, crashT: 0,
     odo: num(d.odo, 0, 0), driveT: num(d.driveT, 0, 0), maxV: num(d.maxV, 0, 0), fuel: num(d.fuel, FUEL.start, 0, FUEL.cap), lpm: num(d.lpm, 0, 0, 1) || 0, engine: false, dry: false, dryT: 0, added: 0, rpm: 0, revT: 0, warned: false });
-  st.y = st.lastG = H(st.x, st.z);
+  st.y = st.lastG = H(st.x, st.z); ENG.run = false; /* v72: wznowienie – wyłącznik na STOP */
   for (const p of PARTS) DMG[p.id] = num(d.dmg && d.dmg[p.id], 100, 0, 100);
   WALLET.money = num(d.money, WALLET.start, 0); WALLET.acc = 0;
   if (CAL.mode !== 'server') W.time = num(d.time, 16.9, 0, 24) % 24;
@@ -3813,7 +3830,7 @@ $('goLoad').addEventListener('click', () => { startRide(); openMap(true, 'save')
 function restart() {
   vehicles.length = 0; used.fill(0); nav.route = nav.target = null;
   if (!placeAtStation(0, START_Z)) placeOnRoad(0, 0, START_Z, 1);
-  st.odo = 0; st.driveT = 0; st.maxV = 0; st.fuel = FUEL.start; st.lpm = 0; st.engine = false; ENG.run = true; NICK.v = ''; /* v71: nowa gra – silnik wyłączony, jak przy wznowieniu */ st.dry = false; st.dryT = 0; st.added = 0; st.rpm = 0; PARTS.forEach(p => { DMG[p.id] = 100; }); WALLET.money = WALLET.start; WALLET.acc = 0;
+  st.odo = 0; st.driveT = 0; st.maxV = 0; st.fuel = FUEL.start; st.lpm = 0; st.engine = false; ENG.run = false; NICK.v = ''; /* v72: nowa gra – silnik wyłączony i wyłącznik na STOP */ st.dry = false; st.dryT = 0; st.added = 0; st.rpm = 0; PARTS.forEach(p => { DMG[p.id] = 100; }); WALLET.money = WALLET.start; WALLET.acc = 0;
   Object.assign(FAT, { v: 0, pre: null, mode: null, coffees: 0, warn: 0, blink: 0, ms: 0 }); $('rest').hidden = true; st.crashed = false;
   jobsLoad(null, 0);
   resetCam(); camInit = false; $('over').hidden = true;
@@ -3850,7 +3867,7 @@ $('rvGo').addEventListener('click', () => {
   WALLET.money -= cost; PARTS.forEach(p => { if (p.crit) DMG[p.id] = Math.max(DMG[p.id], X); });
   vehicles.length = 0; used.fill(0); nav.route = nav.target = null;
   if (!placeAtStation(st.x, st.z)) { st.crashed = false; resetNear(); }
-  st.dry = false; st.dryT = 0; st.rpm = 0; st.engine = false; ENG.run = true; /* v71: start przy dystrybutorze zawsze ze zgaszonym silnikiem */
+  st.dry = false; st.dryT = 0; st.rpm = 0; st.engine = false; ENG.run = false; /* v72: start przy dystrybutorze – silnik zgaszony, wyłącznik na STOP */
   resetCam(); camInit = false; $('over').hidden = true; rebuild(st.x, st.z);
   glog('KONTYNUACJA', (st.fell ? 'szpital i holowanie ' : 'holowanie ') + zl(fee) + ' · naprawa części do jazdy do ' + X + '% za ' + zl(rep) + ' · razem ' + zl(cost) + ' · stan: ' + partsLine());
   autosave(); note('Zapłacono ' + zl(cost) + '.' + (rp ? ' Części potrzebne do jazdy naprawione do co najmniej ' + X + '%.' : ' Bez naprawy.') + (PARTS.some(p => !p.crit && hasPart(p) && DMG[p.id] < 60) ? ' Owiewki, światła' + (hasABS() ? ' i ABS' : '') + ' – w serwisie na stacji.' : '') + ' Ruszasz ze stacji.' + (st.engine ? '' : ' Zatankuj i uruchom silnik.'), 4000);
@@ -4238,7 +4255,8 @@ function frame(now) {
   if (st.tankHold && st.pump && st.engine) { if (!ACT.tw) note('Wyłącz silnik'); ACT.tw = true; st.tankHold = false; } else if (!st.tankHold) ACT.tw = false; /* tankowanie tylko przy zgaszonym silniku */
   { const gi = gearInfo(st.v), tg = !st.engine || st.crashed ? 0 : Math.abs(st.v) < .5 ? 1300 + thr * 2600 : 1600 + gi.r * 8400 + (st.over > .05 && thr > .3 ? 1500 : 0);
     st.rpm += (tg - st.rpm) * Math.min(1, dt * (st.engine ? 7 : 2.5)); st.lphS += (st.lph - st.lphS) * Math.min(1, dt * 3); }
-  if (running && !st.engine && !st.crashed && thr > .3 && hintT <= 0 && !st.pump) { hintT = 4; note(st.fuel > 0 ? 'Silnik wyłączony' : 'Bak jest pusty.'); }
+  if (thr < .1) pushHint = false;
+  if (running && !st.engine && !st.crashed && thr > .3 && hintT <= 0 && !pushHint && !st.pump) { hintT = 4; pushHint = true; note(st.fuel > 0 ? 'Silnik wyłączony – pchasz motocykl' : 'Bak jest pusty – pchasz motocykl'); }
   updateWeather(dt);
   acc += dt; while (acc >= 1 / 120) { step(1 / 120, thr, brk, sIn); acc -= 1 / 120; }
   { const n = Math.max(1, Math.ceil(dt / (1 / 30) - 1e-6)); for (let i = 0; i < n; i++) updateTraffic(dt / n); } /* ruch drogowy w krokach ≤ 1/30 s */ updateSignals(); checkRules();
@@ -4321,6 +4339,8 @@ go.addEventListener('click', () => {
 });
 setTimeMode(pref('time', 'server') === 'manual' ? 'manual' : 'server'); applyCfg();
 if (pref('view', 'eyes') === 'eyes') toggleView(); /* domyślnie widok z oczu; wybór zapamiętywany */
+AFC.on = pref('afc', '1') === '1'; $('afcChk').checked = AFC.on; $('afcChk').addEventListener('change', e => { AFC.on = e.target.checked; setPref('afc', AFC.on ? '1' : '0'); }); /* v72: autofocus */
+$('vEyes').classList.toggle('on', fpv); $('vBack').classList.toggle('on', !fpv); /* v72: przełącznik zgodny z faktycznym widokiem (wcześniej „Z oczu” zaznaczone także przy widoku zza) */
 }
 </script>
 </body>
