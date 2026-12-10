@@ -717,7 +717,8 @@ outM.material.fragmentShader = outM.material.fragmentShader.replace('varying vec
 composer.addPass(outM);
 function applyPost() { outM.enabled = !!GFX.post1; outOld.enabled = grade.enabled = !GFX.post1; }
 applyPost();
-function applyRes() { if (renderer.xr.isPresenting) return; const pr = PR * GFX.scale / 100 * DYN.k; renderer.setPixelRatio(pr); composer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); }
+let RPR = PR; /* rozdzielczość świata 3D; płótno zawsze w pełnej (PR) – ekran motocykla rysowany osobno, ostro (v62) */
+function applyRes() { if (renderer.xr.isPresenting) return; const pr = PR * GFX.scale / 100 * DYN.k; RPR = pr; renderer.setPixelRatio(PR); composer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); }
 applyRes();
 
 const SU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, stars: { value: 0 }, sunVis: { value: 1 }, flash: { value: 0 } };
@@ -1367,6 +1368,7 @@ for (const s of [-1, 1]) {
 const dcv = document.createElement('canvas'); dcv.width = 1024; dcv.height = 448;
 const dctx = dcv.getContext('2d'), dtex = new THREE.CanvasTexture(dcv); dtex.colorSpace = THREE.SRGBColorSpace;
 const dash = new THREE.Mesh(new THREE.PlaneGeometry(.46, .2), new THREE.MeshBasicMaterial({ map: dtex, toneMapped: false }));
+dash.layers.set(5); /* warstwa 5: w widoku z oczu rysowany osobno w pełnej rozdzielczości (warstwy 1–2 zajmuje VR) */
 dash.position.set(0, 1.27, -.06); dash.rotation.set(.62, Math.PI, 0); fork.add(dash);
 /* manetki kierownicy (0.24.0): lewa – PASS, drogowe/mijania, kierunkowskazy, awaryjne, klakson; prawa – ENGINE STOP, światła, rozrusznik */
 const mgLCv = document.createElement('canvas'); mgLCv.width = 360; mgLCv.height = 288; const mgLTex = new THREE.CanvasTexture(mgLCv); mgLTex.colorSpace = THREE.SRGBColorSpace;
@@ -2146,7 +2148,7 @@ addEventListener('keyup', e => { keys[e.code] = false; if (e.code === ACT.kt) AC
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; touch.gasB = touch.brakeB = false; touch.gasS = touch.brakeS = 0; touch.steer = 0; });
 const cvs = renderer.domElement;
 /* widok z oczu: dotknięcie mapy na ekranie kierownicy = pełna mapa, przycisk świateł na kierownicy */
-const devRay = new THREE.Raycaster(), devP = new THREE.Vector2(); let tapX = 0, tapY = 0;
+const devRay = new THREE.Raycaster(), devP = new THREE.Vector2(); devRay.layers.enable(5); let tapX = 0, tapY = 0;
 cvs.addEventListener('pointerdown', e => { tapX = e.clientX; tapY = e.clientY;
   if (!fpv) return; const r = cvs.getBoundingClientRect(); devP.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); devRay.setFromCamera(devP, camera);
   const h = devRay.intersectObjects([dash, mgL, mgR], false)[0];
@@ -2196,7 +2198,7 @@ for (const [id, k] of [['bIgn', 'ign'], ['bLights', 'lt'], ['bHorn', 'horn'], ['
 for (const b of document.querySelectorAll('#blk button')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = +b.dataset.b; if (d) setBlink(d); else toggleHazard(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v62', GAME_SEMVER = '0.25.0';
+const GAME_VER = 'v63', GAME_SEMVER = '0.25.1';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2783,7 +2785,7 @@ const onOff = v => v ? 'wł.' : 'wył.';
 const G_N = { scale: v => 'skala renderu ' + v + '%', shadow: v => 'cienie ' + onOff(v), vegSh: v => 'cienie roślin ' + onOff(v), smap: v => 'mapa cieni ' + v, soft: v => 'miękkie cienie ' + onOff(v), cull: v => 'kafle roślinności ' + onOff(v), post1: v => 'jedno przejście ' + onOff(v),
   bq: v => 'poświata ' + (v ? '¼' : '½') + ' rozdz.', msaa: v => 'MSAA ' + onOff(v), lam: v => 'materiały ' + (v ? 'tańsze' : 'pełne'), veg: v => 'drzewa ' + v + '%', tuft: v => 'trawa ' + v + '%', vr: v => 'zasięg roślinności ' + v + ' m' };
 function gfxDesc() {
-  const base = GFX.q === 'own' ? GQ.high : GQ[gfxQ()], d = Object.keys(GFX).filter(k => G_N[k] && GFX[k] !== base[k]).map(k => G_N[k](GFX[k])), pr = renderer.getPixelRatio();
+  const base = GFX.q === 'own' ? GQ.high : GQ[gfxQ()], d = Object.keys(GFX).filter(k => G_N[k] && GFX[k] !== base[k]).map(k => G_N[k](GFX[k])), pr = RPR;
   return 'jakość ' + (GFX.q === 'auto' ? 'Auto → ' + (GFX.aq ? GQ_N[GFX.aq] + ' (pomiar ' + GFX.afps + ' FPS)' : 'pomiar…') : GQ_N[GFX.q]) + (d.length ? ' · ' + (GFX.q === 'own' ? 'różnice od Wysokiej: ' : 'zmiany: ') + d.join(', ') : '') +
     ' · limit ' + (GFX.cap ? GFX.cap + ' FPS' : 'brak') + ' · dyn. rozdz. ' + (GFX.dyn ? onOff(1) + ' ×' + DYN.k.toFixed(2).replace('.', ',') : onOff(0)) + ' · poświata ' + onOff(bloom.enabled) + ' · obraz ' + Math.round(innerWidth * pr) + '×' + Math.round(innerHeight * pr);
 }
@@ -2854,7 +2856,7 @@ function perfFrame(now) {
   const on = !!GFX.panel && ADM.on; if ($('perf').hidden === on) $('perf').hidden = !on;
   if (!on || now - PERF.upd < 500) return; PERF.upd = now;
   let sum = 0, mx = 0; for (const [, d] of PERF.iv) { sum += d; if (d > mx) mx = d; }
-  const n = PERF.iv.length, fa = n ? n * 1000 / sum : 0, fr = n ? sum / n : 0, lg = PERF.k ? PERF.lg / PERF.k : 0, rn = PERF.k ? PERF.rn / PERF.k : 0, pr = renderer.getPixelRatio(), inf = { calls: PERF.calls || 0, triangles: PERF.tris || 0 };
+  const n = PERF.iv.length, fa = n ? n * 1000 / sum : 0, fr = n ? sum / n : 0, lg = PERF.k ? PERF.lg / PERF.k : 0, rn = PERF.k ? PERF.rn / PERF.k : 0, pr = RPR, inf = { calls: PERF.calls || 0, triangles: PERF.tris || 0 };
   PERF.lg = PERF.rn = PERF.k = 0;
   $('perf').textContent = 'FPS ' + f0(fa) + ' (5 s) · min ' + (PERF.sec.length ? f0(Math.min(...PERF.sec)) : '–') + ' · najdł. klatka ' + f0(mx) + ' ms\n' +
     'klatka ' + fms(fr) + ' ms = logika ' + fms(lg) + ' + render ' + fms(rn) + ' + GPU ~' + fms(Math.max(0, fr - lg - rn)) + '\n' +
@@ -3897,7 +3899,17 @@ function frame(now) {
   sun.position.copy(bike.position).addScaledVector(sunL, 150); sun.target.position.copy(bike.position);
   blinkTick(dt); ctrlTick(dt, performance.now()); logTick(); jobBeams(); fatigueVisual(); applySky(); updateCamera(dt); camera.getWorldPosition(camW); updateDeco(dt); updatePrecip(dt); updateHud(dt); updateAudio(thr);
   const tL = performance.now();
-  if (renderer.xr.isPresenting) renderer.render(scene, camera); else composer.render(dt);
+  if (renderer.xr.isPresenting) { camera.layers.enable(5); renderer.render(scene, camera); }
+  else {
+    if (fpv) camera.layers.disable(5); else camera.layers.enable(5);
+    composer.render(dt);
+    if (fpv) { /* ekran motocykla ostro: osobne rysowanie na pełnym płótnie, bez cieni i bez przeliczania sceny */
+      const ac = renderer.autoClear, su = renderer.shadowMap.autoUpdate, mu = scene.matrixWorldAutoUpdate;
+      renderer.autoClear = false; renderer.shadowMap.autoUpdate = false; scene.matrixWorldAutoUpdate = false; renderer.clearDepth();
+      camera.layers.set(5); renderer.render(scene, camera); camera.layers.set(0);
+      renderer.autoClear = ac; renderer.shadowMap.autoUpdate = su; scene.matrixWorldAutoUpdate = mu;
+    }
+  }
   PERF.lg += tL - tF; PERF.rn += performance.now() - tL; PERF.k++; PERF.calls = renderer.info.render.calls; PERF.tris = renderer.info.render.triangles;
 }
 addEventListener('resize', () => { if (renderer.xr.isPresenting) return; applyRes(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
