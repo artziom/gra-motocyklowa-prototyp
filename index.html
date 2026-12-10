@@ -107,7 +107,7 @@ body.fpv #miniw,body:not(.touch) #miniw{display:none}
 #dash2d{position:fixed;top:auto;right:auto;height:auto;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:min(500px,46vw);aspect-ratio:1024/448;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:3;cursor:pointer}
 body.fpv #dash2d{display:none}
 body.touch #dash2d{top:max(8px,env(safe-area-inset-top));bottom:auto;width:min(50vw,520px)}body.touch.tilt #dash2d{left:max(110px,calc(env(safe-area-inset-left) + 96px))}
-#dash2d{touch-action:none;transform:scale(var(--dsc,1));transform-origin:left bottom}body.touch #dash2d{transform-origin:left top}.mgrow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;flex-wrap:wrap}.mgrow input{flex:1;min-width:120px}.mgrow b{min-width:44px;text-align:right}#miniw,#act,#navb,#slipw,#hit{display:none!important}
+#dash2d{touch-action:none;transform:scale(var(--dsc,1));transform-origin:left bottom}body.touch #dash2d{transform-origin:left top}.mgrow,#world label.mgrow{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;row-gap:2px;margin-top:10px;font-size:15px}.mgrow b{order:1}.mgrow input{order:2;grid-column:1/-1}.gnote{margin:6px 0 0;font-size:14px;opacity:.75}.mgrow input{flex:1;min-width:120px}.mgrow b{min-width:44px;text-align:right}#miniw,#act,#navb,#slipw,#hit{display:none!important}
 #bPass{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 56px);right:max(12px,env(safe-area-inset-right));z-index:3}#bPass b{font:800 14px 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.5px}#bPass.on{color:#4aa3ff}
 #bIgn,#bHorn{position:fixed;top:max(10px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 70px);z-index:3}#bHorn{right:calc(max(12px,env(safe-area-inset-right)) + 140px)}
 #bLights,#bIgn,#bHorn,#bPass{touch-action:none;width:58px;height:48px;min-width:0!important;min-height:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#8a969c}#bLights svg,#bIgn svg,#bHorn svg{width:30px;height:30px}#bIgn .x{display:none}#bIgn.stop .x{display:inline}#bIgn{color:#d8dde0}#bIgn.on{color:#46d27a}#bIgn.stop{color:#ff4a32}#bIgn.crank{color:#f5c542}#bHorn.on{color:#fff}
@@ -411,6 +411,13 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <div class="grp"><label>Powiadomienia na ekranie motocykla</label>
       <label class="mgrow">Zwykłe <input type="range" id="noteN" min="1" max="20" step="1"> <b id="noteNV"></b></label>
       <label class="mgrow">Ważne (czerwone) <input type="range" id="noteR" min="1" max="20" step="1"> <b id="noteRV"></b></label></div>
+      <div class="grp"><label>Jakość grafiki</label>
+      <div class="seg" id="gQ"><button data-q="auto">Auto</button><button data-q="low">Niska</button><button data-q="mid">Średnia</button><button data-q="high">Wysoka</button></div>
+      <p id="gQInfo" class="gnote"></p>
+      <label>Limit klatek</label>
+      <div class="seg" id="gCap"><button data-c="30">30 FPS</button><button data-c="60">60 FPS</button><button data-c="0">Bez limitu</button></div>
+      <label class="chk"><input type="checkbox" id="gDyn"> Dynamiczna rozdzielczość (trzyma co najmniej 30 FPS)</label>
+      <div class="row"><button id="gReAuto">Dobierz jakość ponownie</button></div></div>
       <div class="grp"><label>Głośność <b id="volLab">100%</b><input type="range" id="volSl" min="0" max="100" step="5" value="100"></label>
       <label class="chk"><input type="checkbox" id="fsChk"> Pełny ekran</label>
       <label class="chk tonly"><input type="checkbox" id="fpvBtnChk"> Przyciski zapłonu, świateł, klaksonu i kierunkowskazów w widoku z oczu</label>
@@ -451,6 +458,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <p class="adm">Zmieniają tylko obraz – rozgrywka i ruch drogowy bez zmian. Zapamiętywane osobno dla telefonu i komputera.</p>
       <label class="chk"><input type="checkbox" id="gPanel"> Panel wydajności (FPS, czas klatki, rysowania)</label>
       <label class="chk"><input type="checkbox" id="gShadow"> Cienie</label>
+      <label class="chk"><input type="checkbox" id="gVegSh"> Cienie drzew i krzaków</label>
       <label class="chk"><input type="checkbox" id="gSoft"> Miękkie krawędzie cieni (droższe)</label>
       <label class="chk"><input type="checkbox" id="gCull"> Rysuj tylko widoczną roślinność (kafle)</label>
       <label class="chk"><input type="checkbox" id="gPost1"> Kolor i winieta w jednym przejściu</label>
@@ -656,10 +664,18 @@ function onMarking(I) {
 const XR_UA = /OculusBrowser|Quest|Pico|Wolvic/i.test(navigator.userAgent);
 /* ustawienia grafiki (v61, plan 55 – etap 0/1): tylko obraz, nigdy rozgrywka; osobno komputer / dotyk */
 const GK = 'mg_gfx' + (isTouch ? 'T' : 'P');
-const GFX_DEF = { scale: 100, shadow: 1, soft: isTouch ? 0 : 1, cull: 1, post1: 1, bq: isTouch ? 1 : 0, msaa: 1, lam: 1, veg: 100, tuft: 100, vr: 770, panel: 0 };
+const GQ = { /* jakość grafiki (v62, plan 55 – paczka B); ruch drogowy we wszystkich taki sam */
+  low: { scale: 70, shadow: 1, vegSh: 0, smap: 512, soft: 0, cull: 1, post1: 1, bq: 1, msaa: 0, lam: 1, veg: 70, tuft: 30, vr: 470, bloom: 0 },
+  mid: { scale: 85, shadow: 1, vegSh: 1, smap: 1024, soft: 0, cull: 1, post1: 1, bq: 1, msaa: 1, lam: 1, veg: 100, tuft: 60, vr: 620, bloom: 1 },
+  high: { scale: 100, shadow: 1, vegSh: 1, smap: isTouch ? 1024 : 2048, soft: isTouch ? 0 : 1, cull: 1, post1: 1, bq: 0, msaa: 1, lam: 0, veg: 100, tuft: 100, vr: 770, bloom: 1 } };
+const GQ_N = { auto: 'Auto', low: 'Niska', mid: 'Średnia', high: 'Wysoka', own: 'własne' };
+const GFX_DEF = { q: 'auto', aq: '', afps: 0, cap: isTouch ? 60 : 0, dyn: 1, ...GQ.high, panel: 0 };
 const GFX = Object.assign({}, GFX_DEF, (() => { try { const o = JSON.parse(localStorage.getItem(GK) || '{}'); for (const k in o) if (!(k in GFX_DEF)) delete o[k]; return o; } catch (_) { return {}; } })());
+const gfxQ = () => GFX.q === 'auto' ? (GFX.aq || 'mid') : GFX.q; /* preset w użyciu (auto przed pomiarem = średnia) */
+if (GFX.q !== 'own') Object.assign(GFX, GQ[gfxQ()]);
 const gfxSave = () => { const d = {}; for (const k in GFX) if (GFX[k] !== GFX_DEF[k]) d[k] = GFX[k]; try { if (Object.keys(d).length) localStorage.setItem(GK, JSON.stringify(d)); else localStorage.removeItem(GK); } catch (_) {} };
-const PERF = { rb: 0, rbN: 0, last: 0, iv: [], lg: 0, rn: 0, k: 0, secN: 0, secT: 0, sec: [], segN: 0, segT: 0, segMin: 1e9, upd: 0 };
+const DYN = { k: 1, s: 0, n: 0, t0: 0, up: 0, lastUp: 0, block: 0 }, AUTO = { on: false, t: 0, n: 0, sum: 0 };
+const PERF = { capT: 0, rb: 0, rbN: 0, last: 0, iv: [], lg: 0, rn: 0, k: 0, secN: 0, secT: 0, sec: [], segN: 0, segT: 0, segMin: 1e9, upd: 0 };
 const renderer = new THREE.WebGLRenderer({ antialias: XR_UA, powerPreference: 'high-performance' });
 renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local');
 const PR = Math.min(devicePixelRatio, isTouch ? 1.5 : 2);
@@ -701,7 +717,7 @@ outM.material.fragmentShader = outM.material.fragmentShader.replace('varying vec
 composer.addPass(outM);
 function applyPost() { outM.enabled = !!GFX.post1; outOld.enabled = grade.enabled = !GFX.post1; }
 applyPost();
-function applyRes() { if (renderer.xr.isPresenting) return; const pr = PR * GFX.scale / 100; renderer.setPixelRatio(pr); composer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); }
+function applyRes() { if (renderer.xr.isPresenting) return; const pr = PR * GFX.scale / 100 * DYN.k; renderer.setPixelRatio(pr); composer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); }
 applyRes();
 
 const SU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, stars: { value: 0 }, sunVis: { value: 1 }, flash: { value: 0 } };
@@ -724,7 +740,7 @@ sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 const hemi = new THREE.HemisphereLight(0x9a9cf0, 0x6a5a8a, .6); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffb04a, 3);
 sun.castShadow = true;
-sun.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
+sun.shadow.mapSize.set(GFX.smap, GFX.smap);
 Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 1, far: 360 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
 scene.add(sun, sun.target);
@@ -892,7 +908,7 @@ const tuftGeo = merged([-1, 0, 1].map(i => { const g = new THREE.ConeGeometry(.1
 const VEGT = { TS: 256, geo: { spruce: spruceGeo, fruit: fruitGeo, bush: bushGeo, rock: rockGeo, tuft: tuftGeo }, cap: { spruce: 360, fruit: 360, bush: 360, rock: 360, tuft: 1400 }, pools: {}, used: [] };
 function vegMesh(k) {
   const p = VEGT.pools[k] || (VEGT.pools[k] = []); let m = p.pop();
-  if (!m) { m = new THREE.InstancedMesh(VEGT.geo[k], vegMat, VEGT.cap[k]); m.userData.k = k; m.castShadow = k !== 'tuft'; m.boundingSphere = new THREE.Sphere(); m.setColorAt(0, WHITE); scene.add(m); }
+  if (!m) { m = new THREE.InstancedMesh(VEGT.geo[k], vegMat, VEGT.cap[k]); m.userData.k = k; m.castShadow = k !== 'tuft' && !!GFX.vegSh; m.boundingSphere = new THREE.Sphere(); m.setColorAt(0, WHITE); scene.add(m); }
   m.visible = true; VEGT.used.push(m); return m;
 }
 const postM = instD(merged([Bx(.14, 1.1, .14, 0xf4efe2, 0, .55, 0), Bx(.15, .14, .15, 0xe8452c, 0, .95, 0)]), 900);
@@ -1629,40 +1645,36 @@ function applySky() {
 
 /* opady */
 const RAIN_N = 5000, SNOW_N = 4000;
-const rainP = new Float32Array(RAIN_N * 3), rainGeo = new THREE.BufferGeometry();
-rainGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(RAIN_N * 6), 3));
+/* opady liczone na GPU (v62): stałe losowe pozycje w atrybutach, ruch i zawijanie wokół kamery w shaderze – CPU tylko przesuwa wspólny dryf */
+const PRU = { rC: { value: new THREE.Vector3() }, rO: { value: new THREE.Vector3() }, rW: { value: new THREE.Vector2() }, sC: { value: new THREE.Vector3() }, sO: { value: new THREE.Vector3() }, sT: { value: 0 } };
+const PRD = { r: new THREE.Vector3(), s: new THREE.Vector3() };
+const rainGeo = new THREE.BufferGeometry();
+{ const a = new Float32Array(RAIN_N * 6), e = new Float32Array(RAIN_N * 2); for (let i = 0; i < RAIN_N; i++) { const x = Math.random(), y = Math.random(), z = Math.random(); a.set([x, y, z, x, y, z], i * 6); e[i * 2 + 1] = 1; }
+  rainGeo.setAttribute('position', new THREE.BufferAttribute(a, 3)); rainGeo.setAttribute('aE', new THREE.BufferAttribute(e, 1)); }
 const rainMat = new THREE.LineBasicMaterial({ color: 0xaab4c0, transparent: true, opacity: .55 });
+rainMat.onBeforeCompile = sh => { Object.assign(sh.uniforms, { rC: PRU.rC, rO: PRU.rO, rW: PRU.rW });
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aE;uniform vec3 rC;uniform vec3 rO;uniform vec2 rW;')
+    .replace('#include <begin_vertex>', 'vec3 transformed=rC+vec3(mod(position.x*60.+rO.x,60.)-30.,mod(position.y*30.+rO.y,30.)-8.,mod(position.z*60.+rO.z,60.)-30.)+aE*vec3(-rW.x*.04,.75,-rW.y*.04);'); };
+rainMat.customProgramCacheKey = () => 'rainGPU';
 const rainMesh = new THREE.LineSegments(rainGeo, rainMat); rainMesh.frustumCulled = false; scene.add(rainMesh);
-const snowP = new Float32Array(SNOW_N * 3), snowGeo = new THREE.BufferGeometry();
-snowGeo.setAttribute('position', new THREE.BufferAttribute(snowP, 3));
+const snowGeo = new THREE.BufferGeometry();
+{ const a = new Float32Array(SNOW_N * 3); for (let i = 0; i < a.length; i++) a[i] = Math.random(); snowGeo.setAttribute('position', new THREE.BufferAttribute(a, 3)); }
 const flake = document.createElement('canvas'); flake.width = flake.height = 32;
 { const fg = flake.getContext('2d'), gr = fg.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.5, 'rgba(255,255,255,.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); fg.fillStyle = gr; fg.fillRect(0, 0, 32, 32); }
 const snowMat = new THREE.PointsMaterial({ color: 0xffffff, size: .2, map: new THREE.CanvasTexture(flake), transparent: true, depthWrite: false });
+snowMat.onBeforeCompile = sh => { Object.assign(sh.uniforms, { sC: PRU.sC, sO: PRU.sO, sT: PRU.sT });
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 sC;uniform vec3 sO;uniform float sT;')
+    .replace('#include <begin_vertex>', 'float ph=position.x*97.+position.z*13.;vec3 transformed=sC+vec3(mod(position.x*50.+sO.x,50.)-25.,mod(position.y*22.+sO.y,22.)-6.,mod(position.z*50.+sO.z,50.)-25.)+vec3(-cos(sT*1.3+ph)*.46,0.,sin(sT*1.1+ph*1.7)*.55);'); };
+snowMat.customProgramCacheKey = () => 'snowGPU';
 const snowMesh = new THREE.Points(snowGeo, snowMat); snowMesh.frustumCulled = false; scene.add(snowMesh);
-let precipInit = false;
-function wrapAround(arr, i, c, span, yLo, yHi) {
-  const o = i * 3;
-  if (arr[o] - c.x > span) arr[o] -= 2 * span; else if (arr[o] - c.x < -span) arr[o] += 2 * span;
-  if (arr[o + 2] - c.z > span) arr[o + 2] -= 2 * span; else if (arr[o + 2] - c.z < -span) arr[o + 2] += 2 * span;
-  if (arr[o + 1] < c.y + yLo) arr[o + 1] += yHi - yLo; else if (arr[o + 1] > c.y + yHi) arr[o + 1] -= yHi - yLo;
-}
+const pmod = (v, m) => ((v % m) + m) % m;
 function updatePrecip(dt) {
-  const c = camW;
-  if (!precipInit) { precipInit = true; for (let i = 0; i < RAIN_N; i++) { rainP[i * 3] = c.x + (Math.random() - .5) * 60; rainP[i * 3 + 1] = c.y - 8 + Math.random() * 30; rainP[i * 3 + 2] = c.z + (Math.random() - .5) * 60; } for (let i = 0; i < SNOW_N; i++) { snowP[i * 3] = c.x + (Math.random() - .5) * 50; snowP[i * 3 + 1] = c.y - 6 + Math.random() * 22; snowP[i * 3 + 2] = c.z + (Math.random() - .5) * 50; } }
-  const nr = Math.floor(RAIN_N * clamp(W.cur.rain, 0, 1)), ns = Math.floor(SNOW_N * clamp(W.cur.snow, 0, 1));
-  const rp = rainGeo.attributes.position.array, wx = W.wx, wz = W.wz;
-  for (let i = 0; i < nr; i++) {
-    const o = i * 3; rainP[o] += wx * dt; rainP[o + 1] -= 22 * dt; rainP[o + 2] += wz * dt;
-    wrapAround(rainP, i, c, 30, -8, 22);
-    rp[i * 6] = rainP[o]; rp[i * 6 + 1] = rainP[o + 1]; rp[i * 6 + 2] = rainP[o + 2];
-    rp[i * 6 + 3] = rainP[o] - wx * .04; rp[i * 6 + 4] = rainP[o + 1] + .75; rp[i * 6 + 5] = rainP[o + 2] - wz * .04;
-  }
-  rainGeo.setDrawRange(0, nr * 2); rainGeo.attributes.position.needsUpdate = nr > 0;
-  for (let i = 0; i < ns; i++) {
-    const o = i * 3; snowP[o] += (wx * .8 + Math.sin(simT * 1.3 + i) * .6) * dt; snowP[o + 1] -= 1.7 * dt; snowP[o + 2] += (wz * .8 + Math.cos(simT * 1.1 + i * 1.7) * .6) * dt;
-    wrapAround(snowP, i, c, 25, -6, 16);
-  }
-  snowGeo.setDrawRange(0, ns); snowGeo.attributes.position.needsUpdate = ns > 0;
+  const c = camW, nr = Math.floor(RAIN_N * clamp(W.cur.rain, 0, 1)), ns = Math.floor(SNOW_N * clamp(W.cur.snow, 0, 1)), wx = W.wx, wz = W.wz;
+  PRD.r.set(pmod(PRD.r.x + wx * dt, 60), pmod(PRD.r.y - 22 * dt, 30), pmod(PRD.r.z + wz * dt, 60));
+  PRD.s.set(pmod(PRD.s.x + wx * .8 * dt, 50), pmod(PRD.s.y - 1.7 * dt, 22), pmod(PRD.s.z + wz * .8 * dt, 50));
+  PRU.rC.value.copy(c); PRU.rO.value.set(pmod(PRD.r.x - c.x + 30, 60), pmod(PRD.r.y - c.y + 8, 30), pmod(PRD.r.z - c.z + 30, 60)); PRU.rW.value.set(wx, wz);
+  PRU.sC.value.copy(c); PRU.sO.value.set(pmod(PRD.s.x - c.x + 25, 50), pmod(PRD.s.y - c.y + 6, 22), pmod(PRD.s.z - c.z + 25, 50)); PRU.sT.value = simT;
+  rainGeo.setDrawRange(0, nr * 2); snowGeo.setDrawRange(0, ns);
 }
 
 /* ================= ruch drogowy ================= */
@@ -2184,7 +2196,7 @@ for (const [id, k] of [['bIgn', 'ign'], ['bLights', 'lt'], ['bHorn', 'horn'], ['
 for (const b of document.querySelectorAll('#blk button')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = +b.dataset.b; if (d) setBlink(d); else toggleHazard(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v61', GAME_SEMVER = '0.24.6';
+const GAME_VER = 'v62', GAME_SEMVER = '0.25.0';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2296,7 +2308,7 @@ $('cfgReset').addEventListener('click', e => twoStep(e.currentTarget, () => {
   if (FAT.pre != null) { FAT.v = FAT.pre; FAT.pre = null; FAT.warn = 0; while (FAT.warn < 4 && FAT.v >= FAT_L[FAT.warn]) FAT.warn++; fatSel(); }
   note('Przywrócono domyślne ustawienia administracyjne (konfiguracja, interfejs, czas, pogoda, zmęczenie sprzed testu).', 2500); }));
 $('bloomChk').checked = bloom.enabled;
-$('bloomChk').addEventListener('change', e => { bloom.enabled = e.target.checked; try { localStorage.setItem('mg_bloom', bloom.enabled ? '1' : '0'); } catch (_) {} });
+$('bloomChk').addEventListener('change', e => { bloom.enabled = e.target.checked; GFX.bloom = bloom.enabled ? 1 : 0; try { localStorage.setItem('mg_bloom', bloom.enabled ? '1' : '0'); } catch (_) {} gOwn(); gfxSave(); gfxLog(); });
 $('wSel').addEventListener('change', e => { W.mode = e.target.value; if (W.mode === 'auto') W.next = 120; });
 function setTab(t) { for (const [n, pn, tb] of [['game', 'paneGame', 'tabGame'], ['world', 'paneWorld', 'tabWorld'], ['save', 'paneSave', 'tabSave']]) { $(pn).hidden = t !== n; $(tb).classList.toggle('on', t === n); } if (t === 'save') renderSaves(); }
 $('tabGame').addEventListener('click', () => setTab('game')); $('tabWorld').addEventListener('click', () => setTab('world')); $('tabSave').addEventListener('click', () => setTab('save'));
@@ -2335,7 +2347,7 @@ $('fpsChk').addEventListener('change', e => { FPS.on = e.target.checked; $('fps'
 let gpsDark = pref('gps', 'color') === 'dark';
 function setGps(d) { gpsDark = d; $('gpsColor').classList.toggle('on', !d); $('gpsDark').classList.toggle('on', d); $('mini').classList.toggle('dark', d); setPref('gps', d ? 'dark' : 'color'); }
 $('gpsColor').addEventListener('click', () => setGps(false)); $('gpsDark').addEventListener('click', () => setGps(true)); setGps(gpsDark);
-bloom.enabled = pref('bloom', '1') === '1'; $('bloomChk').checked = bloom.enabled;
+bloom.enabled = GFX.q === 'own' ? pref('bloom', '1') === '1' : !!GFX.bloom; $('bloomChk').checked = bloom.enabled;
 function toggleWorld() { if (MAP.open && !$('world').hidden) openMap(false); else openMap(true, 'set'); }
 
 /* ================= dźwięk ================= */
@@ -2761,18 +2773,19 @@ const MSWAP = [[spineMat, spineMatP], [crossMat, crossMatP], [filletMat, filletM
 function applyMats() { const to = GFX.lam ? 1 : 0; scene.traverse(o => { if (!o.material || Array.isArray(o.material)) return; for (const pr of MSWAP) if (o.material === pr[1 - to]) { o.material = pr[to]; break; } }); }
 function applyShadow() {
   renderer.shadowMap.enabled = !!GFX.shadow; renderer.shadowMap.type = GFX.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap; renderer.shadowMap.needsUpdate = true;
-  if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  sun.shadow.mapSize.set(GFX.smap, GFX.smap); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
   const ms = new Set(); scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => ms.add(m)); }); for (const pr of MSWAP) pr.forEach(m => ms.add(m)); ms.forEach(m => { m.needsUpdate = true; });
 }
 function applyMsaa() { const n = GFX.msaa ? (isTouch ? 2 : 4) : 0; for (const t of [composer.renderTarget1, composer.renderTarget2]) { t.samples = n; t.dispose(); } }
-const G_UI = [['gPanel', 'panel'], ['gShadow', 'shadow'], ['gSoft', 'soft'], ['gCull', 'cull'], ['gPost1', 'post1'], ['gBq', 'bq'], ['gMsaa', 'msaa'], ['gLam', 'lam']];
+const G_UI = [['gPanel', 'panel'], ['gShadow', 'shadow'], ['gVegSh', 'vegSh'], ['gSoft', 'soft'], ['gCull', 'cull'], ['gPost1', 'post1'], ['gBq', 'bq'], ['gMsaa', 'msaa'], ['gLam', 'lam']];
 const G_SL = [['gScale', 'scale', '%'], ['gVeg', 'veg', '%'], ['gTuft', 'tuft', '%'], ['gVr', 'vr', ' m']];
 const onOff = v => v ? 'wł.' : 'wył.';
-const G_N = { scale: v => 'skala renderu ' + v + '%', shadow: v => 'cienie ' + onOff(v), soft: v => 'miękkie cienie ' + onOff(v), cull: v => 'kafle roślinności ' + onOff(v), post1: v => 'jedno przejście ' + onOff(v),
+const G_N = { scale: v => 'skala renderu ' + v + '%', shadow: v => 'cienie ' + onOff(v), vegSh: v => 'cienie roślin ' + onOff(v), smap: v => 'mapa cieni ' + v, soft: v => 'miękkie cienie ' + onOff(v), cull: v => 'kafle roślinności ' + onOff(v), post1: v => 'jedno przejście ' + onOff(v),
   bq: v => 'poświata ' + (v ? '¼' : '½') + ' rozdz.', msaa: v => 'MSAA ' + onOff(v), lam: v => 'materiały ' + (v ? 'tańsze' : 'pełne'), veg: v => 'drzewa ' + v + '%', tuft: v => 'trawa ' + v + '%', vr: v => 'zasięg roślinności ' + v + ' m' };
 function gfxDesc() {
-  const d = Object.keys(GFX).filter(k => G_N[k] && GFX[k] !== GFX_DEF[k]).map(k => G_N[k](GFX[k])), pr = renderer.getPixelRatio();
-  return (d.length ? d.join(', ') : 'domyślna') + ' · poświata ' + onOff(bloom.enabled) + ' · obraz ' + Math.round(innerWidth * pr) + '×' + Math.round(innerHeight * pr);
+  const base = GFX.q === 'own' ? GQ.high : GQ[gfxQ()], d = Object.keys(GFX).filter(k => G_N[k] && GFX[k] !== base[k]).map(k => G_N[k](GFX[k])), pr = renderer.getPixelRatio();
+  return 'jakość ' + (GFX.q === 'auto' ? 'Auto → ' + (GFX.aq ? GQ_N[GFX.aq] + ' (pomiar ' + GFX.afps + ' FPS)' : 'pomiar…') : GQ_N[GFX.q]) + (d.length ? ' · ' + (GFX.q === 'own' ? 'różnice od Wysokiej: ' : 'zmiany: ') + d.join(', ') : '') +
+    ' · limit ' + (GFX.cap ? GFX.cap + ' FPS' : 'brak') + ' · dyn. rozdz. ' + (GFX.dyn ? onOff(1) + ' ×' + DYN.k.toFixed(2).replace('.', ',') : onOff(0)) + ' · poświata ' + onOff(bloom.enabled) + ' · obraz ' + Math.round(innerWidth * pr) + '×' + Math.round(innerHeight * pr);
 }
 let gfxLT = 0; function gfxLog() { clearTimeout(gfxLT); gfxLT = setTimeout(() => glog('GRAFIKA', gfxDesc()), 1500); }
 function gfxApply(keys) {
@@ -2780,25 +2793,64 @@ function gfxApply(keys) {
   for (const k of keys) {
     if (k === 'shadow' || k === 'soft') applyShadow(); else if (k === 'post1') applyPost(); else if (k === 'bq' || k === 'scale') applyRes(); else if (k === 'msaa') applyMsaa(); else if (k === 'lam') applyMats();
     else if (k === 'cull') { for (const m of VEGT.used) m.frustumCulled = !!GFX.cull; } else if (k === 'veg' || k === 'tuft' || k === 'vr') rb = true;
+    else if (k === 'vegSh') { for (const l of [VEGT.used, ...Object.values(VEGT.pools)]) for (const m of l) m.castShadow = m.userData.k !== 'tuft' && !!GFX.vegSh; }
+    else if (k === 'smap') applyShadow(); else if (k === 'bloom') { bloom.enabled = !!GFX.bloom; $('bloomChk').checked = bloom.enabled; try { localStorage.setItem('mg_bloom', GFX.bloom ? '1' : '0'); } catch (_) {} }
   }
   if (rb) rebuild(st.x, st.z);
 }
 function gfxUI() { for (const [id, k] of G_UI) $(id).checked = !!GFX[k]; for (const [id, k, u] of G_SL) { $(id).value = GFX[k]; $(id + 'V').textContent = GFX[k] + u; } }
-for (const [id, k] of G_UI) $(id).addEventListener('change', e => { GFX[k] = e.target.checked ? 1 : 0; gfxSave(); gfxApply([k]); if (k !== 'panel') gfxLog(); });
+const gOwn = () => { if (GFX.q !== 'own') { GFX.q = 'own'; gQUI(); } };
+for (const [id, k] of G_UI) $(id).addEventListener('change', e => { GFX[k] = e.target.checked ? 1 : 0; if (k !== 'panel') gOwn(); gfxSave(); gfxApply([k]); if (k !== 'panel') gfxLog(); });
 for (const [id, k, u] of G_SL) {
   $(id).addEventListener('input', e => { GFX[k] = +e.target.value; $(id + 'V').textContent = GFX[k] + u; if (k === 'scale') applyRes(); });
-  $(id).addEventListener('change', () => { gfxSave(); if (k !== 'scale') gfxApply([k]); gfxLog(); });
+  $(id).addEventListener('change', () => { gOwn(); gfxSave(); if (k !== 'scale') gfxApply([k]); gfxLog(); });
 }
-function gfxDefaults() { const ch = Object.keys(GFX).filter(k => GFX[k] !== GFX_DEF[k]); Object.assign(GFX, GFX_DEF); gfxSave(); gfxApply(ch); gfxUI(); }
+/* wybór jakości: zastosuj preset (tylko zmienione klucze) */
+function setQ(q, log = true) {
+  const old = { ...GFX }; GFX.q = q; if (q === 'auto' && !GFX.aq) autoStart();
+  Object.assign(GFX, GQ[gfxQ()]); DYN.k = 1; gfxSave();
+  gfxApply(Object.keys(GFX).filter(k => GFX[k] !== old[k]).concat('scale')); gfxUI(); gQUI(); if (log) gfxLog();
+}
+function gfxDefaults() { const cap = GFX_DEF.cap; GFX.cap = cap; GFX.dyn = GFX_DEF.dyn; GFX.panel = 0; GFX.aq = ''; setQ('auto', false); }
+function gQUI() {
+  for (const b of $('gQ').children) b.classList.toggle('on', b.dataset.q === GFX.q);
+  for (const b of $('gCap').children) b.classList.toggle('on', +b.dataset.c === GFX.cap);
+  $('gDyn').checked = !!GFX.dyn;
+  $('gQInfo').textContent = GFX.q === 'auto' ? (AUTO.on || !GFX.aq ? 'Auto: mierzę płynność w czasie jazdy (ok. 10 s)…' : 'Auto wybrało: ' + GQ_N[GFX.aq] + ' (' + GFX.afps + ' FPS w pomiarze).')
+    : GFX.q === 'own' ? 'Własne ustawienia (zmienione w narzędziach administracyjnych).' : 'Niska – najpłynniej, Wysoka – najładniej. Ruch drogowy we wszystkich taki sam.';
+}
+for (const b of $('gQ').children) b.addEventListener('click', () => setQ(b.dataset.q));
+for (const b of $('gCap').children) b.addEventListener('click', () => { GFX.cap = +b.dataset.c; gfxSave(); gQUI(); gfxLog(); });
+$('gDyn').addEventListener('change', e => { GFX.dyn = e.target.checked ? 1 : 0; if (!GFX.dyn && DYN.k !== 1) { DYN.k = 1; applyRes(); } gfxSave(); gQUI(); gfxLog(); });
+$('gReAuto').addEventListener('click', () => { GFX.aq = ''; setQ('auto'); });
+/* Auto: pomiar FPS przez ~8 s jazdy na Średniej, bez limitu klatek i bez dynamicznej rozdzielczości */
+function autoStart() { AUTO.on = true; AUTO.t = 0; AUTO.n = 0; AUTO.sum = 0; }
+function autoTick(dt) {
+  AUTO.t += dt; if (AUTO.t < 3000) return; AUTO.n++; AUTO.sum += dt; if (AUTO.sum < 8000) return;
+  const f = Math.round(AUTO.n * 1000 / AUTO.sum); AUTO.on = false;
+  GFX.aq = f >= 52 ? 'high' : f >= 30 ? 'mid' : 'low'; GFX.afps = f;
+  note('Jakość grafiki: ' + GQ_N[GFX.aq] + ' (dobrana automatycznie – ' + f + ' FPS)', 4000); setQ('auto');
+}
+/* dynamiczna rozdzielczość: trzyma co najmniej 30 FPS, z powrotem w górę ostrożnie (próba, przy spadku blokada 30 s) */
+function dynTick(now, dt) {
+  if (!DYN.t0) DYN.t0 = now; DYN.n++; DYN.s += dt; if (now - DYN.t0 < 1000) return;
+  const f = DYN.n * 1000 / DYN.s; DYN.n = 0; DYN.s = 0; DYN.t0 = now; let k = DYN.k;
+  const kMin = Math.max(.55, 45 / GFX.scale); /* łącznie nie mniej niż 45% rozdzielczości */
+  if (f < 27.5 && k > kMin) { k = Math.max(kMin, k - (f < 20 ? .1 : .05)); DYN.up = 0; if (now - DYN.lastUp < 3500) DYN.block = now + 30000; }
+  else if (f >= Math.min(GFX.cap || 60, 40) - 1.5 && k < 1 && now > DYN.block) { if (++DYN.up >= 4) { k = Math.min(1, k + .05); DYN.up = 0; DYN.lastUp = now; } }
+  else DYN.up = 0;
+  if (k !== DYN.k) { DYN.k = Math.round(k * 100) / 100; applyRes(); }
+}
 $('gDef').addEventListener('click', () => { gfxDefaults(); gfxLog(); });
-gfxUI(); applyMats();
+gfxUI(); gQUI(); applyMats(); if (GFX.q === 'auto' && !GFX.aq) autoStart();
 const f0 = v => Math.round(v), fms = v => v < 10 ? v.toFixed(1).replace('.', ',') : String(Math.round(v));
 function perfFrame(now) {
   const dt = PERF.last ? now - PERF.last : 16; PERF.last = now;
   PERF.iv.push([now, dt]); while (PERF.iv.length && now - PERF.iv[0][0] > 5000) PERF.iv.shift();
   PERF.secN++; if (!PERF.secT) PERF.secT = now;
   if (now - PERF.secT >= 1000) { const f = PERF.secN * 1000 / (now - PERF.secT); PERF.sec.push(f); if (PERF.sec.length > 5) PERF.sec.shift(); if (running && !MAP.open && !GAR.open) PERF.segMin = Math.min(PERF.segMin, f); PERF.secN = 0; PERF.secT = now; }
-  if (running && !MAP.open && !GAR.open && dt < 2000) { PERF.segN++; PERF.segT += dt; }
+  if (running && !MAP.open && !GAR.open && dt < 2000) { PERF.segN++; PERF.segT += dt;
+    if (!renderer.xr.isPresenting && !st.crashed && !FAT.mode) { if (AUTO.on) autoTick(dt); else if (GFX.dyn) dynTick(now, dt); } }
   const on = !!GFX.panel && ADM.on; if ($('perf').hidden === on) $('perf').hidden = !on;
   if (!on || now - PERF.upd < 500) return; PERF.upd = now;
   let sum = 0, mx = 0; for (const [, d] of PERF.iv) { sum += d; if (d > mx) mx = d; }
@@ -2807,7 +2859,8 @@ function perfFrame(now) {
   $('perf').textContent = 'FPS ' + f0(fa) + ' (5 s) · min ' + (PERF.sec.length ? f0(Math.min(...PERF.sec)) : '–') + ' · najdł. klatka ' + f0(mx) + ' ms\n' +
     'klatka ' + fms(fr) + ' ms = logika ' + fms(lg) + ' + render ' + fms(rn) + ' + GPU ~' + fms(Math.max(0, fr - lg - rn)) + '\n' +
     'rysowania ' + inf.calls + ' · trójkąty ' + (inf.triangles / 1e6).toFixed(2).replace('.', ',') + ' mln\n' +
-    'obraz ' + Math.round(innerWidth * pr) + '×' + Math.round(innerHeight * pr) + ' (skala ' + GFX.scale + '%, PR ' + pr.toFixed(2).replace('.', ',') + ')\n' +
+    'obraz ' + Math.round(innerWidth * pr) + '×' + Math.round(innerHeight * pr) + ' (skala ' + GFX.scale + '% × dyn ' + DYN.k.toFixed(2).replace('.', ',') + ', PR ' + pr.toFixed(2).replace('.', ',') + ')\n' +
+    'jakość ' + (GFX.q === 'auto' ? 'Auto→' + (AUTO.on ? 'pomiar' : GQ_N[GFX.aq] || '?') : GQ_N[GFX.q]) + ' · limit ' + (GFX.cap ? GFX.cap : '–') + '\n' +
     'przebudowa świata ' + f0(PERF.rb) + ' ms (' + PERF.rbN + '×)';
 }
 function perfSeg() { const t = PERF.segT > 0 ? ' · FPS śr. ' + f0(PERF.segN * 1000 / PERF.segT) + ', min ' + (PERF.segMin < 1e9 ? f0(PERF.segMin) : '–') : ''; PERF.segN = PERF.segT = 0; PERF.segMin = 1e9; return t; }
@@ -3798,9 +3851,10 @@ $('goVR').addEventListener('click', enterVR); $('bVR').addEventListener('click',
 /* ================= pętla ================= */
 let last = performance.now(), acc = 0;
 function frame(now) {
+  if (GFX.cap && !AUTO.on && !renderer.xr.isPresenting) { if (now - PERF.capT < 1000 / GFX.cap - 2.5) return; PERF.capT = now; } /* limit klatek (v62) */
   const tF = performance.now(); renderer.info.reset(); perfFrame(now);
   if (FPS.on) { FPS.n++; if (now - FPS.t > 500) { $('fps').textContent = Math.round(FPS.n * 1000 / (now - FPS.t)) + ' FPS'; FPS.n = 0; FPS.t = now; } }
-  const dt = MAP.open || GAR.open ? 0 : clamp((now - last) / 1000, 0, .05); last = now; simT += dt;
+  const dt = MAP.open || GAR.open ? 0 : clamp((now - last) / 1000, 0, .25); last = now; simT += dt; /* do v61 limit 0,05 s – poniżej 20 FPS gra zwalniała */
   if (running && !st.crashed && dt > 0) WALLET.money += CFG.income * gameHps() * dt;
   jobsTick(dt, now);
   kThr = clamp(kThr + ((keys.KeyW || keys.ArrowUp) ? 2.2 : -6) * dt, 0, 1);
@@ -3830,7 +3884,7 @@ function frame(now) {
   if (running && !st.engine && !st.crashed && thr > .3 && hintT <= 0 && !st.pump) { hintT = 4; note(st.fuel > 0 ? 'Silnik wyłączony' : 'Bak jest pusty.'); }
   updateWeather(dt);
   acc += dt; while (acc >= 1 / 120) { step(1 / 120, thr, brk, sIn); acc -= 1 / 120; }
-  updateTraffic(dt); updateSignals(); checkRules();
+  { const n = Math.max(1, Math.ceil(dt / (1 / 30) - 1e-6)); for (let i = 0; i < n; i++) updateTraffic(dt / n); } /* ruch drogowy w krokach ≤ 1/30 s */ updateSignals(); checkRules();
   if (Math.abs(st.x - cx) > 170 || Math.abs(st.z - cz) > 170) rebuild(st.x, st.z);
 
   bike.position.set(st.x, st.y, st.z);
