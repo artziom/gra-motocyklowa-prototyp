@@ -1044,7 +1044,11 @@ const coneGeo = (() => {
   for (const [x, z] of ST_LAMPS) {
     const t = [[x - 1.1, 4.72, z - .21], [x + 1.1, 4.72, z - .21], [x + 1.1, 4.72, z + .21], [x - 1.1, 4.72, z + .21]];
     const b = [[x - 2.3, .15, z - 1.5], [x + 2.3, .15, z - 1.5], [x + 2.3, .15, z + 1.5], [x - 2.3, .15, z + 1.5]];
-    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; pos.push(...t[i], ...b[i], ...b[j], ...t[i], ...b[j], ...t[j]); col.push(.07, .07, .06, 0, 0, 0, 0, 0, 0, .07, .07, .06, 0, 0, 0, .07, .07, .06); }
+    /* ściany snopu w pasach – jasne w środku, ciemne przy krawędziach (miękkie brzegi), u dołu zanikają */
+    const U = [0, .3, .7, 1], Wt = [0, 1, 1, 0], L = (a, c, u) => [a[0] + (c[0] - a[0]) * u, a[1] + (c[1] - a[1]) * u, a[2] + (c[2] - a[2]) * u], I = .04;
+    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; for (let q = 0; q < 3; q++) {
+      const t0 = L(t[i], t[j], U[q]), t1 = L(t[i], t[j], U[q + 1]), b0 = L(b[i], b[j], U[q]), b1 = L(b[i], b[j], U[q + 1]), c0 = I * Wt[q], c1 = I * Wt[q + 1];
+      pos.push(...t0, ...b0, ...b1, ...t0, ...b1, ...t1); col.push(c0, c0, c0 * .9, 0, 0, 0, 0, 0, 0, c0, c0, c0 * .9, 0, 0, 0, c1, c1, c1 * .9); } }
     const N = 14; for (let i = 0; i < N; i++) { const a0 = i / N * Math.PI * 2, a1 = (i + 1) / N * Math.PI * 2;
       pos.push(x, .12, z, x + Math.cos(a1) * 2.9, .12, z + Math.sin(a1) * 2.5, x + Math.cos(a0) * 2.9, .12, z + Math.sin(a0) * 2.5); col.push(.5, .48, .4, 0, 0, 0, 0, 0, 0); }
   }
@@ -2302,7 +2306,7 @@ for (const [id, k] of [['bIgn', 'ign'], ['bLights', 'lt'], ['bHorn', 'horn'], ['
 for (const b of document.querySelectorAll('#blk button')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = +b.dataset.b; if (d) setBlink(d); else toggleHazard(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v65', GAME_SEMVER = '0.25.3';
+const GAME_VER = 'v66', GAME_SEMVER = '0.25.4';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
