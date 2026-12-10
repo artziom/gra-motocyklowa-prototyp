@@ -308,6 +308,8 @@ body.admin p.adm-only,body.admin span.adm-only{color:#cdb8ff}
 body.touch .mjob{font-size:12px;padding:2px 5px}
 #fps{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);padding:2px 10px;border-radius:8px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;z-index:7;pointer-events:none}
 body.touch #fps{top:auto;bottom:max(4px,env(safe-area-inset-bottom))}
+#perf{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 34px);transform:translateX(-50%);padding:6px 10px;border-radius:8px;background:rgba(20,12,40,.72);border:1px solid rgba(180,140,255,.55);font:600 12px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre;z-index:7;pointer-events:none;color:#efe8ff}
+body.touch #perf{top:max(4px,env(safe-area-inset-top));font-size:10px;padding:4px 8px}
 
 #world .modrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}#world .modrow{flex-wrap:nowrap}#world .modrow span{flex:1;min-width:0}#world .modrow i{flex:none;width:34px;font-style:normal}#world textarea{display:block;width:100%;box-sizing:border-box;margin-top:8px}#logOut{color:rgba(255,255,255,.72)!important;background:rgba(0,0,0,.22)!important;resize:vertical;cursor:default}#world .modrow input{width:64px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:inherit;font:inherit;text-align:right}#world .modrow[hidden]{display:none}#world .modrow i{font-style:normal;opacity:.7;margin-right:10px}
 #world .chk{display:flex;align-items:center;gap:10px;min-height:44px}#world .chk input{flex:none;width:22px;height:22px;accent-color:#f0955a}
@@ -445,6 +447,21 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <label class="mgrow">Skala ekranu motocykla – widok zza <input type="range" id="dScZ" min="40" max="150" step="5"> <b id="dScZV"></b></label>
       <label class="mgrow">Przybliżenie kierownicy (widok z oczu) <input type="range" id="mgZoom" min="0" max="100" step="5"> <b id="mgZoomV"></b></label>
       <label class="mgrow">Przybliżenie przy spojrzeniu w dół na ekran i manetki <input type="range" id="mgFocus" min="0" max="100" step="5"> <b id="mgFocusV"></b></label></div>
+      <div class="grp"><label>Wydajność (test – plan 55)</label>
+      <p class="adm">Zmieniają tylko obraz – rozgrywka i ruch drogowy bez zmian. Zapamiętywane osobno dla telefonu i komputera.</p>
+      <label class="chk"><input type="checkbox" id="gPanel"> Panel wydajności (FPS, czas klatki, rysowania)</label>
+      <label class="chk"><input type="checkbox" id="gShadow"> Cienie</label>
+      <label class="chk"><input type="checkbox" id="gSoft"> Miękkie krawędzie cieni (droższe)</label>
+      <label class="chk"><input type="checkbox" id="gCull"> Rysuj tylko widoczną roślinność (kafle)</label>
+      <label class="chk"><input type="checkbox" id="gPost1"> Kolor i winieta w jednym przejściu</label>
+      <label class="chk"><input type="checkbox" id="gBq"> Poświata w niższej rozdzielczości</label>
+      <label class="chk"><input type="checkbox" id="gMsaa"> Wygładzanie krawędzi (MSAA)</label>
+      <label class="chk"><input type="checkbox" id="gLam"> Tańsze materiały (drogi, pojazdy)</label>
+      <label class="mgrow">Skala renderu <input type="range" id="gScale" min="40" max="100" step="5"> <b id="gScaleV"></b></label>
+      <label class="mgrow">Gęstość drzew, krzaków i kamieni <input type="range" id="gVeg" min="0" max="100" step="10"> <b id="gVegV"></b></label>
+      <label class="mgrow">Gęstość trawy <input type="range" id="gTuft" min="0" max="100" step="10"> <b id="gTuftV"></b></label>
+      <label class="mgrow">Zasięg roślinności <input type="range" id="gVr" min="170" max="770" step="50"> <b id="gVrV"></b></label>
+      <div class="row"><button id="gDef">Domyślne (wydajność)</button></div></div>
       <div class="grp"><label>Czas w grze</label>
       <div class="seg"><button id="tmSrv" class="on">Z serwera (wspólny)</button><button id="tmMan">Ręcznie (test)</button></div>
       <p id="calInfo" class="adm"></p>
@@ -463,12 +480,12 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
       <div class="cfgg"><label class="cfgh">Konfiguracja świata</label>
       <div class="cfg" id="cfgBox"></div></div>
       <div class="grp"><label>Kod konfiguracji<textarea id="cfgCode" rows="2" placeholder="Wklej kod konfiguracji…"></textarea></label>
-      <div class="row"><button id="cfgCopy">Kopiuj kod</button><button id="cfgLoad">Wczytaj kod</button><button id="cfgReset">Domyślne</button></div><p class="adm">„Domyślne” przywraca wszystkie narzędzia administracyjne: konfigurację świata, interfejs (ściąga, manetki, ekran, przybliżenia – dla tego urządzenia), czas, pogodę i zmęczenie sprzed testu zmęczenia.</p></div>
+      <div class="row"><button id="cfgCopy">Kopiuj kod</button><button id="cfgLoad">Wczytaj kod</button><button id="cfgReset">Domyślne</button></div><p class="adm">„Domyślne” przywraca wszystkie narzędzia administracyjne: konfigurację świata, interfejs (ściąga, manetki, ekran, przybliżenia – dla tego urządzenia), czas, pogodę, ustawienia wydajności (dla tego urządzenia) i zmęczenie sprzed testu zmęczenia.</p></div>
     </div>
     <div class="row brow"><button id="bReset" class="adm-only">Wróć na drogę</button><button id="wClose" class="play">Graj dalej</button></div>
   </div>
 </div>
-<div id="fps" class="glass" hidden>– FPS</div>
+<div id="fps" class="glass" hidden>– FPS</div><div id="perf" hidden></div>
 <div id="jobs" class="ovl" hidden>
   <div class="card glass">
     <p id="jInfo" class="adm"></p>
@@ -637,13 +654,20 @@ function onMarking(I) {
 
 /* ================= renderer, postprocessing, niebo ================= */
 const XR_UA = /OculusBrowser|Quest|Pico|Wolvic/i.test(navigator.userAgent);
+/* ustawienia grafiki (v61, plan 55 – etap 0/1): tylko obraz, nigdy rozgrywka; osobno komputer / dotyk */
+const GK = 'mg_gfx' + (isTouch ? 'T' : 'P');
+const GFX_DEF = { scale: 100, shadow: 1, soft: isTouch ? 0 : 1, cull: 1, post1: 1, bq: isTouch ? 1 : 0, msaa: 1, lam: 1, veg: 100, tuft: 100, vr: 770, panel: 0 };
+const GFX = Object.assign({}, GFX_DEF, (() => { try { const o = JSON.parse(localStorage.getItem(GK) || '{}'); for (const k in o) if (!(k in GFX_DEF)) delete o[k]; return o; } catch (_) { return {}; } })());
+const gfxSave = () => { const d = {}; for (const k in GFX) if (GFX[k] !== GFX_DEF[k]) d[k] = GFX[k]; try { if (Object.keys(d).length) localStorage.setItem(GK, JSON.stringify(d)); else localStorage.removeItem(GK); } catch (_) {} };
+const PERF = { rb: 0, rbN: 0, last: 0, iv: [], lg: 0, rn: 0, k: 0, secN: 0, secT: 0, sec: [], segN: 0, segT: 0, segMin: 1e9, upd: 0 };
 const renderer = new THREE.WebGLRenderer({ antialias: XR_UA, powerPreference: 'high-performance' });
 renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local');
 const PR = Math.min(devicePixelRatio, isTouch ? 1.5 : 2);
 renderer.setPixelRatio(PR);
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = !!GFX.shadow;
+renderer.shadowMap.type = GFX.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+renderer.info.autoReset = false; /* liczniki rysowania zerowane raz na klatkę (panel wydajności) */
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 document.body.prepend(renderer.domElement);
@@ -654,20 +678,31 @@ const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 26
 const rig = new THREE.Group(); scene.add(rig); rig.add(camera);
 const camW = new THREE.Vector3();
 
-const rt = new THREE.WebGLRenderTarget(innerWidth * PR, innerHeight * PR, { type: THREE.HalfFloatType, samples: isTouch ? 2 : 4 });
+const rt = new THREE.WebGLRenderTarget(innerWidth * PR, innerHeight * PR, { type: THREE.HalfFloatType, samples: GFX.msaa ? (isTouch ? 2 : 4) : 0 });
 const composer = new EffectComposer(renderer, rt);
 composer.setPixelRatio(PR); composer.setSize(innerWidth, innerHeight);
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .32, .55, 1.05);
 bloom.enabled = true;
+{ const bs = bloom.setSize.bind(bloom); bloom.setSize = (w, h) => { const k = GFX.bq ? .5 : 1; bs(Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k))); }; } /* poświata w ¼ rozdzielczości (zamiast ½) */
 composer.addPass(bloom);
-composer.addPass(new OutputPass());
+const outOld = new OutputPass();
+composer.addPass(outOld);
 const grade = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, vig: { value: .32 }, tun: { value: 0 } },
   vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: 'uniform sampler2D tDiffuse;uniform float vig;uniform float tun;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec3 col=c.rgb;float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,1.12);col*=vec3(1.04,1.,.95);float d=distance(vUv,vec2(.5));col*=1.-vig*smoothstep(.38,.9,d);col*=1.-tun*smoothstep(.58-.44*tun,.72,d);gl_FragColor=vec4(col,c.a);}'
 });
 composer.addPass(grade);
+/* jedno przejście końcowe: mapowanie tonów + sRGB + kolor, winieta i tunel zmęczenia (zamiast OutputPass + grade) */
+const outM = new OutputPass();
+outM.uniforms.vig = grade.uniforms.vig; outM.uniforms.tun = grade.uniforms.tun;
+outM.material.fragmentShader = outM.material.fragmentShader.replace('varying vec2 vUv;', 'varying vec2 vUv;\nuniform float vig;uniform float tun;').replace(/}\s*$/, '{vec3 col=gl_FragColor.rgb;float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,1.12);col*=vec3(1.04,1.,.95);float d=distance(vUv,vec2(.5));col*=1.-vig*smoothstep(.38,.9,d);col*=1.-tun*smoothstep(.58-.44*tun,.72,d);gl_FragColor.rgb=col;}\n}');
+composer.addPass(outM);
+function applyPost() { outM.enabled = !!GFX.post1; outOld.enabled = grade.enabled = !GFX.post1; }
+applyPost();
+function applyRes() { if (renderer.xr.isPresenting) return; const pr = PR * GFX.scale / 100; renderer.setPixelRatio(pr); composer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); }
+applyRes();
 
 const SU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, stars: { value: 0 }, sunVis: { value: 1 }, flash: { value: 0 } };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(2000, 32, 16), new THREE.ShaderMaterial({
@@ -798,18 +833,19 @@ asp=mix(asp,drt,dirt);
 asp=mix(asp,vec3(.72,.74,.8),uSnow*clamp(.5+.2*nz,0.,1.)*.8);
 vec3 pc=vec3(.9,.78,.5)*(1.-.25*uWet);
 diffuseColor.rgb=mix(asp,pc,pt*(1.-.7*uSnow));}`;
-function roadMat(cross) {
-  const m = new THREE.MeshStandardMaterial({ roughness: .9, metalness: 0, polygonOffset: true, polygonOffsetFactor: cross ? -1 : -4, polygonOffsetUnits: cross ? -1 : -4 });
+function roadMat(cross, phong) {
+  const o = { polygonOffset: true, polygonOffsetFactor: cross ? -1 : -4, polygonOffsetUnits: cross ? -1 : -4 };
+  const m = phong ? new THREE.MeshPhongMaterial({ ...o, specular: 0x050505, shininess: 6 }) : new THREE.MeshStandardMaterial({ roughness: .9, metalness: 0, ...o });
   if (cross) m.defines = { CROSS: '' };
   m.onBeforeCompile = sh => {
     sh.uniforms.uWet = RU.uWet; sh.uniforms.uSnow = RU.uSnow;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aL;attribute vec3 aM;varying vec4 vL;varying vec3 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=aL;vM=aM;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vL;varying vec3 vM;uniform float uWet;uniform float uSnow;').replace('#include <map_fragment>', ROAD_FRAG);
   };
-  m.customProgramCacheKey = () => cross ? 'roadC4' : 'roadS4';
+  m.customProgramCacheKey = () => (cross ? 'roadC4' : 'roadS4') + (phong ? 'P' : '');
   return m;
 }
-const spineMat = roadMat(false), crossMat = roadMat(true);
+const spineMat = roadMat(false), crossMat = roadMat(true), spineMatP = roadMat(false, true), crossMatP = roadMat(true, true); /* P = Phong – tańsze materiały (v61) */
 const RN = 801, RC = 5;
 function ribbon(cross) {
   const g = new THREE.BufferGeometry();
@@ -851,7 +887,14 @@ for (let i = 0; i < 7; i++) { const a = rnd() * 6.28; bushParts.push(Ico(.13, 0,
 const bushGeo = merged(bushParts);
 const rockGeo = merged([Ico(1, .35, 0x3a4a86, 0, .3, 0, 1.3, .7, 1), Ico(.55, .2, 0x4a5c9e, .9, .2, .4, 1, .8, 1)]);
 const tuftGeo = merged([-1, 0, 1].map(i => { const g = new THREE.ConeGeometry(.1, .9, 3); g.rotateZ(i * .32); g.translate(i * .18, .4, (i & 1) * .1); return [g, i ? 0xa8cf45 : 0xc8dc4f]; }));
-const VEG = { spruce: instD(spruceGeo, 1800, vegMat), fruit: instD(fruitGeo, 1400, vegMat), bush: instD(bushGeo, 1600, vegMat), rock: instD(rockGeo, 700, vegMat), tuft: instD(tuftGeo, 5200, vegMat, false) };
+/* roślinność w kaflach 256 × 256 m (v61): każdy kafel osobny InstancedMesh z własną bryłą ograniczającą –
+   przy GFX.cull rysowane są tylko kafle w kadrze, a w przebiegu cieni tylko te w zasięgu kamery cieni (~110 m) */
+const VEGT = { TS: 256, geo: { spruce: spruceGeo, fruit: fruitGeo, bush: bushGeo, rock: rockGeo, tuft: tuftGeo }, cap: { spruce: 360, fruit: 360, bush: 360, rock: 360, tuft: 1400 }, pools: {}, used: [] };
+function vegMesh(k) {
+  const p = VEGT.pools[k] || (VEGT.pools[k] = []); let m = p.pop();
+  if (!m) { m = new THREE.InstancedMesh(VEGT.geo[k], vegMat, VEGT.cap[k]); m.userData.k = k; m.castShadow = k !== 'tuft'; m.boundingSphere = new THREE.Sphere(); m.setColorAt(0, WHITE); scene.add(m); }
+  m.visible = true; VEGT.used.push(m); return m;
+}
 const postM = instD(merged([Bx(.14, 1.1, .14, 0xf4efe2, 0, .55, 0), Bx(.15, .14, .15, 0xe8452c, 0, .95, 0)]), 900);
 
 /* domki, latarnie, ławki, skrzynki, płotki, dym */
@@ -1011,6 +1054,7 @@ function plateTex(v) {
 }
 const filletMat = new THREE.MeshStandardMaterial({ roughness: .9, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
 filletMat.color.setRGB(.075, .078, .11);
+const filletMatP = new THREE.MeshPhongMaterial({ color: filletMat.color, specular: 0x050505, shininess: 6, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
 const filletMesh = new THREE.Mesh(new THREE.BufferGeometry(), filletMat); filletMesh.receiveShadow = true; filletMesh.frustumCulled = false; scene.add(filletMesh);
 const jBoard = (tex, w, h, alpha) => { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide, transparent: false, alphaTest: alpha ? .5 : 0 }), 40); m.frustumCulled = false; m.count = 0; m.castShadow = true; scene.add(m); return m; };
 const jbCL = jBoard(curveTex(true), 1.1, 1.1, true), jbCR = jBoard(curveTex(false), 1.1, 1.1, true), plates = new Map();
@@ -1135,7 +1179,8 @@ let cx = 1e9, cz = 1e9, activeSpines = [], activeCross = [];
 function placeObj(m, i, x, y, z, yaw, s = 1, pitch = 0, sz = s) {
   E.set(pitch, yaw, 0, 'YXZ'); Q.setFromEuler(E); V.set(x, y, z); S.set(s, s, sz); M4.compose(V, Q, S); m.setMatrixAt(i, M4); return M4;
 }
-function rebuild(px, pz) {
+function rebuild(px, pz) { const t0 = performance.now(); rebuildNow(px, pz); PERF.rb = performance.now() - t0; PERF.rbN++; }
+function rebuildNow(px, pz) {
   cx = Math.round(px / 200) * 200; cz = Math.round(pz / 200) * 200;
   const x0 = cx - TSEG * TSTEP / 2, z0 = cz - TSEG * TSTEP / 2;
   for (let j = 0; j < TN; j++) for (let i = 0; i < TN; i++) {
@@ -1169,9 +1214,17 @@ function rebuild(px, pz) {
   spineRib.forEach((m, i) => { if (i < activeSpines.length) fillRibbon(m, 0, activeSpines[i], cz); else m.visible = false; });
   crossRib.forEach((m, i) => { if (i < activeCross.length) fillRibbon(m, 1, activeCross[i], cx); else m.visible = false; });
 
-  const cnt = { spruce: 0, fruit: 0, bush: 0, rock: 0, tuft: 0 };
-  const put = (key, x, z, s, r) => { const m = VEG[key]; if (cnt[key] >= m.instanceMatrix.count) return; placeObj(m, cnt[key], x, H(x, z) - .15, z, r * 40, s); tmpC.setScalar(.86 + ((r * 97) % 1) * .24); m.setColorAt(cnt[key], tmpC); cnt[key]++; };
-  const CS = 14, RR = 770;
+  for (const m of VEGT.used) { m.visible = false; m.count = 0; VEGT.pools[m.userData.k].push(m); } VEGT.used = [];
+  const VB = new Map(), TS = VEGT.TS, vegK = GFX.veg / 100, tuftK = GFX.tuft / 100;
+  const put = (key, x, z, s, r) => {
+    if (((r * 7919) % 1) >= (key === 'tuft' ? tuftK : vegK)) return; /* gęstość z narzędzi (deterministycznie) */
+    const tx = Math.floor(x / TS), tz = Math.floor(z / TS), id = key + tx + ',' + tz; let b = VB.get(id);
+    if (!b) { b = { m: vegMesh(key), n: 0, y0: 1e9, y1: -1e9, tx, tz }; VB.set(id, b); }
+    if (b.n >= VEGT.cap[key]) return;
+    const y = H(x, z) - .15; placeObj(b.m, b.n, x, y, z, r * 40, s); tmpC.setScalar(.86 + ((r * 97) % 1) * .24); b.m.setColorAt(b.n, tmpC); b.n++;
+    if (y < b.y0) b.y0 = y; if (y > b.y1) b.y1 = y;
+  };
+  const CS = 14, RR = Math.min(770, GFX.vr);
   for (let ix = Math.floor((cx - RR) / CS); ix <= Math.floor((cx + RR) / CS); ix++) {
     for (let iz = Math.floor((cz - RR) / CS); iz <= Math.floor((cz + RR) / CS); iz++) {
       const r = hash(ix, iz), dens = .05 + .5 * sstep(.15, .75, .5 + .5 * Math.sin(ix * .09 + 1) * Math.cos(iz * .07 - 2));
@@ -1183,13 +1236,14 @@ function rebuild(px, pz) {
       else if (e > 3) put('rock', x, z, s, r);
     }
   }
-  const CT = 7, RT2 = 420;
+  const CT = 7, RT2 = 420 * Math.min(1, GFX.vr / 770);
   for (let ix = Math.floor((cx - RT2) / CT); ix <= Math.floor((cx + RT2) / CT); ix++) for (let iz = Math.floor((cz - RT2) / CT); iz <= Math.floor((cz + RT2) / CT); iz++) {
     const r = hash(ix + 999, iz - 77); if (r > .3) continue;
     const x = (ix + hash(ix + 5, iz + 1)) * CT, z = (iz + hash(ix - 2, iz + 8)) * CT;
     if (edgeDist(x, z) > 1.5) put('tuft', x, z, .8 + r * 1.6, r);
   }
-  for (const k in VEG) { const m = VEG[k]; m.count = cnt[k]; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+  for (const b of VB.values()) { const m = b.m; m.count = b.n; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; m.frustumCulled = !!GFX.cull;
+    m.boundingSphere.center.set((b.tx + .5) * TS, (b.y0 + b.y1) / 2, (b.tz + .5) * TS); m.boundingSphere.radius = Math.hypot(TS * .7072, (b.y1 - b.y0) / 2 + 16); }
 
   let nps = 0;
   const posts = (rt, ri, center) => {
@@ -1564,6 +1618,7 @@ function applySky() {
   hemi.intensity = .25 + .35 * sstep(-.2, 0, e) + .45 * dayF + .35 * cl * dayF + fl * 3;
   const snowE = .22 * W.snowCover * bright; terrainMat.emissive.setScalar(snowE); vegMat.emissive.setScalar(snowE * .6);
   RU.uWet.value = W.wet; RU.uSnow.value = W.snowCover; spineMat.roughness = crossMat.roughness = filletMat.roughness = .9 - .55 * W.wet;
+  spineMatP.specular.setScalar(.02 + .28 * W.wet); crossMatP.specular.copy(spineMatP.specular); filletMatP.specular.copy(spineMatP.specular); spineMatP.shininess = crossMatP.shininess = filletMatP.shininess = 6 + 70 * W.wet;
   rainMat.color.setScalar(.2 + .55 * bright + fl); snowMat.color.setScalar(.25 + .75 * bright + fl);
   cloudMat.color.copy(CC.cloudDay).lerp(CC.cloudGray, cl * .7).multiplyScalar(.25 + .75 * bright);
   cloudMat.emissive.copy(cHor).multiplyScalar(.35 + .25 * (1 - cl));
@@ -1622,6 +1677,7 @@ for (const s of [-1, 1]) {
   for (const z of [5.1, 2.6, -4.0, -5.2]) truckParts.push(Wh(.5, .4, TIRE, s * 1.05, .5, z));
 }
 const vMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .08, flatShading: true });
+const vMatL = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }); /* tańsze materiały (v61) */
 const vMesh = (parts, n) => { const m = new THREE.InstancedMesh(merged(parts), vMat, n); m.castShadow = true; m.frustumCulled = false; m.count = 0; m.setColorAt(0, new THREE.Color()); scene.add(m); return m; };
 const lMesh = (parts, hex, n, vc) => { const m = new THREE.InstancedMesh(merged(parts), new THREE.MeshBasicMaterial(vc ? { vertexColors: true, toneMapped: false } : { color: hex, toneMapped: false }), n); m.frustumCulled = false; m.count = 0; scene.add(m); return m; };
 const hexes = a => a.map(h => new THREE.Color(h));
@@ -2128,7 +2184,7 @@ for (const [id, k] of [['bIgn', 'ign'], ['bLights', 'lt'], ['bHorn', 'horn'], ['
 for (const b of document.querySelectorAll('#blk button')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = +b.dataset.b; if (d) setBlink(d); else toggleHazard(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v60', GAME_SEMVER = '0.24.5';
+const GAME_VER = 'v61', GAME_SEMVER = '0.24.6';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2153,7 +2209,7 @@ function logTick() {
   if (st.added === 0) LOG.tank = 0;
   if (st.odo - LOG.km >= 2000) {
     const dt = Math.max(1, st.driveT - LOG.dt0), km = (st.odo - LOG.km) / 1000;
-    glog('CO 2 KM', 'średnio ' + Math.round(km / dt * 3600) + ' km/h · spalanie ' + f1((st.lpm || rngDef()) * 1e5) + ' l/100 km · zasięg ' + fmtRng(rangeM()) + ' · zmęczenie ' + pct(FAT.v) + ' · ' + partsLine() + ' · pogoda ' + W.target + (W.wet > .3 ? ', mokro' : '') + (W.snowCover > .4 ? ', śnieg' : '') + ' · zlecenia ' + JOBS.list.length);
+    glog('CO 2 KM', 'średnio ' + Math.round(km / dt * 3600) + ' km/h · spalanie ' + f1((st.lpm || rngDef()) * 1e5) + ' l/100 km · zasięg ' + fmtRng(rangeM()) + ' · zmęczenie ' + pct(FAT.v) + ' · ' + partsLine() + ' · pogoda ' + W.target + (W.wet > .3 ? ', mokro' : '') + (W.snowCover > .4 ? ', śnieg' : '') + ' · zlecenia ' + JOBS.list.length + perfSeg());
     LOG.km = st.odo; LOG.dt0 = st.driveT;
   }
   const c = cfgDiff(); if (c !== LOG.cfg) { if (LOG.cfg) glog('KONFIGURACJA', c); LOG.cfg = c; }
@@ -2166,6 +2222,7 @@ function logText() {
     'Części: ' + partsLine(),
     'Zlecenia aktywne: ' + act + ' · wykonane ' + JOBS.done + ', zarobione ' + zl(JOBS.earned),
     'Konfiguracja (różnice od domyślnej): ' + cfgDiff() + ' · ' + (MOD.mode === 'unlock' ? 'Shift – szybciej' : MOD.mode === 'lock' ? 'Shift – wolniej' : 'bez ograniczeń') + ' ' + MOD.spd + ' km/h · widok ' + (fpv ? 'z oczu' : 'zza') + ' · ' + (isTouch ? 'dotyk' : 'komputer') + (getPad(), ' · pad: ' + PADS.info),
+    'Grafika: ' + gfxDesc() + ' · ekran ' + innerWidth + '×' + innerHeight + ' × ' + devicePixelRatio + ' · FPS (5 s) ' + (PERF.iv.length ? Math.round(PERF.iv.length * 1000 / PERF.iv.reduce((a, b) => a + b[1], 0)) : '–'),
     'Format: godzina | licznik km | godzina w grze | pieniądze | paliwo | zdarzenie',
     '---', ...LOG.a].join('\n');
 }
@@ -2234,7 +2291,7 @@ const cfgCode = () => btoa(JSON.stringify({ ...CFG, v: 1 }));
 $('cfgCopy').addEventListener('click', () => { const c = cfgCode(); $('cfgCode').value = c; try { navigator.clipboard.writeText(c).then(() => note('Kod konfiguracji skopiowany.', 2000), () => note('Kod konfiguracji w polu tekstowym.', 2500)); } catch (_) { note('Kod konfiguracji w polu tekstowym.', 2500); } });
 $('cfgLoad').addEventListener('click', () => { let o = null; try { o = JSON.parse(atob($('cfgCode').value.trim())); } catch (_) {} const c = cfgClean(o); if (!Object.keys(c).length) { note('To nie jest poprawny kod konfiguracji.', 2500); return; } Object.assign(CFG, CFG_DEF, c); applyCfg(); note('Wczytano konfigurację.', 2000); });
 $('cfgReset').addEventListener('click', e => twoStep(e.currentTarget, () => {
-  Object.assign(CFG, CFG_DEF); applyCfg(); setHelp(false); mgDefaults(); setTimeMode('server'); $('tSp').value = 'cfg'; $('tSp').dispatchEvent(new Event('change'));
+  Object.assign(CFG, CFG_DEF); applyCfg(); setHelp(false); mgDefaults(); gfxDefaults(); setTimeMode('server'); $('tSp').value = 'cfg'; $('tSp').dispatchEvent(new Event('change'));
   $('wSel').value = 'auto'; W.mode = 'auto'; W.next = 120;
   if (FAT.pre != null) { FAT.v = FAT.pre; FAT.pre = null; FAT.warn = 0; while (FAT.warn < 4 && FAT.v >= FAT_L[FAT.warn]) FAT.warn++; fatSel(); }
   note('Przywrócono domyślne ustawienia administracyjne (konfiguracja, interfejs, czas, pogoda, zmęczenie sprzed testu).', 2500); }));
@@ -2699,6 +2756,61 @@ function mgDefaults() {
   mgPlace();
 }
 mgPlace();
+/* ===== wydajność (v61, plan 55 – etap 0/1): przełączniki w narzędziach, panel, wpisy w dzienniku ===== */
+const MSWAP = [[spineMat, spineMatP], [crossMat, crossMatP], [filletMat, filletMatP], [vMat, vMatL]];
+function applyMats() { const to = GFX.lam ? 1 : 0; scene.traverse(o => { if (!o.material || Array.isArray(o.material)) return; for (const pr of MSWAP) if (o.material === pr[1 - to]) { o.material = pr[to]; break; } }); }
+function applyShadow() {
+  renderer.shadowMap.enabled = !!GFX.shadow; renderer.shadowMap.type = GFX.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap; renderer.shadowMap.needsUpdate = true;
+  if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  const ms = new Set(); scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => ms.add(m)); }); for (const pr of MSWAP) pr.forEach(m => ms.add(m)); ms.forEach(m => { m.needsUpdate = true; });
+}
+function applyMsaa() { const n = GFX.msaa ? (isTouch ? 2 : 4) : 0; for (const t of [composer.renderTarget1, composer.renderTarget2]) { t.samples = n; t.dispose(); } }
+const G_UI = [['gPanel', 'panel'], ['gShadow', 'shadow'], ['gSoft', 'soft'], ['gCull', 'cull'], ['gPost1', 'post1'], ['gBq', 'bq'], ['gMsaa', 'msaa'], ['gLam', 'lam']];
+const G_SL = [['gScale', 'scale', '%'], ['gVeg', 'veg', '%'], ['gTuft', 'tuft', '%'], ['gVr', 'vr', ' m']];
+const onOff = v => v ? 'wł.' : 'wył.';
+const G_N = { scale: v => 'skala renderu ' + v + '%', shadow: v => 'cienie ' + onOff(v), soft: v => 'miękkie cienie ' + onOff(v), cull: v => 'kafle roślinności ' + onOff(v), post1: v => 'jedno przejście ' + onOff(v),
+  bq: v => 'poświata ' + (v ? '¼' : '½') + ' rozdz.', msaa: v => 'MSAA ' + onOff(v), lam: v => 'materiały ' + (v ? 'tańsze' : 'pełne'), veg: v => 'drzewa ' + v + '%', tuft: v => 'trawa ' + v + '%', vr: v => 'zasięg roślinności ' + v + ' m' };
+function gfxDesc() {
+  const d = Object.keys(GFX).filter(k => G_N[k] && GFX[k] !== GFX_DEF[k]).map(k => G_N[k](GFX[k])), pr = renderer.getPixelRatio();
+  return (d.length ? d.join(', ') : 'domyślna') + ' · poświata ' + onOff(bloom.enabled) + ' · obraz ' + Math.round(innerWidth * pr) + '×' + Math.round(innerHeight * pr);
+}
+let gfxLT = 0; function gfxLog() { clearTimeout(gfxLT); gfxLT = setTimeout(() => glog('GRAFIKA', gfxDesc()), 1500); }
+function gfxApply(keys) {
+  let rb = false;
+  for (const k of keys) {
+    if (k === 'shadow' || k === 'soft') applyShadow(); else if (k === 'post1') applyPost(); else if (k === 'bq' || k === 'scale') applyRes(); else if (k === 'msaa') applyMsaa(); else if (k === 'lam') applyMats();
+    else if (k === 'cull') { for (const m of VEGT.used) m.frustumCulled = !!GFX.cull; } else if (k === 'veg' || k === 'tuft' || k === 'vr') rb = true;
+  }
+  if (rb) rebuild(st.x, st.z);
+}
+function gfxUI() { for (const [id, k] of G_UI) $(id).checked = !!GFX[k]; for (const [id, k, u] of G_SL) { $(id).value = GFX[k]; $(id + 'V').textContent = GFX[k] + u; } }
+for (const [id, k] of G_UI) $(id).addEventListener('change', e => { GFX[k] = e.target.checked ? 1 : 0; gfxSave(); gfxApply([k]); if (k !== 'panel') gfxLog(); });
+for (const [id, k, u] of G_SL) {
+  $(id).addEventListener('input', e => { GFX[k] = +e.target.value; $(id + 'V').textContent = GFX[k] + u; if (k === 'scale') applyRes(); });
+  $(id).addEventListener('change', () => { gfxSave(); if (k !== 'scale') gfxApply([k]); gfxLog(); });
+}
+function gfxDefaults() { const ch = Object.keys(GFX).filter(k => GFX[k] !== GFX_DEF[k]); Object.assign(GFX, GFX_DEF); gfxSave(); gfxApply(ch); gfxUI(); }
+$('gDef').addEventListener('click', () => { gfxDefaults(); gfxLog(); });
+gfxUI(); applyMats();
+const f0 = v => Math.round(v), fms = v => v < 10 ? v.toFixed(1).replace('.', ',') : String(Math.round(v));
+function perfFrame(now) {
+  const dt = PERF.last ? now - PERF.last : 16; PERF.last = now;
+  PERF.iv.push([now, dt]); while (PERF.iv.length && now - PERF.iv[0][0] > 5000) PERF.iv.shift();
+  PERF.secN++; if (!PERF.secT) PERF.secT = now;
+  if (now - PERF.secT >= 1000) { const f = PERF.secN * 1000 / (now - PERF.secT); PERF.sec.push(f); if (PERF.sec.length > 5) PERF.sec.shift(); if (running && !MAP.open && !GAR.open) PERF.segMin = Math.min(PERF.segMin, f); PERF.secN = 0; PERF.secT = now; }
+  if (running && !MAP.open && !GAR.open && dt < 2000) { PERF.segN++; PERF.segT += dt; }
+  const on = !!GFX.panel && ADM.on; if ($('perf').hidden === on) $('perf').hidden = !on;
+  if (!on || now - PERF.upd < 500) return; PERF.upd = now;
+  let sum = 0, mx = 0; for (const [, d] of PERF.iv) { sum += d; if (d > mx) mx = d; }
+  const n = PERF.iv.length, fa = n ? n * 1000 / sum : 0, fr = n ? sum / n : 0, lg = PERF.k ? PERF.lg / PERF.k : 0, rn = PERF.k ? PERF.rn / PERF.k : 0, pr = renderer.getPixelRatio(), inf = { calls: PERF.calls || 0, triangles: PERF.tris || 0 };
+  PERF.lg = PERF.rn = PERF.k = 0;
+  $('perf').textContent = 'FPS ' + f0(fa) + ' (5 s) · min ' + (PERF.sec.length ? f0(Math.min(...PERF.sec)) : '–') + ' · najdł. klatka ' + f0(mx) + ' ms\n' +
+    'klatka ' + fms(fr) + ' ms = logika ' + fms(lg) + ' + render ' + fms(rn) + ' + GPU ~' + fms(Math.max(0, fr - lg - rn)) + '\n' +
+    'rysowania ' + inf.calls + ' · trójkąty ' + (inf.triangles / 1e6).toFixed(2).replace('.', ',') + ' mln\n' +
+    'obraz ' + Math.round(innerWidth * pr) + '×' + Math.round(innerHeight * pr) + ' (skala ' + GFX.scale + '%, PR ' + pr.toFixed(2).replace('.', ',') + ')\n' +
+    'przebudowa świata ' + f0(PERF.rb) + ' ms (' + PERF.rbN + '×)';
+}
+function perfSeg() { const t = PERF.segT > 0 ? ' · FPS śr. ' + f0(PERF.segN * 1000 / PERF.segT) + ', min ' + (PERF.segMin < 1e9 ? f0(PERF.segMin) : '–') : ''; PERF.segN = PERF.segT = 0; PERF.segMin = 1e9; return t; }
 function updateCamera(dt) {
   if (renderer.xr.isPresenting) { updateVRCam(); return; }
   if (dragId === null && performance.now() - lastCamT > 1800) { const k = Math.exp(-dt * 1.8); camOff *= k; if (!PADB.look) camPitch = .26 + (camPitch - .26) * k; }
@@ -3686,6 +3798,7 @@ $('goVR').addEventListener('click', enterVR); $('bVR').addEventListener('click',
 /* ================= pętla ================= */
 let last = performance.now(), acc = 0;
 function frame(now) {
+  const tF = performance.now(); renderer.info.reset(); perfFrame(now);
   if (FPS.on) { FPS.n++; if (now - FPS.t > 500) { $('fps').textContent = Math.round(FPS.n * 1000 / (now - FPS.t)) + ' FPS'; FPS.n = 0; FPS.t = now; } }
   const dt = MAP.open || GAR.open ? 0 : clamp((now - last) / 1000, 0, .05); last = now; simT += dt;
   if (running && !st.crashed && dt > 0) WALLET.money += CFG.income * gameHps() * dt;
@@ -3729,9 +3842,11 @@ function frame(now) {
   mTail.emissiveIntensity = .6 + nightF * 1.5 + brk * 3;
   sun.position.copy(bike.position).addScaledVector(sunL, 150); sun.target.position.copy(bike.position);
   blinkTick(dt); ctrlTick(dt, performance.now()); logTick(); jobBeams(); fatigueVisual(); applySky(); updateCamera(dt); camera.getWorldPosition(camW); updateDeco(dt); updatePrecip(dt); updateHud(dt); updateAudio(thr);
+  const tL = performance.now();
   if (renderer.xr.isPresenting) renderer.render(scene, camera); else composer.render(dt);
+  PERF.lg += tL - tF; PERF.rn += performance.now() - tL; PERF.k++; PERF.calls = renderer.info.render.calls; PERF.tris = renderer.info.render.triangles;
 }
-addEventListener('resize', () => { if (renderer.xr.isPresenting) return; renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+addEventListener('resize', () => { if (renderer.xr.isPresenting) return; applyRes(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
 if (!placeAtStation(0, START_Z)) placeOnRoad(0, 0, START_Z, 1);
 rebuild(st.x, st.z);
