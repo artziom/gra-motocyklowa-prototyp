@@ -450,6 +450,29 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
 body.pre #tMap,body.pre #tJobs,body.pre #dev .dsb .df,body.pre #dev .dsb>span:last-child{display:none!important}
 @media (max-height:430px){.stp{padding:12px 16px;gap:7px}.stp h1{font-size:30px}.stp .ver{font-size:14px;margin:0}.sbtn{min-height:44px;font-size:19px;gap:12px}.sbtn svg{width:22px;height:22px}.sbtn.sgo{min-height:58px}.stt small{font-size:14px}.slinks button{font-size:15px;padding:2px 0}#sStat{font-size:15px;padding:6px 10px}}
 body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #navb,body.stOn #slipw,body.stOn #bHorn,body.stOn #bIgn,body.stOn #bLights,body.stOn #bPass,body.stOn #blk{display:none!important}
+#over.devf{z-index:9}
+.ovT{border-color:rgba(224,96,79,.7)!important;background:#3a1a1a!important;color:#ffd3cc!important}.ovT.tow{border-color:rgba(255,190,70,.6)!important;background:#3a2e14!important;color:#ffd88a!important}.ovT.end{border-color:rgba(255,255,255,.3)!important;background:#222d33!important;color:#e3e8ee!important}
+.ovT,.dtrw .dsp{min-width:0}.ovT span{overflow:hidden;text-overflow:ellipsis}.dtrw .dsp{flex:1 1 auto}
+.rvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;padding:12px}
+.rvp{background:#1a2328;border-radius:10px;padding:12px 16px;min-width:0}
+.rvp h3{margin:4px 0 6px;font-size:19px;font-weight:800}.rvp h3+p{margin-top:0}
+.rvp p{margin:2px 0 8px;font-size:16px;color:#c9d3d8;line-height:1.35}.rvp p.rvs{font-size:14px;color:#8b96a3}
+.rvpr{display:grid;grid-template-columns:112px 1fr 46px;align-items:center;gap:10px;font-size:16px;margin:6px 0;color:#c9d3d8}.rvpr>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rvpr>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.rvpr.mid{color:#ffd88a}.rvpr.bad{color:#ff8a78}
+.rvb{position:relative;height:12px;border-radius:3px;background:#2a3338}
+.rvb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}.rvb i.pv{background:rgba(47,111,210,.65)}
+.rvb b{position:absolute;left:60%;top:-4px;bottom:-4px;border-left:1px dashed rgba(255,255,255,.55)}
+.rvo{display:flex;align-items:center;gap:12px;width:100%;margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#222d33;color:#e3e8ee;text-align:left}
+.rvo .rd{width:18px;height:18px;border-radius:50%;border:2px solid #8b96a3;flex:0 0 auto;display:grid;place-items:center}
+.rvo.on{background:#1a2b3c;border-color:rgba(127,182,255,.85)}.rvo.on .rd{border-color:#7fb6ff}.rvo.on .rd::after{content:'';width:8px;height:8px;border-radius:50%;background:#7fb6ff}
+.rvo:disabled{opacity:.45;cursor:not-allowed}
+.rvo .ot{flex:1 1 auto;display:flex;flex-direction:column;min-width:0}.rvo .ot b{font-size:17px}.rvo small{font-size:14px;color:#9fb0c2}.rvo small.w{color:#ffb37a}
+.rvo .pr{font-size:18px;font-weight:800;white-space:nowrap}
+.rvo .rec{margin-left:8px;padding:1px 6px;border-radius:4px;background:rgba(47,111,210,.4);font-size:13px;font-weight:700;color:#d6e8ff}
+#rvBill{margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,.1)}#rvBill p{margin:4px 0}#rvBill b{color:#fff}#rvBill .lo{color:#ff8a78}
+#rvNo{color:#ffb4a6!important;font-weight:700}
+.rvlk{display:flex;gap:20px;justify-content:flex-end;margin-top:6px}.rvlk button{border:0;background:none;padding:6px 0;color:#8fb3d9;font-size:17px;font-weight:700}
+@media (max-height:430px){.rvg{padding:8px;gap:8px}.rvp{padding:8px 12px}.rvp h3{font-size:16px;margin:2px 0 4px}.rvp p{font-size:14px;margin:1px 0 5px}.rvpr{font-size:14px;margin:4px 0;grid-template-columns:96px 1fr 40px}.rvo{padding:5px 10px;margin:4px 0}.rvo .ot b{font-size:15px}.rvo small{font-size:12px}.rvo .pr{font-size:16px}.rvlk button{font-size:15px;padding:3px 0}}
 #rot{display:none;position:fixed;inset:0;z-index:9;place-items:center;padding:24px;background:#16201b;text-align:center;font-size:24px;font-weight:700}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:grid}}
 </style>
@@ -487,26 +510,26 @@ body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #na
     </div>
   </div>
 </div></div>
-<div id="over" class="ovl" hidden>
-  <div class="card glass">
-    <h1>Koniec gry</h1>
+<div id="over" class="devf" hidden><div class="dvi"><div class="dsb"></div>
+<div class="dtrw"><span class="ntl ovT" id="ovT" data-ic="warn"><span id="ovTt">Upadek</span></span><span class="dsp"></span><button id="rvGo" class="dex" data-ic="exit"><span id="rvGoT">Jedź dalej</span></button></div>
+<div class="dbody"><div class="rvg">
+  <div class="rvp">
+    <h3>Co się stało</h3>
     <p id="why">Upadek</p>
-    <div class="stats">
-      <div><b id="oDist">0.0</b><span>km przejechane</span></div>
-      <div><b id="oTime">0:00</b><span>czas jazdy</span></div>
-      <div><b id="oMax">0</b><span>km/h maks.</span></div>
-    </div>
-    <div id="revive" hidden>
-      <div class="rvh">Napraw motocykl i kontynuuj</div>
-      <label class="rvl">Naprawa części potrzebnych do jazdy do <b id="rvPct">100%</b> <span id="rvMax"></span><input type="range" id="rvSl" min="0" max="100" step="1" value="100"></label>
-      <div class="rvc"><span id="rvFeeL">Szpital i holowanie</span> <b id="rvFee">0 zł</b> · naprawa <b id="rvRep">0 zł</b> · razem <b id="rvSum">0 zł</b><br>masz <b id="rvMoney">0 zł</b> · zostanie <b id="rvRest">0 zł</b><br>w baku <b id="rvFuel">0 l</b> · start od najbliższej stacji paliw</div>
-      <button id="rvGo" class="big">Zapłać i kontynuuj</button>
-    </div>
-    <p id="rvNo" class="rvno" hidden></p>
-    <button id="again" class="big alt">Nowa gra</button>
-    <button id="overLoad" class="big alt">Inna gra</button>
+    <p id="ovStats" class="rvs"></p>
+    <h3 id="rvPh">Stan motocykla</h3>
+    <div id="rvParts"></div>
+    <p class="rvs" id="rvHint">Kreska = 60%: poniżej część działa gorzej. Niebieskie – po wybranej naprawie.</p>
   </div>
-</div>
+  <div class="rvp">
+    <h3 id="rvOh">Jak naprawić?</h3>
+    <div id="rvOpts"></div>
+    <div id="rvBill"></div>
+    <p id="rvNo" hidden></p>
+    <div class="rvlk"><button id="again">Nowa gra</button><button id="overLoad">Inna gra</button></div>
+  </div>
+</div></div>
+</div></div>
 <div id="fps" class="glass" hidden>– FPS</div><div id="perf" hidden></div>
 <div id="garage" class="devf" hidden><div class="dvi"><div class="dsb"></div>
 <div class="dtrw"><div class="utabs dtr"><button class="on" data-ic="wrench" tabindex="-1">Serwis motocykla</button></div><button id="gClose" class="dex" data-ic="exit">Wróć do jazdy</button></div>
@@ -2387,7 +2410,7 @@ for (const [id, k] of [['bIgn', 'ign'], ['bLights', 'lt'], ['bHorn', 'horn'], ['
 for (const b of document.querySelectorAll('#blk button')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = +b.dataset.b; if (d) setBlink(d); else toggleHazard(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v73', GAME_SEMVER = '0.26.1';
+const GAME_VER = 'v74', GAME_SEMVER = '0.26.2';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -3330,9 +3353,7 @@ function updateHud(dt) {
   if (!$('world').hidden && (FPS.calT = (FPS.calT || 0) + 1) % 15 === 0) refreshCal();
   if (st.crashed && st.crashT > 1.6 && $('over').hidden) {
     $('why').textContent = st.reason;
-    $('oDist').textContent = (st.odo / 1000).toFixed(1);
-    const t = Math.floor(st.driveT); $('oTime').textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
-    $('oMax').textContent = Math.round(st.maxV * 3.6);
+    { const t = Math.floor(st.driveT), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60; $('ovStats').textContent = 'W tej grze: ' + (st.odo / 1000).toFixed(1).replace('.', ',') + ' km · ' + (h ? h + ' h ' : '') + m + ' min jazdy · maks. ' + Math.round(st.maxV * 3.6) + ' km/h'; }
     setupRevive(); $('over').hidden = false; autosave();
   }
 }
@@ -3869,7 +3890,7 @@ function restart() {
   resetCam(); camInit = false; $('over').hidden = true;
   rebuild(st.x, st.z);
 }
-$('again').addEventListener('click', e => { if (!$('revive').hidden) twoStep(e.currentTarget, newGame); else newGame(); });
+$('again').addEventListener('click', e => { if (RV.ok) twoStep(e.currentTarget, newGame); else newGame(); });
 /* ===== kontynuacja po wypadku: naprawa + szpital/holowanie, start z najbliższej stacji ===== */
 const zl = v => Math.round(v).toLocaleString('pl-PL') + ' zł';
 const rvFee = () => Math.round(CFG.hospital * (st.fell ? 1 : .4));
@@ -3877,16 +3898,50 @@ const RV_OK = 60; /* od tego stanu części nie pogarszają jazdy */
 const rvMin = () => PARTS.some(p => p.crit && DMG[p.id] < 5) ? 5 : 0;
 const rvRepair = X => PARTS.filter(p => p.crit).reduce((a, p) => a + Math.max(0, X - DMG[p.id]) / 100 * p.price * CFG.parts, 0);
 const rvCost = X => rvFee() + Math.round(rvRepair(X));
+/* v74: okno po wypadku w stylu ekranu motocykla – zamiast suwaka trzy opcje: tylko holowanie / napraw do jazdy (60%) / jak nowy (albo ile starczy) */
+const RV = { ok: false, opts: [], sel: 0 };
+const crits = () => PARTS.filter(p => p.crit);
 function setupRevive() {
   const money = WALLET.money; let mx = -1; for (let X = 100; X >= 0; X--) if (rvCost(X) <= money) { mx = X; break; }
-  const mn = rvMin(), ok = mx >= mn && money > 0;
-  $('revive').hidden = !ok; $('rvNo').hidden = ok; $('again').classList.toggle('alt', ok);
-  $('rvFeeL').textContent = st.fell ? 'Szpital i holowanie' : 'Holowanie';
-  if (!ok) { glog('KONIEC GRY', 'brak pieniędzy na kontynuację (' + zl(money) + ', potrzeba co najmniej ' + zl(rvCost(mn)) + ')'); $('rvNo').textContent = money <= 0 ? 'Stan konta 0 zł – nie stać Cię na naprawę. Koniec gry.' : 'Za mało pieniędzy na ' + (st.fell ? 'szpital, holowanie' : 'holowanie') + ' i naprawę (potrzeba co najmniej ' + zl(rvCost(mn)) + ', masz ' + zl(money) + '). Koniec gry.'; return; }
-  const sl = $('rvSl'), lo = Math.min(mx, Math.max(mn, Math.floor(Math.min(...PARTS.filter(p => p.crit).map(p => DMG[p.id]))))); sl.min = lo; sl.max = mx; sl.disabled = lo >= mx; /* v36: lewy koniec = stan najsłabszej części krytycznej – poniżej suwak nic nie zmieniał */ { const fuelRes = Math.max(0, FUEL.cap - st.fuel) * FUEL.price, need = PARTS.some(p => p.crit && DMG[p.id] < RV_OK) ? RV_OK : 0; let dv = lo; for (let X = Math.min(mx, Math.max(need, lo)); X >= lo; X--) if (money - rvCost(X) >= fuelRes + 50) { dv = X; break; } sl.value = dv; } /* domyślnie tylko do 60% (części działają w pełni) i zostaw pieniądze na pełny bak + 50 zł */ $('rvMax').textContent = (mx < 100 ? '(więcej nie wystarczy pieniędzy) ' : '') + '· części działają w pełni od ' + RV_OK + '%'; rvShow();
+  const mn = rvMin(), ok = mx >= mn && money > 0, fell = st.fell, tow = !fell && /paliw/i.test(st.reason || '');
+  RV.ok = ok; RV.opts = []; RV.sel = 0;
+  $('ovTt').textContent = !ok ? 'Koniec gry' : fell ? 'Upadek – motocykl uszkodzony' : tow ? 'Pomoc drogowa' : 'Motocykl unieruchomiony';
+  $('ovT').classList.toggle('tow', ok && !fell); $('ovT').classList.toggle('end', !ok);
+  $('rvOpts').hidden = $('rvBill').hidden = $('rvOh').hidden = !ok; $('rvNo').hidden = ok; $('again').hidden = !ok;
+  if (!ok) {
+    glog('KONIEC GRY', 'brak pieniędzy na kontynuację (' + zl(money) + ', potrzeba co najmniej ' + zl(rvCost(mn)) + ')');
+    $('rvNo').textContent = money <= 0 ? 'Masz 0 zł – nie stać Cię na ' + (fell ? 'szpital, holowanie' : 'holowanie') + ' ani naprawę. To koniec tej gry.' : 'Za mało pieniędzy: ' + (fell ? 'szpital, holowanie' : 'holowanie') + ' i najmniejsza naprawa kosztują ' + zl(rvCost(mn)) + ', a masz ' + zl(money) + '. To koniec tej gry.';
+    $('rvGoT').textContent = 'Nowa gra'; $('rvOpts').innerHTML = ''; rvParts(-1); return;
+  }
+  const lo = Math.floor(Math.min(...crits().map(p => DMG[p.id]))), bad = crits().filter(p => DMG[p.id] < RV_OK).length, feeL = fell ? 'szpital i holowanie' : 'holowanie';
+  if (mn === 0) RV.opts.push({ X: lo, t: 'Tylko ' + feeL, s: bad ? (bad === 1 ? '1 część będzie działać gorzej' : bad + (bad < 5 ? ' części będą' : ' części będzie') + ' działać gorzej') : 'motocykl jest sprawny', w: bad > 0 });
+  if (bad) RV.opts.push({ X: RV_OK, t: 'Napraw do jazdy', s: rvCost(RV_OK) <= money ? 'wszystko działa normalnie' : 'za mało pieniędzy', rec: true, dis: rvCost(RV_OK) > money });
+  if (lo < 100) {
+    if (mx >= 100) RV.opts.push({ X: 100, t: 'Jak nowy (100%)', s: 'części do jazdy w pełni sprawne' });
+    else if (mx > lo && mx >= mn && mx !== RV_OK) RV.opts.push({ X: mx, t: 'Ile starczy (do ' + mx + '%)', s: mx < RV_OK ? 'części dalej będą słabsze' : 'wszystkie pieniądze na naprawę', w: true });
+    else RV.opts.push({ X: 100, t: 'Jak nowy (100%)', s: 'za mało pieniędzy', dis: true });
+  }
+  if (!RV.opts.length) RV.opts.push({ X: lo, t: 'Tylko ' + feeL, s: 'motocykl jest sprawny' });
+  const fuelRes = Math.max(0, FUEL.cap - st.fuel) * FUEL.price + 50; /* domyślny wybór: zalecana naprawa, a bez niej ta, po której zostaje na pełny bak + 50 zł (jak wcześniej suwak) */
+  let d = RV.opts.findIndex(o => o.rec && !o.dis); if (d < 0) d = RV.opts.findIndex(o => !o.dis && o.X > lo && money - rvCost(o.X) >= fuelRes); if (d < 0) d = RV.opts.findIndex(o => !o.dis); RV.sel = Math.max(0, d);
+  $('rvOpts').innerHTML = RV.opts.map((o, i) => '<button class="rvo" data-i="' + i + '"' + (o.dis ? ' disabled' : '') + '><span class="rd"></span><span class="ot"><b>' + o.t + (o.rec ? '<span class="rec">zalecane</span>' : '') + '</b><small' + (o.w || o.dis ? ' class="w"' : '') + '>' + o.s + '</small></span><span class="pr">' + zl(rvCost(o.X)) + '</span></button>').join('');
+  rvShow();
 }
-function rvShow() { const X = +$('rvSl').value; $('rvPct').textContent = rvRepair(X) > 0 ? X + '%' : 'bez naprawy'; $('rvFee').textContent = zl(rvFee()); $('rvRep').textContent = zl(rvRepair(X)); $('rvSum').textContent = zl(rvCost(X)); $('rvMoney').textContent = zl(WALLET.money); $('rvFuel').textContent = st.fuel.toFixed(1).replace('.', ',') + ' l (zasięg ~' + fmtRng(rangeM()) + ')'; { const rest = WALLET.money - rvCost(X), l = Math.min(FUEL.cap - st.fuel, rest / FUEL.price); $('rvRest').textContent = zl(rest) + (st.fuel < FUEL.cap - .05 ? ' (≈ ' + Math.max(0, l).toFixed(1).replace('.', ',') + ' l paliwa)' : ''); $('rvRest').style.color = l < Math.min(3, FUEL.cap - st.fuel) ? '#ff6a52' : ''; } }
-$('rvSl').addEventListener('input', rvShow);
+function rvParts(X) {
+  $('rvParts').innerHTML = crits().map(p => { const v = DMG[p.id], a = Math.max(v, X), c = v >= RV_OK ? '#5fc46f' : v >= 30 ? '#e0a33a' : '#e0604f';
+    return '<div class="rvpr' + (v >= RV_OK ? '' : v >= 30 ? ' mid' : ' bad') + '"><span>' + p.name.split(' (')[0].split(' i ')[0] + '</span><span class="rvb">' + (a > v ? '<i class="pv" style="width:' + a + '%"></i>' : '') + '<i style="width:' + Math.max(1, v) + '%;background:' + c + '"></i><b></b></span><span>' + Math.floor(v) + '%</span></div>'; }).join('');
+}
+function rvShow() {
+  const o = RV.opts[RV.sel]; if (!o) return; const X = o.X, cost = rvCost(X), rep = Math.round(rvRepair(X)), rest = WALLET.money - cost;
+  for (const b of $('rvOpts').children) b.classList.toggle('on', +b.dataset.i === RV.sel);
+  rvParts(X);
+  const l = Math.min(FUEL.cap - st.fuel, rest / FUEL.price), low = st.fuel < FUEL.cap - .05 && l < Math.min(3, FUEL.cap - st.fuel);
+  $('rvBill').innerHTML = '<p>' + (st.fell ? 'Szpital i holowanie ' : 'Holowanie ') + zl(rvFee()) + (rep > 0 ? ' + naprawa ' + zl(rep) : '') + ' = <b>' + zl(cost) + '</b></p>' +
+    '<p>Masz ' + zl(WALLET.money) + ', zostanie <b' + (low ? ' class="lo"' : '') + '>' + zl(rest) + '</b>' + (st.fuel < FUEL.cap - .05 ? ' (≈ ' + Math.max(0, l).toFixed(1).replace('.', ',') + ' l paliwa)' : '') + '</p>' +
+    '<p>W baku ' + st.fuel.toFixed(1).replace('.', ',') + ' l (zasięg ~' + fmtRng(rangeM()) + '). Ruszasz z najbliższej stacji paliw.' + (PARTS.some(p => !p.crit && hasPart(p) && DMG[p.id] < 60) ? ' Owiewki, światła' + (hasABS() ? ' i ABS' : '') + ' naprawisz w serwisie.' : '') + '</p>';
+  $('rvGoT').textContent = 'Zapłać ' + zl(cost) + ' i jedź dalej';
+}
+$('rvOpts').addEventListener('click', e => { const b = e.target.closest('.rvo'); if (!b || b.disabled) return; RV.sel = +b.dataset.i; rvShow(); });
 function nearestStationAbs(x, z, R = 7000) { let b = null, bd = 1e18; forStations(x - R, x + R, z - R, z + R, s => { const d = Math.hypot(s.x - x, s.z - z); if (d < bd) { bd = d; b = s; } }); return b; }
 function placeAtStation(x, z) {
   const s = nearestStationAbs(x, z); if (!s) return false;
@@ -3895,7 +3950,9 @@ function placeAtStation(x, z) {
   st.y = st.lastG = H(px, pz); return true;
 }
 $('rvGo').addEventListener('click', () => {
-  const X = +$('rvSl').value, cost = rvCost(X), rp = rvRepair(X) > 0; if (cost > WALLET.money) return;
+  if (!RV.ok) { newGame(); return; }
+  const o = RV.opts[RV.sel]; if (!o || o.dis) return;
+  const X = o.X, cost = rvCost(X), rp = rvRepair(X) > 0; if (cost > WALLET.money) return;
   const fee = rvFee(), rep = rvRepair(X);
   WALLET.money -= cost; PARTS.forEach(p => { if (p.crit) DMG[p.id] = Math.max(DMG[p.id], X); });
   vehicles.length = 0; used.fill(0); nav.route = nav.target = null;
