@@ -26,7 +26,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="stOn">
 
 <style>
 .money{display:flex;align-items:center;gap:5px;white-space:nowrap}
@@ -224,7 +224,7 @@ body.touch #spd{font-size:40px}
     </div>
     <div id="paneSave" class="pane" hidden>
       <div class="grp"><p class="adm">Gra zapisuje się sama na bieżąco (także pozycja) i po powrocie wznawia się w tym samym miejscu – na poboczu, z wyłączonym silnikiem. 4 miejsca to 4 osobne gry.<span class="adm-only"> „Kod” kopiuje grę jako tekst – kopia zapasowa albo przeniesienie na inne urządzenie.</span></p>
-      <div id="slots"></div></div>
+      <p id="saveFull" hidden>Wszystkie 4 miejsca są zajęte. Nową grę zaczniesz przyciskiem „Zacznij od nowa” przy aktywnej grze albo usuń inną grę i wybierz „Nowa gra tutaj”.</p><div id="slots"></div></div>
       <div class="grp adm-only"><div><label>Dziennik gry</label>
       <p class="adm">Zapisuje od początku tej gry: zlecenia, zderzenia i uszkodzenia, tankowanie, naprawy i koszty, odpoczynek, komunikaty i co 2 km stan motocykla. Każdy wpis od razu idzie też na serwer (webhook n8n) – z każdego urządzenia. Kopiowanie zostaje do szybkiego podglądu jednej sesji.</p>
       <div class="row"><button id="logCopy">Kopiuj dziennik</button><button id="logClear">Wyczyść dziennik</button></div>
@@ -436,20 +436,34 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
 .irow{margin-top:10px}.irow button{min-height:42px;font-size:16px}
 #info{z-index:12;touch-action:auto}#info .card{width:min(620px,100%)}
 #info .ih{margin:14px 0 2px;font-size:18px}#info .ih span{font-weight:600;opacity:.7}#info p{margin:4px 0 8px;font-size:15px;line-height:1.45}
+#start.ovl{place-items:center start;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:linear-gradient(90deg,rgba(5,8,10,.4),rgba(5,8,10,0) 60%)}
+.stp{width:min(430px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:20px 22px;border-radius:16px;border:3px solid #000;background:rgba(9,13,17,.9);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.stp h1{margin:0;font-size:42px;line-height:1;font-weight:800}
+.stp .ver{margin:0 0 6px;font-size:17px;color:#8b96a3;font-variant-numeric:tabular-nums}
+.sbtn{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:8px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#1c252b;color:#e3e8ee;font-size:23px;font-weight:800;text-align:left}
+.sbtn svg{width:26px;height:26px;flex:0 0 auto}.sbtn:disabled{opacity:.6;cursor:wait}
+.sbtn.sgo{min-height:74px;background:#163a26;border:2px solid rgba(70,210,122,.75);color:#e6f7ec}.sbtn.sgo svg{color:#8ff0b0}
+.stt{display:flex;flex-direction:column;min-width:0;line-height:1.15}.stt small{margin-top:3px;font-size:16px;font-weight:600;color:#a9ddbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slinks{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:2px}.slinks button{border:0;background:none;padding:6px 0;color:#8fb3d9;font-size:18px;font-weight:700}
+#sStat{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));padding:8px 14px;border-radius:10px;background:rgba(9,13,17,.82);font-size:19px;font-weight:700;white-space:nowrap}#sStat:empty{display:none}
+#saveFull{margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,190,70,.6);background:rgba(255,190,70,.12);color:#ffd88a;font-size:16px}
+body.pre #tMap,body.pre #tJobs,body.pre #dev .dsb .df,body.pre #dev .dsb>span:last-child{display:none!important}
+@media (max-height:430px){.stp{padding:12px 16px;gap:7px}.stp h1{font-size:30px}.stp .ver{font-size:14px;margin:0}.sbtn{min-height:44px;font-size:19px;gap:12px}.sbtn svg{width:22px;height:22px}.sbtn.sgo{min-height:58px}.stt small{font-size:14px}.slinks button{font-size:15px;padding:2px 0}#sStat{font-size:15px;padding:6px 10px}}
+body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #navb,body.stOn #slipw,body.stOn #bHorn,body.stOn #bIgn,body.stOn #bLights,body.stOn #bPass,body.stOn #blk{display:none!important}
 #rot{display:none;position:fixed;inset:0;z-index:9;place-items:center;padding:24px;background:#16201b;text-align:center;font-size:24px;font-weight:700}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:grid}}
 </style>
 <div id="start" class="ovl">
-  <div class="card glass">
+  <div class="stp">
     <h1>Gra Motocyklowa</h1>
     <p class="ver" id="verTxt">prototyp</p>
-    <button id="go" class="big" disabled>Ładowanie…</button>
-    <p id="goInfo" hidden></p>
-    <button id="goLoad" class="big alt" hidden>Wszystkie gry</button>
-    <button id="goVR" class="big vr" hidden>Jedź w VR</button>
-    <div class="row irow"><button id="sAbout">O grze</button><button id="sCtl">Sterowanie</button></div>
+    <button id="go" class="sbtn sgo" data-ic="play" disabled><span class="stt"><span id="goT">Ładowanie…</span><small id="goInfo" hidden></small></span></button>
+    <button id="goNew" class="sbtn" data-ic="plus" hidden>Nowa gra</button>
+    <button id="goSet" class="sbtn" data-ic="gear">Ustawienia</button>
+    <div class="slinks"><button id="goLoad" hidden>Zapisane gry</button><button id="sAbout">O grze</button><button id="sCtl">Sterowanie</button><button id="goVR" hidden>Jedź w VR</button></div>
     <div id="msg"></div>
   </div>
+  <div id="sStat"></div>
 </div>
 <div id="info" class="devf" hidden><div class="dvi"><div class="dsb"></div>
 <div class="dtrw"><div class="utabs dtr"><button id="iAbout" data-ic="info" class="on">O grze</button><button id="iCtl" data-ic="keys">Sterowanie</button><button id="iTut" data-ic="school">Samouczek</button></div><button id="infoClose" class="dex" data-ic="exit">Wróć</button></div>
@@ -2089,6 +2103,7 @@ function updateTraffic(dt) {
 /* ================= sterowanie ================= */
 const keys = {};
 const touch = { gasB: false, brakeB: false, gasS: 0, brakeS: 0, steer: 0 };
+const START = { on: true, a: 0 }; /* v73: ekran startowy na tle świata */
 let running = false, soundOn = true, kThr = 0, kBrk = 0;
 const MOD = { mode: 'unlock', spd: 90, brk: 60, pad: false, slow: false, act: false };
 const mThr = $('mThr'), mBrk = $('mBrk');
@@ -2127,7 +2142,7 @@ function padLayer() {
   if (!$('rest').hidden) return { roots: [$('rest')], k: 'rest', pref: ['restUp'] };
   if (GAR.open) return { roots: [$('garage')], k: 'gar' };
   if (MAP.open) { const w = !$('world').hidden, j = !$('jobs').hidden; return { roots: [$('ovRow'), w ? $('world') : j ? $('jobs') : $('map')], k: 'map' + (w ? 'S' : j ? 'J' : 'M') }; }
-  if (!$('start').hidden) return { roots: [$('start')], k: 'start', pref: ['go'] };
+  if (!$('start').hidden) return { roots: [$('start')], k: 'start', pref: ['go', 'goNew'] };
   if (PADB.act && ACT.show) return { roots: [], k: 'act' };
   PADB.act = false; return null;
 }
@@ -2300,6 +2315,7 @@ addEventListener('keydown', e => {
   if (/^Digit[1-9]$/.test(e.code) && ACT.show && running && !MAP.open && !GAR.open) { const it = ACT.items.filter(q => !q.row)[+e.code[5] - 1]; if (it) { if (it.tank) ACT.kt = e.code; else if (it.fn) it.fn(); hudT = 1; } }
   if (TUT.open) { if (e.code === 'ArrowRight' || e.code === 'Enter') tutStep(1); else if (e.code === 'ArrowLeft') tutStep(-1); else if (e.code === 'Escape') tutEnd(); return; }
   if (!$('info').hidden) { if (e.code === 'Escape') openInfo(false); return; }
+  if (!running && !renderer.xr.isPresenting) { if (e.code === 'Escape' && MAP.open) openMap(false); else if (e.code === 'KeyP') toggleWorld(); else if (e.code === 'KeyF') toggleFull(); return; } /* v73: na ekranie startowym tylko Ustawienia, pełny ekran i Esc */
   if (e.code === 'KeyR' && ADM.on && !st.crashed && !FAT.mode) resetNear();
   if (e.code === 'Home') resetCam();
   if (e.code === 'KeyC') toggleHazard();
@@ -2371,7 +2387,7 @@ for (const [id, k] of [['bIgn', 'ign'], ['bLights', 'lt'], ['bHorn', 'horn'], ['
 for (const b of document.querySelectorAll('#blk button')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = +b.dataset.b; if (d) setBlink(d); else toggleHazard(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v72', GAME_SEMVER = '0.26.0';
+const GAME_VER = 'v73', GAME_SEMVER = '0.26.1';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2787,6 +2803,8 @@ const ICO_S = {
   bike: 'M2 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M16 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 17l4-7h5l5 7M9 10l-2-3H5M14 10l1-3h3',
   user: 'M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2',
   dice: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01',
+  play: 'M7 4.5v15l12-7.5z',
+  plus: 'M12 5v14M5 12h14',
   tow: 'M2 16V8h11v8M13 10.5h4.5L21 14v2h-8M4 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M15 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M8 16h7'
 };
 const ICO = Object.fromEntries(Object.entries(ICO_S).map(([k, v]) => [k, new Path2D(v)]));
@@ -3229,6 +3247,15 @@ function afcTick(dt) {
 }
 function updateCamera(dt) {
   if (renderer.xr.isPresenting) { updateVRCam(); return; }
+  if (START.on) { /* v73: ekran startowy – kamera powoli krąży wokół motocykla, motocykl po prawej stronie kadru (panel menu z lewej) */
+    START.a += dt * .06; helm.visible = visor.visible = true;
+    const a = st.yaw + 2.4 + START.a, d = 6.4; V.set(st.x + Math.sin(a) * d, st.y + 2, st.z + Math.cos(a) * d);
+    const gy = H(V.x, V.z) + .8; if (V.y < gy) V.y = gy; camera.position.copy(V);
+    let fx = st.x - V.x, fz = st.z - V.z; const fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl;
+    const k = innerWidth > innerHeight * 1.2 ? 1.9 : 0; look.set(st.x + fz * k, st.y + .9, st.z - fx * k); camera.lookAt(look);
+    if (Math.abs(camera.fov - 52) > .05) { camera.fov = 52; camera.updateProjectionMatrix(); }
+    sky.position.copy(camera.position); return;
+  }
   afcTick(dt);
   if (dragId === null && performance.now() - lastCamT > 1800) { const fo = AFC.p > .26, k = Math.exp(-dt * (fo ? 3.5 : camPitch > .45 && Math.abs(st.v) > .45 ? 4 : 1.8)); camOff *= k; if (!PADB.look) camPitch = AFC.p + (camPitch - AFC.p) * k; }
   const sp = Math.abs(st.v), shake = st.rumble ? .006 : st.off && !st.air ? Math.min(.05, sp * .002) : 0;
@@ -3503,9 +3530,10 @@ function nearestStation() {
 }
 const stationTarget = s => { const z = s.z; return { rt: 0, ri: s.k, s: z, x: s.x, z: s.z, name: 'stacja paliw (' + roadName(0, s.k) + ')' }; };
 /* nakładka jak ekran motocykla (v69): zakładki Mapa | Zlecenia | Ustawienia | Zapisane gry | Narzędzia adm. */
-const ovTabs = () => ['map', 'jobs', 'set', 'save'].concat(ADM.on ? ['adm'] : []);
+const ovTabs = () => (running ? ['map', 'jobs'] : []).concat(['set', 'save']).concat(ADM.on ? ['adm'] : []);
 function setOvTab(t) {
   if (t === 'adm' && !ADM.on) t = 'set';
+  if (!running && (t === 'map' || t === 'jobs')) t = 'set'; /* v73: przed startem gry tylko Ustawienia / Zapisane gry / Narzędzia */
   OV.tab = t; for (const k in OV_T) $(OV_T[k]).classList.toggle('on', k === t);
   const ws = t === 'set' || t === 'save' || t === 'adm', w = $('world'); w.classList.add('inMap'); w.hidden = !ws;
   if (ws) { setTab(t === 'set' ? 'game' : t === 'save' ? 'save' : 'world'); refreshCal(); w.scrollTop = 0; }
@@ -3514,6 +3542,7 @@ function setOvTab(t) {
   if (PADB.el && !PADB.el.getClientRects().length) padFocus(null);
 }
 function openMap(on, tab = 'map') {
+  document.body.classList.toggle('pre', !running); $('tClose').lastChild.textContent = running ? 'Graj dalej' : 'Wróć'; if (!on) $('saveFull').hidden = true;
   $('dev').hidden = !on; MAP.open = on; nav.sel = null; $('mSel').hidden = true;
   if (on) { MAP.cx = st.x; MAP.cz = st.z; if (!MAP.init) { MAP.init = true; MAP.scale = Math.min(innerWidth, innerHeight) / 4500; } setOvTab(tab); dsbUpd(); }
   else { $('world').hidden = true; $('jobs').hidden = true; JOBS.open = false; }
@@ -3755,6 +3784,10 @@ function applySnap(d) {
   if (bed && FAT.v > .02 && !d.over) { FAT.mode = 'bed'; $('rest').hidden = false; renderRest(); }
   return { off, r };
 }
+function slotShort(d) { /* v73: jedna linia pod „Graj dalej” */
+  const P = roadAt(num(d.x, 0), num(d.z, 0)), where = d.over ? 'koniec gry' : stationPad(num(d.x, 0), num(d.z, 0)) ? 'na stacji' : P.on ? roadName(P.best.t, P.best.i) : 'poza drogą';
+  return (d.nick ? escH(nickClean(d.nick)) + ' · ' : '') + where + ' · ' + Math.round(num(d.odo, 0) / 1000) + ' km · ' + Math.floor(num(d.money, 0)).toLocaleString('pl-PL') + ' zł';
+}
 function slotText(d) {
   const P = roadAt(num(d.x, 0), num(d.z, 0)), where = d.over ? 'koniec gry' : stationPad(num(d.x, 0), num(d.z, 0)) ? 'na stacji' + (d.rest === 'bed' ? ' (motel)' : '') : P.on ? roadName(P.best.t, P.best.i) : 'poza drogą', t = Math.floor(num(d.driveT, 0));
   return (d.nick ? '<b>' + escH(nickClean(d.nick)) + '</b> · ' : '') + where + ' · ' + (num(d.odo, 0) / 1000).toFixed(1) + ' km · ' + Math.floor(t / 60) + ' min jazdy · zmęczenie ' + pct(num(d.fat, 0, 0, 1)) + '<br>' +
@@ -3767,7 +3800,7 @@ function renderSaves() {
   for (let i = 1; i <= SLOTS; i++) {
     const d = readSlot(i), act = i === SAVE.slot;
     h += '<div class="slot' + (act ? ' act' : '') + '"><b>Gra ' + i + (act ? ' · aktywna' : '') + '</b><div class="si">' + (d ? slotText(d) : 'pusto') + '</div><div class="sbtns">' +
-      (act ? '<button class="sv" data-a="fresh" data-i="' + i + '">Zacznij od nowa</button><button data-a="nick" data-i="' + i + '">Zmień nick</button>'
+      (act ? '<button class="sv" data-a="fresh" data-i="' + i + '">Zacznij od nowa</button>' + (running ? '<button data-a="nick" data-i="' + i + '">Zmień nick</button>' : '')
         : '<button class="' + (d ? 'ld' : 'sv') + '" data-a="' + (d ? 'play' : 'new') + '" data-i="' + i + '">' + (d ? 'Graj' : 'Nowa gra tutaj') + '</button>') +
       '<button class="adm-only" data-a="code" data-i="' + i + '"' + (d ? '' : ' disabled') + '>Kod</button>' +
       '<button data-a="del" data-i="' + i + '"' + (d && !act ? '' : ' disabled') + '>Usuń</button></div></div>';
@@ -3825,8 +3858,8 @@ function newGame() {
   startFlow(true);
 }
 $('overLoad').addEventListener('click', () => { $('over').hidden = true; openMap(true, 'save'); });
-$('goLoad').addEventListener('click', () => { startRide(); openMap(true, 'save'); });
-{ const d = readSlot(SAVE.slot); let any = false; for (let i = 1; i <= SLOTS; i++) if (readSlot(i)) any = true; $('goLoad').hidden = !any; SAVE.has = !!d; if (d) $('goInfo').innerHTML = 'Gra ' + SAVE.slot + ': ' + slotText(d); $('goInfo').hidden = !d; }
+$('goLoad').addEventListener('click', () => openMap(true, 'save')); /* v73: bez startu gry – z nakładki „Wróć” wraca na ekran startowy */
+{ const d = readSlot(SAVE.slot); let any = false; for (let i = 1; i <= SLOTS; i++) if (readSlot(i)) any = true; $('goLoad').hidden = !any; SAVE.has = !!d; if (d) $('goInfo').innerHTML = slotShort(d); $('goInfo').hidden = !d; }
 function restart() {
   vehicles.length = 0; used.fill(0); nav.route = nav.target = null;
   if (!placeAtStation(0, START_Z)) placeOnRoad(0, 0, START_Z, 1);
@@ -4200,13 +4233,14 @@ function updateVRCam() {
   sky.position.copy(rig.position);
 }
 function startRide() { initAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); running = true; $('start').hidden = true;
+  if (START.on) { START.on = false; helm.visible = visor.visible = !fpv; camInit = false; resetCam(); } document.body.classList.remove('pre', 'stOn');
   setTimeout(() => { if (soundOn && actx && actx.state !== 'running') note('Dźwięk wyłączony przez przeglądarkę – kliknij albo naciśnij dowolny klawisz, żeby go włączyć.', 5000); }, 600); }
 /* przeglądarka włącza dźwięk tylko po kliknięciu / klawiszu / dotyku (nie po przycisku pada) */
 for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => { if (soundOn && actx && actx.state === 'suspended') actx.resume().catch(() => {}); }, true);
 const vrBlocked = 'VR nie ruszy w podglądzie na claude.ai (ramka blokuje WebXR). Otwórz grę jako osobną stronę, np. z GitHub Pages lub Netlify.';
 async function enterVR() {
   try { const s = await navigator.xr.requestSession('immersive-vr'); await renderer.xr.setSession(s); startRide(); }
-  catch (e) { $('msg').textContent = vrBlocked + ' (' + ((e && e.message) || e) + ')'; $('start').hidden = false; }
+  catch (e) { $('msg').textContent = vrBlocked + ' (' + ((e && e.message) || e) + ')'; $('start').hidden = false; document.body.classList.add('stOn'); }
 }
 renderer.xr.addEventListener('sessionstart', () => {
   if (running && !NICK.v) nickSet(nickRand(), 'losowy – VR');
@@ -4274,9 +4308,10 @@ function frame(now) {
   const tL = performance.now();
   if (renderer.xr.isPresenting) { camera.layers.enable(5); renderer.render(scene, camera); }
   else {
-    if (fpv) camera.layers.disable(5); else camera.layers.enable(5);
+    const fpR = fpv && !START.on;
+    if (fpR) camera.layers.disable(5); else camera.layers.enable(5);
     composer.render(dt);
-    if (fpv) { /* ekran motocykla ostro: osobne rysowanie na pełnym płótnie, bez cieni i bez przeliczania sceny */
+    if (fpR) { /* ekran motocykla ostro: osobne rysowanie na pełnym płótnie, bez cieni i bez przeliczania sceny */
       const ac = renderer.autoClear, su = renderer.shadowMap.autoUpdate, mu = scene.matrixWorldAutoUpdate;
       renderer.autoClear = false; renderer.shadowMap.autoUpdate = false; scene.matrixWorldAutoUpdate = false; renderer.clearDepth();
       camera.layers.set(5); renderer.render(scene, camera); camera.layers.set(0);
@@ -4288,11 +4323,15 @@ function frame(now) {
 addEventListener('resize', () => { if (renderer.xr.isPresenting) return; applyRes(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
 if (!placeAtStation(0, START_Z)) placeOnRoad(0, 0, START_Z, 1);
+{ const d = SAVE.has && readSlot(SAVE.slot); /* v73: w tle ekranu startowego motocykl stoi tam, gdzie skończyła się zapisana gra */
+  if (d && isFinite(+d.x) && isFinite(+d.z)) { st.x = +d.x; st.z = +d.z; st.yaw = st.velYaw = num(d.yaw, 0); if (!d.over) parkRoadside(); st.y = st.lastG = H(st.x, st.z); } }
 rebuild(st.x, st.z);
 setLights(1);
 last = performance.now(); renderer.setAnimationLoop(frame);
 const go = $('go');
-go.disabled = false; go.textContent = SAVE.has ? 'Jedź dalej' : 'Nowa gra';
+go.disabled = false; $('goT').textContent = 'Graj dalej'; go.hidden = !SAVE.has; $('goNew').hidden = false;
+function sStatUpd() { if ($('start').hidden) return; const wi = W.target === 'sun' && nightF > .5 ? '🌙' : WICON[W.target]; $('sStat').textContent = fmtT(W.time) + ' · ' + SEASONS[CAL.season] + ' · ' + wi + ' ' + Math.round(airTemp()) + '°'; }
+setInterval(() => { try { sStatUpd(); } catch (_) {} }, 1000); setTimeout(() => { try { sStatUpd(); } catch (_) {} }, 50);
 /* sterowanie przechyleniem telefonu (akcelerometr: kierunek grawitacji w płaszczyźnie ekranu) */
 const tilt = { on: false, raw: 0, center: 0, inv: false, seen: false, steer: 0 };
 function tiltAngle(e) {
@@ -4331,11 +4370,21 @@ $('tCal').addEventListener('click', () => { tilt.center = tilt.raw; note('Środe
 try { tilt.inv = localStorage.getItem('mg_tinv') === '1'; } catch (_) {}
 $('tInv').checked = tilt.inv;
 $('tInv').addEventListener('change', e => { tilt.inv = e.target.checked; try { localStorage.setItem('mg_tinv', tilt.inv ? '1' : '0'); } catch (_) {} });
+function phoneStart() {
+  try { if (isTouch && localStorage.getItem('mg_tilt') === '1') setTilt(true); } catch (_) {}
+  if (isTouch) { try { const el = document.documentElement, p = el.requestFullscreen && el.requestFullscreen({ navigationUI: 'hide' }); if (p) p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (_) {} }
+}
+/* v73: Nowa gra – w aktywnym miejscu, gdy jest puste, inaczej w pierwszym wolnym; gdy wszystkie zajęte – Zapisane gry z wyjaśnieniem */
+$('goNew').addEventListener('click', () => {
+  let free = SAVE.has ? 0 : SAVE.slot; if (!free) for (let i = 1; i <= SLOTS; i++) if (!readSlot(i)) { free = i; break; }
+  if (!free) { openMap(true, 'save'); $('saveFull').hidden = false; return; }
+  phoneStart(); newGameIn(free);
+});
+$('goSet').addEventListener('click', () => openMap(true, 'set'));
 go.addEventListener('click', () => {
   startRide();
   if (!(SAVE.has && playSlot(SAVE.slot))) newGame(); else startFlow(false);
-  try { if (isTouch && localStorage.getItem('mg_tilt') === '1') setTilt(true); } catch (_) {}
-  if (isTouch) { try { const el = document.documentElement, p = el.requestFullscreen && el.requestFullscreen({ navigationUI: 'hide' }); if (p) p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (_) {} }
+  phoneStart();
 });
 setTimeMode(pref('time', 'server') === 'manual' ? 'manual' : 'server'); applyCfg();
 if (pref('view', 'eyes') === 'eyes') toggleView(); /* domyślnie widok z oczu; wybór zapamiętywany */
