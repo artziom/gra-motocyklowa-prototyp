@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Gra Motocyklowa – prototyp</title>
-<meta name="claude:search" content="Prototyp gry 3D w przeglądarce: jazda motocyklem po nieskończonym świecie z drogami, stacjami paliw, ruchem drogowym, porami dnia i pogodą. Gracz tankuje, naprawia motocykl, wykonuje zlecenia dostaw i dba o zmęczenie kierowcy. Low-poly grafika w złotej godzinie, sterowanie klawiaturą, padem, dotykiem lub w VR.">
+<meta name="claude:search" content="Prototyp gry 3D w przeglądarce: jazda motocyklem po nieskończonym świecie z drogami, stacjami paliw, ruchem drogowym, porami dnia i pogodą. Gracz tankuje, naprawia motocykl, wykonuje zlecenia dostaw i dba o zmęczenie kierowcy. Low-poly grafika w złotej godzinie, sterowanie klawiaturą, padem, dotykiem lub w VR. Gry zapisują się w przeglądarce, a po podaniu kodu synchronizacji także w chmurze.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&display=swap" rel="stylesheet">
@@ -234,6 +234,7 @@ body.touch #spd{font-size:40px}
       </div>
     </div>
     <div id="paneSave" class="pane" hidden>
+      <div class="grp cloudg" id="cloud"></div>
       <div class="grp"><p class="adm">Gra zapisuje się sama na bieżąco (także pozycja) i po powrocie wznawia się w tym samym miejscu – na poboczu, z wyłączonym silnikiem. 4 miejsca to 4 osobne gry.<span class="adm-only"> „Kod” kopiuje grę jako tekst – kopia zapasowa albo przeniesienie na inne urządzenie.</span></p>
       <p id="saveFull" hidden>Wszystkie 4 miejsca są zajęte. Nową grę zaczniesz przyciskiem „Zacznij od nowa” przy aktywnej grze albo usuń inną grę i wybierz „Nowa gra tutaj”.</p><div id="slots"></div></div>
       <div class="grp adm-only"><div><label>Dziennik gry</label>
@@ -379,7 +380,16 @@ body.admin p.adm-only,body.admin span.adm-only{color:#cdb8ff}
 #world .admg label{color:#cdb8ff}#world .admg .chk input{accent-color:#a07cff}
 #paneSave:not([hidden]){columns:auto;column-rule:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0 34px}#paneSave .grp{flex:0 1 400px;min-width:0}
 .sbtns button,#paneSave .row button{min-height:42px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.1);font-size:15px;font-weight:700}
-.sbtns button:disabled{opacity:.35;cursor:not-allowed}.sbtns .sv{background:rgba(43,157,85,.6)}.sbtns .ld{background:rgba(47,125,246,.6)}
+.sbtns button:disabled{opacity:.35;cursor:not-allowed}
+/* v76: zapis w chmurze */
+#cloud .ccode{font:700 22px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;margin:2px 0 4px}
+#cloud .cqr[hidden]{display:none}#cloud .cqr{position:static;display:block;inset:auto;z-index:auto;float:right;width:112px;height:112px;margin:0 0 6px 10px;border-radius:6px;image-rendering:pixelated}
+#cloud .ok,.cbad.ok{color:#6fd08f}#cloud .wt,.cbad.wt{color:#f0c050}#cloud .er{color:#ff8a7a}
+#cloud .cer{color:#ff8a7a;font-size:14px;margin:4px 0}#cloud .cpl{margin:2px 0 6px 18px;padding:0;font-size:15px;line-height:1.4}
+#paneSave #cloud .row button.sv{background:rgba(43,157,85,.6)}#cloud button:disabled{opacity:.5}
+#cloud input{width:100%;box-sizing:border-box;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;user-select:text;-webkit-user-select:text;touch-action:auto;font:700 18px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;text-transform:uppercase;margin-top:6px}
+.cbad{font-size:14px;font-weight:700;margin-left:8px}
+.sbtns .sv{background:rgba(43,157,85,.6)}.sbtns .ld{background:rgba(47,125,246,.6)}
 #codeIn,#cfgCode,#logOut{display:block;width:100%;margin-top:4px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font:14px/1.3 ui-monospace,monospace;resize:vertical;touch-action:auto;user-select:text;-webkit-user-select:text}
 .big.vr{margin-top:10px;background:#2d6fd2}
 .vrh{margin:12px 0 0!important;font-size:15px!important}
@@ -2462,7 +2472,7 @@ for (const b of document.querySelectorAll('#blk button')) b.addEventListener('po
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 // ===== DZIENNIK GRY =====
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v75', GAME_SEMVER = '0.26.3';
+const GAME_VER = 'v76', GAME_SEMVER = '0.27.0';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -3828,10 +3838,10 @@ function snapshot() {
     fat: FAT.v, rest: FAT.mode === 'bed' || FAT.mode === 'nap' ? FAT.mode : null, nfloor: FAT.floor, coffees: FAT.coffees,
     over: st.crashed ? { reason: st.reason, fell: !!st.fell } : null, nick: NICK.v || undefined };
 }
-function autosave() {
+function autosave(periodic) {
   if (!running) return;
   SAVE.t = 0;
-  try { localStorage.setItem(SKEY(SAVE.slot), JSON.stringify(snapshot())); setPref('active', SAVE.slot); logSave(); }
+  try { localStorage.setItem(SKEY(SAVE.slot), JSON.stringify(snapshot())); setPref('active', SAVE.slot); logSave(); cloudMark(SAVE.slot, periodic === true); }
   catch (_) { if (!SAVE.fail) { SAVE.fail = true; note('Przeglądarka nie pozwala zapisywać – autozapis nie działa. Kopię zrobisz kodem w zakładce Zapisane gry.', 7000); } }
 }
 addEventListener('pagehide', autosave);
@@ -3888,18 +3898,19 @@ function slotText(d) {
     Math.floor(num(d.money, 0)).toLocaleString('pl-PL') + ' zł · paliwo ' + num(d.fuel, 0).toFixed(1) + ' l · ostatnio ' + new Date(num(d.ts, 0, 0, 1e15)).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' });
 }
 function renderSaves() {
+  if (CLOUD.code && !CLOUD.busy && Date.now() - CLOUD.t > 10000) CLOUD.pulled = false; /* v76: otwarcie Zapisanych gier – pobierz świeży stan z chmury */
   rlogInfo(); $('logCopy').textContent = 'Kopiuj dziennik (' + LOG.a.length + ' ' + plural(LOG.a.length, 'wpis', 'wpisy', 'wpisów') + ')';
   if (running) autosave();
   let h = '';
   for (let i = 1; i <= SLOTS; i++) {
     const d = readSlot(i), act = i === SAVE.slot;
-    h += '<div class="slot' + (act ? ' act' : '') + '"><b>Gra ' + i + (act ? ' · aktywna' : '') + '</b><div class="si">' + (d ? slotText(d) : 'pusto') + '</div><div class="sbtns">' +
+    h += '<div class="slot' + (act ? ' act' : '') + '"><b>Gra ' + i + (act ? ' · aktywna' : '') + '</b><span id="cb' + i + '">' + cBadge(i) + '</span><div class="si">' + (d ? slotText(d) : 'pusto') + '</div><div class="sbtns">' +
       (act ? '<button class="sv" data-a="fresh" data-i="' + i + '">Zacznij od nowa</button>' + (running ? '<button data-a="nick" data-i="' + i + '">Zmień nick</button>' : '')
         : '<button class="' + (d ? 'ld' : 'sv') + '" data-a="' + (d ? 'play' : 'new') + '" data-i="' + i + '">' + (d ? 'Graj' : 'Nowa gra tutaj') + '</button>') +
       '<button class="adm-only" data-a="code" data-i="' + i + '"' + (d ? '' : ' disabled') + '>Kod</button>' +
       '<button data-a="del" data-i="' + i + '"' + (d && !act ? '' : ' disabled') + '>Usuń</button></div></div>';
   }
-  $('slots').innerHTML = h;
+  $('slots').innerHTML = h; cloudUI();
 }
 function twoStep(b, fn) {
   if (b.dataset.armed) { fn(); return; }
@@ -3935,7 +3946,7 @@ $('slots').addEventListener('click', e => {
   else if (a === 'nick' && i === SAVE.slot) openNick('edit');
   else if (a === 'new') { newGameIn(i); }
   else if (a === 'fresh') twoStep(b, () => newGameIn(i));
-  else if (a === 'del' && d && i !== SAVE.slot) twoStep(b, () => { try { localStorage.removeItem(SKEY(i)); localStorage.removeItem(LKEY(i)); } catch (_) {} renderSaves(); });
+  else if (a === 'del' && d && i !== SAVE.slot) twoStep(b, () => { try { localStorage.removeItem(SKEY(i)); localStorage.removeItem(LKEY(i)); } catch (_) {} cloudMark(i); renderSaves(); });
   else if (a === 'code' && d) { const c = encodeSave(i === SAVE.slot && running ? snapshot() : d); $('codeIn').value = c; try { navigator.clipboard.writeText(c).then(() => note('Kod gry skopiowany do schowka.', 2500), () => note('Kod jest w polu poniżej – skopiuj go ręcznie.', 4000)); } catch (_) { note('Kod jest w polu poniżej – skopiuj go ręcznie.', 4000); } }
 });
 $('codeLoad').addEventListener('click', () => {
@@ -3953,7 +3964,16 @@ function newGame() {
 }
 $('overLoad').addEventListener('click', () => { $('over').hidden = true; openMap(true, 'save'); });
 $('goLoad').addEventListener('click', () => openMap(true, 'save')); /* v73: bez startu gry – z nakładki „Wróć” wraca na ekran startowy */
-{ const d = readSlot(SAVE.slot); let any = false; for (let i = 1; i <= SLOTS; i++) if (readSlot(i)) any = true; $('goLoad').hidden = !any; SAVE.has = !!d; if (d) $('goInfo').innerHTML = slotShort(d); $('goInfo').hidden = !d; }
+function startInfo() { /* v76: odświeżane też po pobraniu gier z chmury */
+  if (running) return;
+  const d = readSlot(SAVE.slot); let any = false; for (let i = 1; i <= SLOTS; i++) if (readSlot(i)) any = true; $('goLoad').hidden = !any; SAVE.has = !!d; if (d) $('goInfo').innerHTML = slotShort(d); $('goInfo').hidden = !d;
+  if (!SAVE.ready) return;
+  const g = $('go');
+  if (CLOUD.hold) { g.disabled = true; g.hidden = false; $('goT').textContent = 'Synchronizacja…'; }
+  else { g.disabled = false; $('goT').textContent = 'Graj dalej'; g.hidden = !SAVE.has; }
+  $('goNew').hidden = false;
+}
+startInfo();
 function restart() {
   vehicles.length = 0; used.fill(0); nav.route = nav.target = null;
   if (!placeAtStation(0, START_Z)) placeOnRoad(0, 0, START_Z, 1);
@@ -3964,6 +3984,221 @@ function restart() {
   rebuild(st.x, st.z);
 }
 $('again').addEventListener('click', e => { if (RV.ok) twoStep(e.currentTarget, newGame); else newGame(); });
+// ===== ZAPIS W CHMURZE =====
+/* ===== zapis w chmurze (v76, plan C35): kod synchronizacji zamiast konta, 4 wspólne gry dla urządzeń z tym samym kodem.
+   n8n: „pobierz” (wszystkie sloty kodu) i „zapisz” (jeden slot; przyjmie tylko, gdy base = rev w chmurze – inaczej odsyła nowszą wersję).
+   Wygrywa chmura: przy konflikcie gra wczytuje wersję z chmury, lokalny postęp od ostatniej synchronizacji przepada. ===== */
+const CLOUD_GET = 'https://n8n.artziom.pl/webhook/gra-motocyklowa-pobierz', CLOUD_PUT = 'https://n8n.artziom.pl/webhook/gra-motocyklowa-zapisz';
+const CABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; /* Crockford base32 – bez I, L, O, U */
+const CLOUD = { can: /(^|\.)github\.io$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname),
+  code: '', s: {}, busy: false, st: 'idle', err: '', t: 0, wait: 0, errN: 0, hold: false, pulled: false, ui: 'idle', pend: null, uerr: '', qrLib: null, bc: {} };
+const cm = i => CLOUD.s[i] || (CLOUD.s[i] = { rev: 0, dirty: false, due: 0, t: 0 });
+function cloudSave() { try { if (CLOUD.code) localStorage.setItem('mg_cloud', JSON.stringify({ code: CLOUD.code, s: CLOUD.s })); else localStorage.removeItem('mg_cloud'); } catch (_) {} }
+try { const c = JSON.parse(localStorage.getItem('mg_cloud') || 'null'); if (c && c.code) { CLOUD.code = c.code; for (let i = 1; i <= SLOTS; i++) { const m = c.s && c.s[i] || {}; CLOUD.s[i] = { rev: num(m.rev, 0, 0), dirty: !!m.dirty, due: m.dirty ? 1 : 0, t: num(m.t, 0, 0) }; } } } catch (_) {}
+/* kod: 11 losowych znaków + znak kontrolny (wagi nieparzyste – wykrywa każdą pomyłkę jednego znaku) */
+const cChk = b => CABC[[...b].reduce((a, ch, i) => a + CABC.indexOf(ch) * (2 * i + 1), 0) % 32];
+function cNorm(t) { return String(t || '').toUpperCase().replace(/[O]/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-Z]/g, ''); }
+function cValid(t) { const c = cNorm(t); return c.length === 12 && [...c].every(ch => CABC.includes(ch)) && cChk(c.slice(0, 11)) === c[11] ? c : ''; }
+function cNew() { const r = new Uint8Array(11); crypto.getRandomValues(r); const b = [...r].map(x => CABC[x & 31]).join(''); return b + cChk(b); }
+const cFmt = c => c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8);
+const cLocal = i => { try { return localStorage.getItem(SKEY(i)) || ''; } catch (_) { return ''; } };
+const cTime = t => t ? new Date(t).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) : '–';
+async function cPost(url, body) {
+  const s = JSON.stringify(body);
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: s, keepalive: s.length < 60000 }); /* text/plain – bez zapytania wstępnego CORS */
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json(); if (!j || typeof j !== 'object') throw new Error('zła odpowiedź');
+  return j;
+}
+const cSlots = j => { const m = {}; for (const x of Array.isArray(j.slots) ? j.slots : []) { const i = +x.slot; if (i >= 1 && i <= SLOTS) m[i] = { rev: num(x.rev, 0, 0), data: typeof x.data === 'string' ? x.data : '' }; } return m; };
+/* oznacz slot do wysłania: autozapis co 5 s – wysyłka za ~30 s; zdarzenie (wypadek, zlecenie, nowa gra, usunięcie…) – za ~1,5 s */
+function cloudMark(i, periodic) {
+  if (!CLOUD.code) return; const m = cm(i), now = Date.now(), due = now + (periodic ? 30000 : 1500);
+  if (!m.dirty) { m.dirty = true; m.due = due; } else if (!periodic) m.due = Math.min(m.due || due, due);
+  cloudSave();
+}
+/* wersja z chmury zastępuje lokalną (why: 'conflict' | 'remote' | 'connect') */
+function cloudTake(i, rev, data, why) {
+  const m = cm(i), loc = cLocal(i), was = m.t; m.rev = rev; m.dirty = false; m.due = 0; m.t = Date.now();
+  if (data === loc) { cloudSave(); return false; }
+  const act = running && i === SAVE.slot;
+  try { if (data) localStorage.setItem(SKEY(i), data); else if (!act) { localStorage.removeItem(SKEY(i)); localStorage.removeItem(LKEY(i)); } } catch (_) {}
+  cloudSave();
+  let d = null; try { d = data ? JSON.parse(data) : null; } catch (_) {}
+  if (act && d) {
+    const info = Math.round(num(d.odo, 0) / 1000) + ' km, ' + Math.floor(num(d.money, 0)).toLocaleString('pl-PL') + ' zł';
+    applySnap(d); SAVE.t = 0;
+    const t = why === 'conflict' ? 'Gra ' + i + ' ma nowszy zapis z innego urządzenia (' + info + ') – wczytano wersję z chmury, postęp z tego urządzenia od ' + cTime(was) + ' przepadł.'
+      : why === 'connect' ? 'Wczytano grę ' + i + ' z chmury (' + info + ').' : 'Wczytano nowszy zapis gry ' + i + ' z innego urządzenia (' + info + ').';
+    glog('CHMURA', t); note(t, 9000);
+  } else if (why === 'conflict' && loc) glog('CHMURA', 'gra ' + i + ': nowszy zapis z innego urządzenia – lokalna wersja zastąpiona');
+  return true;
+}
+/* scal listę z chmury z lokalnymi zapisami */
+function cloudMerge(srv) {
+  for (let i = 1; i <= SLOTS; i++) {
+    const s = srv[i] || { rev: 0, data: '' }, m = cm(i), loc = cLocal(i);
+    if (s.rev > m.rev) {
+      if (s.data === loc) { m.rev = s.rev; m.dirty = false; m.t = Date.now(); }
+      else if (s.data && s.data === CLOUD.bc[i]) { m.rev = s.rev; m.dirty = true; m.due = 1; } /* to nasz zapis wysłany przy schowaniu strony – lokalna gra jest nowsza */
+      else cloudTake(i, s.rev, s.data, m.dirty && loc ? 'conflict' : 'remote');
+    } else if (s.rev < m.rev) { m.rev = s.rev; if (loc !== s.data && !m.dirty) { m.dirty = true; m.due = 1; } } /* chmura „cofnięta” (np. wyczyszczona tabela) – wyślij lokalną */
+    else if (loc !== s.data && !m.dirty) { m.dirty = true; m.due = 1; }
+  }
+  cloudSave(); cloudRefresh();
+}
+async function cloudPull() {
+  if (!CLOUD.can || !CLOUD.code || CLOUD.busy) return false;
+  CLOUD.busy = true; CLOUD.st = 'busy'; cloudUI();
+  try { const j = await cPost(CLOUD_GET, { code: CLOUD.code, device: RLOG.dev }); cloudMerge(cSlots(j)); CLOUD.st = 'ok'; CLOUD.err = ''; CLOUD.errN = 0; CLOUD.wait = 0; CLOUD.t = Date.now(); CLOUD.pulled = true; }
+  catch (e) { cErr(e); }
+  CLOUD.busy = false; cloudUI(); return CLOUD.pulled;
+}
+function cErr(e) { CLOUD.errN++; CLOUD.st = 'err'; CLOUD.err = String(e && e.message || e).slice(0, 60); CLOUD.wait = Date.now() + Math.min(60000, 3000 * 2 ** Math.min(CLOUD.errN - 1, 5)); }
+async function cloudPush(i) {
+  const m = cm(i), data = cLocal(i), base = m.rev;
+  CLOUD.busy = true; CLOUD.st = 'busy'; cloudUI();
+  let d = null; try { d = data ? JSON.parse(data) : null; } catch (_) {}
+  try {
+    const j = await cPost(CLOUD_PUT, { code: CLOUD.code, slot: i, base, data, device: RLOG.dev, deviceName: RLOG.name, nick: d && d.nick || '', build: GAME_VER });
+    if (j.ok) { m.rev = num(j.rev, base + 1, 0); m.t = Date.now(); if (cLocal(i) === data) { m.dirty = false; m.due = 0; } }
+    else if (j.conflict && typeof j.data === 'string' && j.data && j.data === CLOUD.bc[i]) { m.rev = num(j.rev, 0, 0); m.due = 1; } /* własny zapis z sendBeacon – ponów od jego numeru */
+    else if (j.conflict) { cloudTake(i, num(j.rev, 0, 0), typeof j.data === 'string' ? j.data : '', 'conflict'); cloudRefresh(); }
+    else throw new Error('zła odpowiedź');
+    cloudSave(); CLOUD.st = 'ok'; CLOUD.err = ''; CLOUD.errN = 0; CLOUD.wait = 0; CLOUD.t = Date.now();
+  } catch (e) { cErr(e); }
+  CLOUD.busy = false; cloudUI();
+}
+function cloudTick() {
+  if (!CLOUD.can || !CLOUD.code || CLOUD.busy || Date.now() < CLOUD.wait) return;
+  if (!CLOUD.pulled) { cloudPull(); return; }
+  const now = Date.now();
+  for (let i = 1; i <= SLOTS; i++) { const m = cm(i); if (m.dirty && m.due <= now) { cloudPush(i); return; } }
+}
+setInterval(() => { try { cloudTick(); } catch (_) {} }, 1000);
+/* zamknięcie strony: aktywna gra przez sendBeacon (odpowiedzi nie ma – przy następnym pobraniu ten sam zapis w chmurze rozpozna się jako własny) */
+function cloudBeacon() {
+  if (!CLOUD.can || !CLOUD.code || !navigator.sendBeacon) return;
+  const i = SAVE.slot, m = cm(i), data = cLocal(i); if (!m.dirty || !data) return;
+  CLOUD.bc[i] = data;
+  try { navigator.sendBeacon(CLOUD_PUT, new Blob([JSON.stringify({ code: CLOUD.code, slot: i, base: m.rev, data, device: RLOG.dev, deviceName: RLOG.name, build: GAME_VER, beacon: true })], { type: 'text/plain' })); } catch (_) {}
+}
+addEventListener('pagehide', cloudBeacon);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { cloudBeacon(); CLOUD.hidAt = Date.now(); } else if (CLOUD.code) { CLOUD.pulled = false; CLOUD.wait = 0; } });
+addEventListener('online', () => { CLOUD.wait = 0; });
+/* ---- łączenie ---- */
+function cloudCreate() {
+  CLOUD.code = cNew(); CLOUD.s = {};
+  for (let i = 1; i <= SLOTS; i++) { const m = cm(i); if (cLocal(i)) { m.dirty = true; m.due = 1; } }
+  CLOUD.pulled = true; CLOUD.ui = 'idle'; cloudSave(); glog('CHMURA', 'utworzono kod synchronizacji ' + cFmt(CLOUD.code)); note('Zapis w chmurze włączony – kod ' + cFmt(CLOUD.code) + '.', 5000); cloudRefresh();
+}
+async function cloudCheck(code) { /* pobierz stan kodu przed połączeniem i pokaż, co się stanie */
+  CLOUD.ui = 'check'; CLOUD.uerr = ''; cloudUI();
+  try { const srv = cSlots(await cPost(CLOUD_GET, { code, device: RLOG.dev })); CLOUD.pend = { code, srv }; CLOUD.ui = 'confirm'; }
+  catch (e) { CLOUD.ui = 'enter'; CLOUD.uerr = 'Nie udało się połączyć z serwerem (' + String(e && e.message || e).slice(0, 40) + '). Spróbuj za chwilę.'; }
+  cloudUI();
+}
+function cPlan(srv) { const from = [], rep = [], to = []; for (let i = 1; i <= SLOTS; i++) { const s = srv[i], loc = cLocal(i); if (s && s.data) { from.push(i); if (loc && loc !== s.data) rep.push(i); } else if (loc) to.push(i); } return { from, rep, to }; }
+function cloudConnect() {
+  const P = CLOUD.pend; if (!P) return;
+  CLOUD.code = P.code; CLOUD.s = {};
+  for (let i = 1; i <= SLOTS; i++) {
+    const s = P.srv[i] || { rev: 0, data: '' }, m = cm(i);
+    if (s.data) cloudTake(i, s.rev, s.data, 'connect'); else { m.rev = s.rev; if (cLocal(i)) { m.dirty = true; m.due = 1; } }
+  }
+  CLOUD.pend = null; CLOUD.ui = 'idle'; CLOUD.pulled = true; CLOUD.t = Date.now(); CLOUD.st = 'ok'; cloudSave();
+  glog('CHMURA', 'połączono z kodem ' + cFmt(CLOUD.code)); note('Połączono z kodem ' + cFmt(CLOUD.code) + '.', 4000);
+  if (running && !cLocal(SAVE.slot)) autosave();
+  cloudRefresh();
+}
+function cloudOff() { glog('CHMURA', 'odłączono kod ' + cFmt(CLOUD.code)); CLOUD.code = ''; CLOUD.s = {}; CLOUD.ui = 'idle'; CLOUD.st = 'idle'; CLOUD.pulled = false; cloudSave(); note('Zapis w chmurze wyłączony – gry zostają w tej przeglądarce.', 4000); cloudRefresh(); }
+/* link z QR: …#sync=KOD – pytamy przed połączeniem */
+function cloudHash() {
+  const m = /[#&]sync=([0-9A-Za-z-]+)/.exec(location.hash); if (!m) return;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (_) { location.hash = ''; }
+  const c = cValid(m[1]);
+  setTimeout(() => {
+    openMap(true, 'save');
+    if (!CLOUD.can) return;
+    if (!c) { CLOUD.ui = 'enter'; CLOUD.uerr = 'Kod z linku jest nieprawidłowy – wpisz go ręcznie.'; cloudUI(); return; }
+    if (c === CLOUD.code) { note('To urządzenie jest już połączone z kodem ' + cFmt(c) + '.', 4000); return; }
+    cloudCheck(c);
+  }, 300);
+}
+/* ---- QR (biblioteka qrcode-generator z jsDelivr, ładowana dopiero przy pokazaniu kodu) ---- */
+function cloudQR(cv) {
+  const url = location.origin + location.pathname + '#sync=' + CLOUD.code;
+  const draw = () => {
+    try {
+      const q = qrcode(0, 'M'); q.addData(url); q.make();
+      const n = q.getModuleCount(), px = Math.max(2, Math.floor(132 / (n + 4))), sz = px * (n + 4), x = cv.getContext('2d');
+      cv.width = cv.height = sz; x.fillStyle = '#fff'; x.fillRect(0, 0, sz, sz); x.fillStyle = '#000';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect((c + 2) * px, (r + 2) * px, px, px);
+      cv.hidden = false; cv.title = url;
+    } catch (_) { cv.hidden = true; }
+  };
+  if (window.qrcode) { draw(); return; }
+  if (!CLOUD.qrLib) CLOUD.qrLib = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  CLOUD.qrLib.then(draw, () => { cv.hidden = true; });
+}
+/* ---- interfejs (Zapisane gry → „Zapis w chmurze”) ---- */
+function cBadge(i) {
+  if (!CLOUD.code) return '';
+  const m = cm(i), has = !!cLocal(i);
+  return m.dirty ? '<span class="cbad wt">☁ czeka</span>' : has && m.rev ? '<span class="cbad ok">☁ ✓</span>' : '';
+}
+function cStatus() {
+  const n = [1, 2, 3, 4].filter(i => cm(i).dirty).length;
+  if (CLOUD.st === 'busy') return '<span class="wt">● Synchronizacja…</span>';
+  if (CLOUD.st === 'err') return '<span class="er">● Brak połączenia z serwerem' + (CLOUD.err ? ' (' + escH(CLOUD.err) + ')' : '') + '</span> – gry zapisują się w przeglądarce, wyślę je później.';
+  if (n) return '<span class="wt">● Do wysłania: ' + n + ' ' + plural(n, 'gra', 'gry', 'gier') + '</span>' + (CLOUD.t ? ' · ostatnio ' + cTime(CLOUD.t) : '');
+  return CLOUD.t ? '<span class="ok">● Zsynchronizowano ' + cTime(CLOUD.t) + '</span>' : '<span class="wt">● Łączenie…</span>';
+}
+function cloudUI() {
+  const el = $('cloud'); if (!el) return;
+  const st = $('cloudSt'); if (st && CLOUD.code && CLOUD.ui === 'idle') { st.innerHTML = cStatus(); if ($('paneSave') && !$('paneSave').hidden) for (let i = 1; i <= SLOTS; i++) { const b = $('cb' + i); if (b) b.innerHTML = cBadge(i); } if (el.dataset.k === 'on' + CLOUD.code) return; }
+  let h = '<label>☁ Zapis w chmurze</label>';
+  if (!CLOUD.can) { el.dataset.k = 'no'; el.innerHTML = h + '<p class="adm">Działa tylko na stronie gry (GitHub Pages: artziom.github.io/gra-motocyklowa-prototyp) – tutaj gry są tylko w tej przeglądarce.</p>'; return; }
+  if (CLOUD.ui === 'enter' || CLOUD.ui === 'check') {
+    h += '<p class="adm">Wpisz kod z drugiego urządzenia (Zapisane gry → Zapis w chmurze) albo zeskanuj jego QR aparatem telefonu.</p>' +
+      '<input type="text" id="cIn" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="np. K7QM-2XWD-9FHT" value="' + escH(CLOUD.inp || '') + '">' +
+      (CLOUD.uerr ? '<p class="cer">' + escH(CLOUD.uerr) + '</p>' : '') +
+      '<div class="row"><button id="cGo" class="sv"' + (CLOUD.ui === 'check' ? ' disabled' : '') + '>' + (CLOUD.ui === 'check' ? 'Sprawdzam…' : 'Połącz') + '</button><button id="cNo">Anuluj</button></div>';
+  } else if (CLOUD.ui === 'confirm' && CLOUD.pend) {
+    const p = cPlan(CLOUD.pend.srv), L = a => a.map(i => i).join(', ');
+    h += '<p class="adm">Kod <b>' + cFmt(CLOUD.pend.code) + '</b>' + (CLOUD.code ? ' (zamiast ' + cFmt(CLOUD.code) + ')' : '') + ':</p><ul class="cpl">' +
+      (p.from.length ? '<li>z chmury: ' + plural(p.from.length, 'gra', 'gry', 'gry') + ' ' + L(p.from) + '</li>' : '<li>w chmurze nie ma jeszcze gier</li>') +
+      (p.rep.length ? '<li class="wt">zastąpią ' + plural(p.rep.length, 'grę', 'gry', 'gier') + ' ' + L(p.rep) + ' z tej przeglądarki</li>' : '') +
+      (p.to.length ? '<li>do chmury: ' + plural(p.to.length, 'gra', 'gry', 'gry') + ' ' + L(p.to) + ' z tej przeglądarki</li>' : '') + '</ul>' +
+      '<div class="row"><button id="cOk" class="sv">Połącz</button><button id="cNo">Anuluj</button></div>';
+  } else if (!CLOUD.code) {
+    h += '<p class="adm">Gry są tylko w tej przeglądarce. Z kodem te same 4 gry masz na komputerze i telefonie.</p><div class="row"><button id="cNew" class="sv">Utwórz nowy kod</button><button id="cHave">Mam już kod</button></div>';
+  } else {
+    h += '<canvas id="cQR" class="cqr" hidden></canvas><div class="ccode">' + cFmt(CLOUD.code) + '</div><p class="adm" id="cloudSt">' + cStatus() + '</p>' +
+      '<p class="adm">Zeskanuj QR aparatem telefonu albo wpisz kod na drugim urządzeniu. Kodu nie pokazuj obcym – kto go zna, ma dostęp do tych gier.</p><div style="clear:both"></div>' +
+      '<div class="row"><button id="cCopy">Kopiuj kod</button><button id="cOff">Odłącz</button></div>';
+  }
+  el.dataset.k = CLOUD.code && CLOUD.ui === 'idle' ? 'on' + CLOUD.code : CLOUD.ui;
+  el.innerHTML = h;
+  if ($('cQR')) cloudQR($('cQR'));
+  if ($('cIn') && CLOUD.ui === 'enter' && !isTouch) { const i = $('cIn'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+function cloudRefresh() { cloudUI(); if ($('paneSave') && !$('paneSave').hidden && typeof renderSaves === 'function') renderSaves(); if (typeof startInfo === 'function') startInfo(); }
+$('cloud').addEventListener('input', e => { if (e.target.id === 'cIn') { CLOUD.inp = e.target.value; if (CLOUD.uerr) { CLOUD.uerr = ''; const p = e.target.parentNode.querySelector('.cer'); if (p) p.remove(); } } });
+$('cloud').addEventListener('keydown', e => { if (e.target.id === 'cIn') { e.stopPropagation(); if (e.key === 'Enter') $('cGo') && $('cGo').click(); if (e.key === 'Escape') $('cNo') && $('cNo').click(); } });
+$('cloud').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const id = b.id;
+  if (id === 'cNew') cloudCreate();
+  else if (id === 'cHave') { CLOUD.ui = 'enter'; CLOUD.uerr = ''; CLOUD.inp = ''; cloudUI(); }
+  else if (id === 'cNo') { CLOUD.ui = 'idle'; CLOUD.pend = null; CLOUD.uerr = ''; cloudUI(); }
+  else if (id === 'cGo') { const c = cValid(CLOUD.inp = $('cIn').value); if (!c) { CLOUD.uerr = cNorm(CLOUD.inp).length === 12 ? 'W kodzie jest literówka – sprawdź go jeszcze raz.' : 'Kod ma 12 znaków, np. K7QM-2XWD-9FHT.'; cloudUI(); return; } if (c === CLOUD.code) { CLOUD.ui = 'idle'; cloudUI(); return; } cloudCheck(c); }
+  else if (id === 'cOk') cloudConnect();
+  else if (id === 'cCopy') { const c = cFmt(CLOUD.code); try { navigator.clipboard.writeText(c).then(() => note('Kod ' + c + ' skopiowany.', 2500), () => note('Kod: ' + c, 6000)); } catch (_) { note('Kod: ' + c, 6000); } }
+  else if (id === 'cOff') twoStep(b, cloudOff);
+});
+/* start: pobierz stan z chmury, zanim „Graj dalej” będzie aktywne (najwyżej ~4 s) */
+if (CLOUD.can && CLOUD.code) { CLOUD.hold = true; cloudPull().finally(() => { CLOUD.hold = false; cloudRefresh(); }); setTimeout(() => { if (CLOUD.hold) { CLOUD.hold = false; cloudRefresh(); } }, 4000); }
+cloudUI(); cloudHash();
 // ===== OKNO PO WYPADKU =====
 /* ===== kontynuacja po wypadku: naprawa + szpital/holowanie, start z najbliższej stacji ===== */
 const zl = v => Math.round(v).toLocaleString('pl-PL') + ' zł';
@@ -4416,7 +4651,7 @@ function frame(now) {
   /* zmęczenie: wolniejsza reakcja na gaz i hamulec; mikrosen – ręce bez czucia (skręt do zera, gaz zostaje) */
   if (FAT.ms > 0) { sIn = 0; thr = FAT.msThr; brk = 0; } else FAT.msThr = thr;
   if (FAT.react < .999) { const k = Math.min(1, dt * 10 * FAT.react); FAT.lt = (FAT.lt || 0) + (thr - (FAT.lt || 0)) * k; FAT.lb = (FAT.lb || 0) + (brk - (FAT.lb || 0)) * k; thr = FAT.lt; brk = FAT.lb; } else { FAT.lt = thr; FAT.lb = brk; }
-  if (running && dt > 0) { SAVE.t += now - (SAVE.last || now); if (SAVE.t > 5000) autosave(); } SAVE.last = now;
+  if (running && dt > 0) { SAVE.t += now - (SAVE.last || now); if (SAVE.t > 5000) autosave(true); } SAVE.last = now;
   document.body.classList.toggle('absOn', st.absT > 0);
   mThr.style.width = (thr * 100) + '%'; mBrk.style.width = (brk * 100) + '%'; vr.thr = thr; vr.brk = brk;
   st.tankHold = !!(keys.KeyT || ACT.kt || tankTouch || PADB.tank || (renderer.xr.isPresenting && vr.tank));
@@ -4464,7 +4699,7 @@ setLights(1);
 last = performance.now(); renderer.setAnimationLoop(frame);
 // ===== EKRAN STARTOWY =====
 const go = $('go');
-go.disabled = false; $('goT').textContent = 'Graj dalej'; go.hidden = !SAVE.has; $('goNew').hidden = false;
+SAVE.ready = true; startInfo(); /* v76: przy kodzie chmury „Graj dalej” czeka na pobranie (najwyżej ~4 s) */
 function sStatUpd() { if ($('start').hidden) return; const wi = W.target === 'sun' && nightF > .5 ? '🌙' : WICON[W.target]; $('sStat').textContent = fmtT(W.time) + ' · ' + SEASONS[CAL.season] + ' · ' + wi + ' ' + Math.round(airTemp()) + '°'; }
 setInterval(() => { try { sStatUpd(); } catch (_) {} }, 1000); setTimeout(() => { try { sStatUpd(); } catch (_) {} }, 50);
 // ===== PRZECHYLANIE TELEFONU =====
