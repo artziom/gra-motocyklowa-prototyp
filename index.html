@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
+/* ===== CSS PODSTAWY ===== */
 /* VOICE: a ride, not a menu; the HUD stays out of the way of the road.
    IDEA: a motorcycle dashboard laid over a country road network, day and night.
    PICTURE: the 3D scene fills the whole screen; controls are glass dials over it.
@@ -29,6 +30,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <body class="stOn">
 
 <style>
+/* ===== CSS SERWIS, PRZYCISKI AKCJI, ODPOCZYNEK ===== */
 .money{display:flex;align-items:center;gap:5px;white-space:nowrap}
 #dmgI{width:22px;height:22px}#dmgI.warn{color:#f5a020}#dmgI.bad{color:#ff4a32;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:.35}}
@@ -62,6 +64,7 @@ body.touch #act button{min-height:46px;padding:0 12px;font-size:17px}
 #goInfo{margin:12px 0 0;font-size:15px;opacity:.85;line-height:1.35}#bTank.on{filter:brightness(1.2);transform:scale(.97)}
 #bEngine{background:rgba(43,157,85,.88)}#bEngine.off{background:rgba(227,65,42,.82)}
 body.touch.fueling #pedals{display:none}
+/* ===== CSS PANEL HUD (MINIMAPA, ZAKŁADKI) ===== */
 #miniw{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:272px;z-index:3;padding:6px;border-radius:16px}
 .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 6px;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mrow b{font-weight:800}.mtopr{padding-bottom:5px}.mtopr #seasonL{opacity:.8}
@@ -100,6 +103,7 @@ body.touch .mbars{gap:3px}body.touch .mbar i{height:6px}body.touch .mbar span .c
 body.touch #miniw{width:190px}
 body.touch #steer{bottom:max(12px,env(safe-area-inset-bottom))}
 body.touch.tilt #miniw{left:max(110px,calc(env(safe-area-inset-left) + 96px))}
+/* ===== CSS NAWIGACJA, EKRAN MOTOCYKLA, PRZYCISKI TELEFONU ===== */
 #navb{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;max-width:300px;padding:8px 14px;border-radius:14px;cursor:pointer;z-index:3}
 #navArrow{font-size:34px;line-height:1;color:#7fb6ff}#navTxt{font-size:18px;font-weight:700;line-height:1.15}
 body.touch #navb{right:auto;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 60px);bottom:auto;max-width:60vw;padding:4px 12px}
@@ -120,6 +124,7 @@ body:not(.touch) #bLights,body:not(.touch) #bIgn,body:not(.touch) #bHorn,body:no
 #bLights{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-height:44px;min-width:96px;padding:0 14px;border-radius:12px;font-size:17px;font-weight:700;z-index:3}
 #bLights.l2{box-shadow:inset 0 0 0 2px #4aa3ff}#bLights.l0{opacity:.75}
 body.touch #bLights{min-height:40px;font-size:15px}
+/* ===== CSS MAPA ===== */
 #world.inMap{z-index:9;padding-top:64px}body.fpv:not(.touch) #help{display:none}
 #map{position:fixed;inset:0;z-index:8;background:#7dc257;touch-action:none}
 #mapc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
@@ -131,6 +136,7 @@ body.touch #bLights{min-height:40px;font-size:15px}
 #mSel{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 10px 8px 16px;border-radius:14px;font-size:17px;font-weight:600;max-width:calc(100vw - 32px)}
 #mGo{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#2f7df6;font-size:17px;font-weight:800;white-space:nowrap}
 @media (max-height:430px){.mbtns{gap:5px}.mbtns button{min-height:38px;font-size:15px}#map .mtop{font-size:14px}}
+/* ===== CSS LICZNIKI I KOMUNIKATY ===== */
 #spd{font-size:54px;font-weight:800;line-height:.95;font-variant-numeric:tabular-nums;min-width:2.1ch;text-align:right}
 body.touch #spd{font-size:40px}
 .u{font-size:15px;opacity:.8;font-weight:500}
@@ -143,6 +149,7 @@ body.touch #spd{font-size:40px}
 #slipw i{display:block;width:160px;height:12px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden}
 #slipb{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5c542,#e3412a)}
 </style>
+<!-- ===== HTML HUD (KOMUNIKATY, EKRAN MOTOCYKLA, PANEL) ===== -->
 <div id="hit" hidden>Kolizja!</div>
 <div id="note" class="glass" hidden></div>
 <div id="slipw" class="glass" hidden>Poślizg <i><em id="slipb"></em></i></div>
@@ -167,16 +174,20 @@ body.touch #spd{font-size:40px}
   <div class="mrow mwx"><span><i id="wxI">☀️</i> <b id="wTemp">–</b> <span id="wx">Pogodnie</span></span><span class="wind"><i id="warr">↑</i> <span id="wsp">0</span> m/s</span></div>
 </div>
 </div>
+<!-- ===== HTML NAWIGACJA ===== -->
 <div id="navb" class="glass" hidden><b id="navArrow">↑</b><span id="navTxt"></span></div>
+<!-- ===== HTML NAKŁADKA (RAMKA) ===== -->
 <div id="dev" class="devf" hidden><div class="dvi"><div class="dsb"></div>
 <div class="dtrw" id="ovRow"><div id="ovTabs" class="utabs dtr"><button id="tMap" data-ic="map" class="on">Mapa</button><button id="tJobs" data-ic="list">Zlecenia</button><button id="tSet" data-ic="gear">Ustawienia</button><button id="tSave" data-ic="save">Zapisane gry</button><button id="tAdm" data-ic="flask" class="proto adm-only">Narzędzia adm.</button></div><button id="tClose" class="dex" data-ic="exit">Graj dalej</button></div>
 <div class="dbody" id="devBody">
+<!-- ===== HTML MAPA ===== -->
 <div id="map">
   <canvas id="mapc"></canvas>
   <div class="mtop glass"><span id="mapInfo"></span></div>
   <div class="mbtns"><button id="mZin" aria-label="Przybliż">+</button><button id="mZout" aria-label="Oddal">−</button><button id="mMe">Moja pozycja</button><button id="mFuel">Najbliższa stacja</button><button id="mClear">Wyczyść trasę</button></div>
   <div id="mCross"></div><div id="mSel" class="glass" hidden><span id="mSelTxt"></span><button id="mGo">Prowadź tutaj</button></div>
 </div>
+<!-- ===== HTML USTAWIENIA I ZAPISANE GRY ===== -->
 <div id="world" class="ovl" hidden>
   <div class="card glass">
     <div class="utabs"><button id="tabGame" class="on">Ustawienia</button><button id="tabSave">Zapisane gry</button><button id="tabWorld" class="proto adm-only">Narzędzia administracyjne</button></div>
@@ -285,6 +296,7 @@ body.touch #spd{font-size:40px}
     <div class="row brow"><button id="wClose" class="play">Graj dalej</button></div>
   </div>
 </div>
+<!-- ===== HTML ZLECENIA ===== -->
 <div id="jobs" class="ovl" hidden>
   <div class="card glass">
     <p id="jInfo" class="adm"></p>
@@ -296,9 +308,11 @@ body.touch #spd{font-size:40px}
   </div>
 </div>
 </div></div></div>
+<!-- ===== HTML PRZYCISKI AKCJI ===== -->
 <div id="act" class="glass" hidden><div id="actMsg"></div><div class="arow"><button id="bTank" hidden>Tankuj (trzymaj)</button><button id="bRepair" hidden>Serwis</button><button id="bCoffee" hidden>Kawa</button><button id="bMotel" hidden>Motel</button><button id="bNap" hidden>Drzemka</button><button id="bTow" hidden>Pomoc drogowa</button><button id="bJob" hidden>Odbierz</button><button id="bEngine">Uruchom silnik</button></div></div>
 
 <style>
+/* ===== CSS POWIADOMIENIA I POMOC ===== */
 body.touch #miniw .nt{display:none}
 #note{position:fixed;left:50%;top:max(66px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%);width:min(520px,calc(100vw - 32px));padding:10px 16px;border-radius:12px;font-size:17px;text-align:center;z-index:7;pointer-events:none}
 #help{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));padding:10px 14px;border-radius:12px;font-size:15px;line-height:1.45}
@@ -311,6 +325,7 @@ body.padUI .gpf.gpe{outline-color:#5ee07a!important;box-shadow:0 0 0 6px rgba(94
 </style>
 
 <style>
+/* ===== CSS STEROWANIE DOTYKOWE ===== */
 #touch{display:none}
 body.touch #touch{display:block}
 #steer{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:clamp(190px,28vw,280px);height:116px;border-radius:58px;touch-action:none}
@@ -330,6 +345,7 @@ body.absOn .slider.brake,body.absOn .full.brake{box-shadow:0 0 0 3px #f5c542}.sl
 .slider span,.slider b{position:absolute;left:0;right:0;text-align:center;pointer-events:none}
 .slider span{top:8px;font-size:16px;font-weight:700}.slider b{bottom:6px;font-size:20px;font-variant-numeric:tabular-nums}
 </style>
+<!-- ===== HTML STEROWANIE DOTYKOWE ===== -->
 <div id="touch">
   <div id="steer" class="glass" aria-label="Skręt"><div id="knob"></div></div>
   <div id="blk"><button class="glass" data-b="-1" aria-label="Kierunkowskaz w lewo"><svg viewBox="0 0 24 24"><path d="M3 12l9-7v14z" fill="currentColor"/></svg></button><button class="glass hz" data-b="0" aria-label="Światła awaryjne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 3.5L21.5 20h-19z"/><path d="M12 9.5L16 17H8z"/></svg></button><button class="glass" data-b="1" aria-label="Kierunkowskaz w prawo"><svg viewBox="0 0 24 24"><path d="M21 12l-9-7v14z" fill="currentColor"/></svg></button></div>
@@ -341,6 +357,7 @@ body.absOn .slider.brake,body.absOn .full.brake{box-shadow:0 0 0 3px #f5c542}.sl
 </div>
 
 <style>
+/* ===== CSS OKNA, USTAWIENIA, ZLECENIA ===== */
 .ovl{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:linear-gradient(180deg,rgba(8,14,20,.3),rgba(8,14,20,.75));z-index:5}
 .card{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:22px 26px;border-radius:20px}
 .card h1{margin:0;font-size:46px;line-height:1.02;font-weight:800;text-wrap:balance}
@@ -436,6 +453,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
 .irow{margin-top:10px}.irow button{min-height:42px;font-size:16px}
 #info{z-index:12;touch-action:auto}#info .card{width:min(620px,100%)}
 #info .ih{margin:14px 0 2px;font-size:18px}#info .ih span{font-weight:600;opacity:.7}#info p{margin:4px 0 8px;font-size:15px;line-height:1.45}
+/* ===== CSS EKRAN STARTOWY ===== */
 #start.ovl{place-items:center start;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:linear-gradient(90deg,rgba(5,8,10,.4),rgba(5,8,10,0) 60%)}
 .stp{width:min(430px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:20px 22px;border-radius:16px;border:3px solid #000;background:rgba(9,13,17,.9);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 .stp h1{margin:0;font-size:42px;line-height:1;font-weight:800}
@@ -450,6 +468,7 @@ body.touch.tilt:not(.fueling) #tiltInd{display:block}
 body.pre #tMap,body.pre #tJobs,body.pre #dev .dsb .df,body.pre #dev .dsb>span:last-child{display:none!important}
 @media (max-height:430px){.stp{padding:12px 16px;gap:7px}.stp h1{font-size:30px}.stp .ver{font-size:14px;margin:0}.sbtn{min-height:44px;font-size:19px;gap:12px}.sbtn svg{width:22px;height:22px}.sbtn.sgo{min-height:58px}.stt small{font-size:14px}.slinks button{font-size:15px;padding:2px 0}#sStat{font-size:15px;padding:6px 10px}}
 body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #navb,body.stOn #slipw,body.stOn #bHorn,body.stOn #bIgn,body.stOn #bLights,body.stOn #bPass,body.stOn #blk{display:none!important}
+/* ===== CSS OKNO PO WYPADKU ===== */
 #over.devf{z-index:9}
 .ovT{border-color:rgba(224,96,79,.7)!important;background:#3a1a1a!important;color:#ffd3cc!important}.ovT.tow{border-color:rgba(255,190,70,.6)!important;background:#3a2e14!important;color:#ffd88a!important}.ovT.end{border-color:rgba(255,255,255,.3)!important;background:#222d33!important;color:#e3e8ee!important}
 .ovT,.dtrw .dsp{min-width:0}.ovT span{overflow:hidden;text-overflow:ellipsis}.dtrw .dsp{flex:1 1 auto}
@@ -476,6 +495,7 @@ body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #na
 #rot{display:none;position:fixed;inset:0;z-index:9;place-items:center;padding:24px;background:#16201b;text-align:center;font-size:24px;font-weight:700}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:grid}}
 </style>
+<!-- ===== HTML EKRAN STARTOWY ===== -->
 <div id="start" class="ovl">
   <div class="stp">
     <h1>Gra Motocyklowa</h1>
@@ -488,6 +508,7 @@ body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #na
   </div>
   <div id="sStat"></div>
 </div>
+<!-- ===== HTML O GRZE ===== -->
 <div id="info" class="devf" hidden><div class="dvi"><div class="dsb"></div>
 <div class="dtrw"><div class="utabs dtr"><button id="iAbout" data-ic="info" class="on">O grze</button><button id="iCtl" data-ic="keys">Sterowanie</button><button id="iTut" data-ic="school">Samouczek</button></div><button id="infoClose" class="dex" data-ic="exit">Wróć</button></div>
   <div class="dbody tx">
@@ -510,6 +531,7 @@ body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #na
     </div>
   </div>
 </div></div>
+<!-- ===== HTML OKNO PO WYPADKU ===== -->
 <div id="over" class="devf" hidden><div class="dvi"><div class="dsb"></div>
 <div class="dtrw"><span class="ntl ovT" id="ovT" data-ic="warn"><span id="ovTt">Upadek</span></span><span class="dsp"></span><button id="rvGo" class="dex" data-ic="exit"><span id="rvGoT">Jedź dalej</span></button></div>
 <div class="dbody"><div class="rvg">
@@ -530,6 +552,7 @@ body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #na
   </div>
 </div></div>
 </div></div>
+<!-- ===== HTML SERWIS (+ FPS) ===== -->
 <div id="fps" class="glass" hidden>– FPS</div><div id="perf" hidden></div>
 <div id="garage" class="devf" hidden><div class="dvi"><div class="dsb"></div>
 <div class="dtrw"><div class="utabs dtr"><button class="on" data-ic="wrench" tabindex="-1">Serwis motocykla</button></div><button id="gClose" class="dex" data-ic="exit">Wróć do jazdy</button></div>
@@ -556,6 +579,7 @@ body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #na
   </div>
 </div></div>
 <div id="lid"></div>
+<!-- ===== HTML ODPOCZYNEK ===== -->
 <div id="rest" class="devf" hidden><div class="dvi"><div class="dsb"></div>
 <div class="dtrw"><div class="utabs dtr"><button class="on" id="restT" tabindex="-1"><span id="restH">Sen w motelu</span></button></div><button id="restUp" class="dex"><span id="restUpT">Wstań</span></button></div>
   <div class="dbody tx rbody"><div id="restIc"></div>
@@ -564,16 +588,19 @@ body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #na
     <p id="restTip" class="adm">Możesz zamknąć grę – czas poza grą liczy się jako sen w motelu. Zegar gry biegnie normalnie.</p>
   </div>
 </div></div>
+<!-- ===== HTML NICK ===== -->
 <div id="nick" class="devf" hidden><div class="dvi"><div class="dsb"></div>
 <div class="dtrw"><div class="utabs dtr"><span class="ntl" id="nickT" data-ic="user">Nowa gra – kto jedzie?</span></div><button id="nickGo" class="dex" data-ic="exit">Jedź</button></div>
 <div class="dbody tx" id="nickBody"><label for="nickIn" id="nickL">Twój nick</label><div class="nrow"><input id="nickIn" type="text" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button id="nickRnd" data-ic="dice">Losuj</button></div><div id="nickErr"></div><p id="nickHint">Nick widać w dzienniku gry. Zmienisz go później w zakładce Zapisane gry.</p></div>
 </div></div>
+<!-- ===== HTML SAMOUCZEK ===== -->
 <div id="tut" class="devf" hidden><div class="dvi"><div class="dsb"></div>
 <div class="dtrw"><div class="utabs dtr" id="tutTabs"></div><span id="tutDev"></span></div>
 <div class="dbody tx" id="tutBody"></div>
 <div class="tutf"><button id="tutBack">Cofnij</button><div id="tutDots"></div><button id="tutSkip">Pomiń</button><button id="tutNext" class="pri">Dalej</button></div>
 </div></div>
 <style>
+/* ===== CSS NAKŁADKI ===== */
 /* v69: nakładki jak ekran motocykla – ramka, pasek statusu, zakładki, treść na całą szerokość */
 .devf{position:fixed;inset:0;z-index:8;display:block;background:#05080a;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));touch-action:auto}
 #info.devf{z-index:12}#garage.devf,#rest.devf{z-index:9}#tut.devf{z-index:13}#nick.devf{z-index:14}
@@ -623,6 +650,7 @@ body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #na
 </style>
 <div id="rot">Obróć telefon poziomo, żeby jechać</div>
 
+<!-- ===== HTML SKRYPTY ===== -->
 <script>
 window.addEventListener('error', function (e) { var m = document.getElementById('msg'); if (m) m.textContent = 'Błąd: ' + e.message; });
 setTimeout(function () { var b = document.getElementById('go'); if (b && b.disabled) document.getElementById('msg').textContent = 'Nie udało się wczytać silnika 3D (Three.js). Sprawdź połączenie i odśwież stronę.'; }, 20000);
@@ -637,6 +665,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { mergeVertices, mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 {
+// ===== NARZĘDZIA =====
 const $ = id => document.getElementById(id);
 const isTouch = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
 if (isTouch) document.body.classList.add('touch');
@@ -650,6 +679,7 @@ const wrapA = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) 
 const hash = (i, j) => { let h = Math.imul(i | 0, 374761393) + Math.imul(j | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 let simT = 0;
 
+// ===== SIEĆ DRÓG =====
 /* ================= sieć dróg i teren =================
    Drogi "główne" biegną wzdłuż osi Z (co SPX metrów), "poprzeczne" wzdłuż osi X (co SPZ metrów).
    Na przecięciach są skrzyżowania; poprzeczne mają znak STOP. Wysokość jezdni to gładka funkcja R(x,z),
@@ -742,6 +772,7 @@ function onMarking(I) {
   return near((n + ex) * LW + .1, .15) && !mouth;
 }
 
+// ===== RENDERER I GRAFIKA =====
 /* ================= renderer, postprocessing, niebo ================= */
 const XR_UA = /OculusBrowser|Quest|Pico|Wolvic/i.test(navigator.userAgent);
 /* ustawienia grafiki (v61, plan 55 – etap 0/1): tylko obraz, nigdy rozgrywka; osobno komputer / dotyk */
@@ -803,6 +834,7 @@ let RPR = PR; /* rozdzielczość świata 3D; płótno zawsze w pełnej (PR) – 
 function applyRes() { if (renderer.xr.isPresenting) return; const pr = PR * GFX.scale / 100 * DYN.k; RPR = pr; renderer.setPixelRatio(PR); composer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); }
 applyRes();
 
+// ===== NIEBO I SŁOŃCE =====
 const SU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, stars: { value: 0 }, sunVis: { value: 1 }, flash: { value: 0 } };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(2000, 32, 16), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false, uniforms: SU,
@@ -829,6 +861,7 @@ sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
 scene.add(sun, sun.target);
 const sunL = new THREE.Vector3(0, 1, 0);
 
+// ===== GEOMETRIA, GÓRY, CHMURY =====
 /* ================= geometria low-poly ================= */
 let seed = 1;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -890,6 +923,7 @@ const CLOUD_N = 40, clouds = [];
 const cloudM = new THREE.InstancedMesh(cloudGeo, cloudMat, CLOUD_N); cloudM.frustumCulled = false; scene.add(cloudM);
 for (let i = 0; i < CLOUD_N; i++) { const a = rnd() * 6.283, r = 200 + rnd() * 850; clouds.push({ x: Math.sin(a) * r, z: Math.cos(a) * r, y: 85 + rnd() * 80, s: .7 + rnd() * .9, rot: rnd() * 6.283 }); }
 
+// ===== TEREN =====
 /* ================= teren low-poly ================= */
 const TSEG = 160, TSTEP = 10, TN = TSEG + 1;
 const tGeo = new THREE.BufferGeometry();
@@ -906,6 +940,7 @@ const TBUF = [0, 1].map(i => { const P = i ? new Float32Array(tPos.length) : tPo
     gX: i ? new Float32Array(TN * TN) : gX, gZ: i ? new Float32Array(TN * TN) : gZ, gH: i ? new Float32Array(TN * TN) : gH, cx: 1e9, cz: 1e9 }; });
 let TF = 0; tGeo.setAttribute('normal', TBUF[0].aN);
 
+// ===== JEZDNIA =====
 /* jezdnia: wstęgi z shaderem malującym linie wg liczby pasów; boczne jednopasmówki są szutrowe */
 const RU = { uWet: { value: 0 }, uSnow: { value: 0 } };
 const ROAD_FRAG = `{
@@ -980,6 +1015,7 @@ function fillRibbon(m, rt, ri, center) {
   g.computeVertexNormals(); m.visible = true;
 }
 
+// ===== ROŚLINNOŚĆ I DOMY =====
 /* ================= roślinność i detale ================= */
 seed = 21;
 const spruceGeo = merged([Cy(.25, .35, 1.6, 5, 0x7a4a2a, 0, .8, 0), [lowpoly(new THREE.ConeGeometry(2.3, 3, 7), .2).translate(0, 2.7, 0), 0x2f7a4e], [lowpoly(new THREE.ConeGeometry(1.8, 2.7, 7), .2).translate(0, 4.2, 0), 0x37905a], [lowpoly(new THREE.ConeGeometry(1.15, 2.3, 7), .15).translate(0, 5.6, 0), 0x45a868]]);
@@ -1029,6 +1065,7 @@ const benchM = instD(benchGeo, MAXH), mailM = instD(mailGeo, MAXH), fenceM = ins
 let housesNow = [];
 
 /* stacje paliw: płyta betonowa, wiata, dystrybutory, sklep, tablice */
+// ===== KONFIGURACJA, CZĘŚCI, PORTFEL =====
 /* konfiguracja świata (docelowo jedna, na serwerze) */
 const CFG_UI = [
   ['dayMin', 'Długość doby', 'min', 1, 1440, 1],
@@ -1097,6 +1134,7 @@ function collideDamage(imp) {
   cargoHit(imp * 5);
 }
 function dmgLevel() { let w = 100; for (const p of PARTS) if (p.crit) w = Math.min(w, DMG[p.id]); return w < 30 ? 2 : (w < 60 || DMG.lights < 25 || (hasABS() && DMG.abs <= 20)) ? 1 : 0; }
+// ===== STACJE PALIW – MODELE =====
 function signTex(lines, big) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
   g.fillStyle = '#1f6f8a'; g.fillRect(0, 0, 512, 256); g.strokeStyle = '#f4efe2'; g.lineWidth = 12; g.strokeRect(10, 10, 492, 236);
@@ -1179,6 +1217,7 @@ const slabs = Array.from({ length: MAXS }, () => {
 });
 const SC1 = new THREE.Color(0xd8cfc0), SC2 = new THREE.Color(0xc4bbad);
 let stationsNow = [];
+// ===== SKRZYŻOWANIA =====
 /* skrzyżowania: tablice, STOP, sygnalizatory */
 function junctionTex(sig, dist) {
   const c = document.createElement('canvas'); c.width = 384; c.height = 256; const g = c.getContext('2d');
@@ -1295,6 +1334,7 @@ function updateSignals() {
   for (const h of sigHeads) { const ph = sigPhase(h.c, h.rt), i = ph === 'R' ? 0 : ph === 'Y' ? 1 : 2; M[i].setMatrixAt(n[i]++, h.m); }
   M.forEach((m, i) => { m.count = n[i]; m.instanceMatrix.needsUpdate = true; });
 }
+// ===== STACJE PALIW – BUDOWA =====
 function buildStations() {
   stationsNow = [];
   for (const k of activeSpines) for (let m = Math.floor((cz - 900) / SSEG); m <= Math.floor((cz + 900) / SSEG); m++) { const s = stationAt(k, m); if (s && Math.abs(s.z - cz) < 800 && stationsNow.length < MAXS) stationsNow.push(s); }
@@ -1341,6 +1381,7 @@ function nextStation() {
   return best;
 }
 
+// ===== PRZEBUDOWA ŚWIATA =====
 /* ================= przebudowa otoczenia wokół gracza ================= */
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), E = new THREE.Euler();
 let cx = 1e9, cz = 1e9, activeSpines = [], activeCross = [];
@@ -1509,6 +1550,7 @@ function updateDeco(dt) {
   mountains.position.set(camW.x, st.y, camW.z);
 }
 
+// ===== MOTOCYKL – MODEL =====
 /* ================= motocykl i kierowca (low-poly) ================= */
 const bike = new THREE.Group(); scene.add(bike);
 const body = new THREE.Group(); bike.add(body);
@@ -1556,6 +1598,7 @@ for (const s of [-1, 1]) {
   limb([s * .21, .9, .12], [s * .21, .42, -.06], .12, mSuit);
   box(.11, .09, .24, mBlack, s * .21, .38, -.02);
 }
+// ===== EKRAN I MANETKI – MODEL 3D =====
 /* cyfrowy licznik na kierownicy (widoczny z oczu kierowcy) */
 const dcv = document.createElement('canvas'); dcv.width = 1024; dcv.height = 448;
 const dctx = dcv.getContext('2d'), dtex = new THREE.CanvasTexture(dcv); dtex.colorSpace = THREE.SRGBColorSpace;
@@ -1600,6 +1643,7 @@ function setLights(m) {
   mLamp.emissiveIntensity = m ? 3 : .3;
 }
 
+// ===== FIZYKA JAZDY =====
 /* ================= stan i fizyka motocykla ================= */
 const st = { x: 0, z: 0, y: 0, vy: 0, yaw: 0, velYaw: 0, v: 0, lean: 0, wLean: 0, pitch: 0, steer: 0, air: false, off: false, lastG: 0, susp: 0, suspV: 0, odo: 0, wr: 0,
   slip: 0, slipDir: 1, over: 0, latV: 0, crashed: false, crashT: 0, fallSide: 1, reason: '', driveT: 0, maxV: 0, rumble: false, road: null,
@@ -1733,6 +1777,7 @@ function step(dt, thr, brk, steerIn) {
   if (renderer.xr.isPresenting && st.fuel <= 0 && sp < .3 && !st.pump) { st.dryT += dt; if (st.dryT > 2.5) crash('Skończyło się paliwo.', false); } else st.dryT = 0; /* w VR nie ma ekranu z przyciskami – zostaje dawna zasada */
 }
 
+// ===== POGODA I KALENDARZ =====
 /* ================= pora dnia i pogoda ================= */
 const WT = {
   sun: { cloud: 0, fog: 0, rain: 0, snow: 0, wind: 2, light: 0 },
@@ -1843,6 +1888,7 @@ function applySky() {
   coneMat.opacity = .7 * lit; sign500M.material.emissive.setScalar(.12 + .38 * lit); sign2kM.material.emissive.copy(sign500M.material.emissive); coneM.visible = lit > .03;
 }
 
+// ===== OPADY =====
 /* opady */
 const RAIN_N = 5000, SNOW_N = 4000;
 /* opady liczone na GPU (v62): stałe losowe pozycje w atrybutach, ruch i zawijanie wokół kamery w shaderze – CPU tylko przesuwa wspólny dryf */
@@ -1877,6 +1923,7 @@ function updatePrecip(dt) {
   rainGeo.setDrawRange(0, nr * 2); snowGeo.setDrawRange(0, ns);
 }
 
+// ===== RUCH DROGOWY =====
 /* ================= ruch drogowy ================= */
 const Wh = (r, w, hex, x, y, z) => P_(new THREE.CylinderGeometry(r, r, w, 8), hex, x, y, z, Math.PI / 2);
 const GLASS = 0x182029, TIRE = 0x111111;
@@ -2123,6 +2170,7 @@ function updateTraffic(dt) {
   });
 }
 
+// ===== STEROWANIE – STAN =====
 /* ================= sterowanie ================= */
 const keys = {};
 const touch = { gasB: false, brakeB: false, gasS: 0, brakeS: 0, steer: 0 };
@@ -2132,6 +2180,7 @@ const MOD = { mode: 'unlock', spd: 90, brk: 60, pad: false, slow: false, act: fa
 const mThr = $('mThr'), mBrk = $('mBrk');
 let camOff = 0, camPitch = .26, camDist = 5.6, lastCamT = -1e9, dragId = null, dragX = 0, dragY = 0;
 const resetCam = () => { camOff = 0; camPitch = .26; camDist = 5.6; };
+// ===== PAD =====
 /* ===== pad: przyciski w jeździe, rozglądanie prawą gałką, obsługa menu (fokus na przyciskach) ===== */
 const PADB = { on: false, prev: [], rep: {}, last: 0, look: false, back: false, tank: false, act: false, el: null, key: '' };
 /* v39: tylko pady z układem „standard” (inaczej przyciski i osie są pomieszane – np. pad podłączony przy otwartej przeglądarce), spośród nich ostatnio używany */
@@ -2302,6 +2351,7 @@ function padTick(now) {
   } else if (PADB.look) { PADB.look = false; PADB.back = true; lastCamT = now - 1800; }
   if (PADB.back) { const k = Math.min(1, rdt * 6), tp = typeof AFC === 'object' ? AFC.p : .26; camPitch += (tp - camPitch) * k; camOff *= 1 - k; if (Math.abs(camPitch - tp) < .005 && Math.abs(camOff) < .005) PADB.back = false; }
 }
+// ===== KIERUNKOWSKAZY I ODCZYT PADA =====
 /* kierunkowskazy: Z / X albo krzyżak ◀ ▶; drugi raz – wyłącz; gasną same po skręcie */
 const BLINK = { d: 0, yaw0: 0, turned: false, t: 0, ph: false };
 function setBlink(d) {
@@ -2358,6 +2408,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.code] = false; if (e.code === ACT.kt) ACT.kt = ''; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; touch.gasB = touch.brakeB = false; touch.gasS = touch.brakeS = 0; touch.steer = 0; });
+// ===== DOTYK I MYSZ =====
 const cvs = renderer.domElement;
 /* widok z oczu: dotknięcie mapy na ekranie kierownicy = pełna mapa, przycisk świateł na kierownicy */
 const devRay = new THREE.Raycaster(), devP = new THREE.Vector2(); devRay.layers.enable(5); let tapX = 0, tapY = 0;
@@ -2409,8 +2460,9 @@ for (const [id, k] of [['bIgn', 'ign'], ['bLights', 'lt'], ['bHorn', 'horn'], ['
 }
 for (const b of document.querySelectorAll('#blk button')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = +b.dataset.b; if (d) setBlink(d); else toggleHazard(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+// ===== DZIENNIK GRY =====
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v74', GAME_SEMVER = '0.26.2';
+const GAME_VER = 'v75', GAME_SEMVER = '0.26.3';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2441,6 +2493,7 @@ function logTick() {
   }
   const c = cfgDiff(); if (c !== LOG.cfg) { if (LOG.cfg) glog('KONFIGURACJA', c); LOG.cfg = c; }
 }
+// ===== DZIENNIK – WEBHOOK =====
 /* ===== dziennik na serwer (v70): każdy wpis idzie POST-em na webhook n8n; kolejka z ponawianiem ===== */
 const RLOG_URL = 'https://n8n.artziom.pl/webhook/gra-motocyklowa-log';
 const RLOG = { on: localStorage.getItem('mg_rlog') !== '0', q: [], busy: false, sent: 0, err: '', errN: 0, wait: 0, tm: 0, plain: false, hdr: '', seq: 0,
@@ -2507,6 +2560,7 @@ function logHead() {
     'Format: godzina | licznik km | godzina w grze | pieniądze | paliwo | zdarzenie'];
 }
 function logText() { return [...logHead(), '---', ...LOG.a].join('\n'); }
+// ===== POWIADOMIENIA, PEŁNY EKRAN, O GRZE =====
 function note(t, ms = 5000) { if (running && (t !== LOG.lastN || performance.now() - LOG.lastNT > 15000)) glog('komunikat', t); LOG.lastN = t; LOG.lastNT = performance.now(); if (running && !MAP.open && !GAR.open && $('start').hidden && $('over').hidden && $('rest').hidden && $('info').hidden && !renderer.xr.isPresenting) { $('note').hidden = true; dashNote(t, ms); return; } const n = $('note'); n.textContent = t; n.hidden = false; clearTimeout(note.tm); note.tm = setTimeout(() => { n.hidden = true; }, ms); }
 function fsFail() { note(/iPhone|iPod/.test(navigator.userAgent) ? 'iPhone nie pozwala stronom włączać pełnego ekranu. Obróć telefon poziomo – pasek przeglądarki zwykle sam się chowa.' : 'Przeglądarka nie pozwoliła na pełny ekran w tym oknie. Otwórz grę w osobnej karcie i spróbuj ponownie.'); }
 function toggleFull() {
@@ -2533,6 +2587,7 @@ $('sAbout').addEventListener('click', () => openInfo(true, 'about')); $('sCtl').
 $('wAbout').addEventListener('click', () => openInfo(true, 'about')); $('wCtl').addEventListener('click', () => openInfo(true, 'ctl'));
 $('iAbout').addEventListener('click', () => openInfo(true, 'about')); $('iCtl').addEventListener('click', () => openInfo(true, 'ctl'));
 $('infoClose').addEventListener('click', () => openInfo(false));
+// ===== SAMOUCZEK =====
 /* samouczek na początku gry (v69): 6 kroków, treść wg urządzenia (telefon / komputer / pad); „Pomiń” i „OK, jedziemy” wyłączają go na stałe (mg_tut = '0') */
 const TUT_S = [['Witaj', 'flag'], ['Silnik', 'power'], ['Jazda', 'bike'], ['Ekran', 'screen'], ['Postój', 'pump'], ['Zlecenia', 'list']];
 const TUT_DEV = { tel: 'telefon', pc: 'klawiatura i mysz', pad: 'pad' };
@@ -2570,6 +2625,7 @@ function openTut(on) {
 function tutEnd() { setPref('tut', '0'); $('tutChk').checked = false; openTut(false); }
 function tutStep(d) { const n = TUT.i + d; if (n < 0) return; if (n >= TUT_S.length) { tutEnd(); return; } TUT.i = n; renderTut(); }
 function tutMaybe(isNew) { const p = pref('tut', ''); if (p === '0' || renderer.xr.isPresenting) return; if (p === '' || isNew) openTut(true); }
+// ===== NICK I START GRY =====
 /* nick gracza (v71): zapisany w grze, w dzienniku i na webhooku; pytany przy nowej grze i przy pierwszym wznowieniu gry bez nicku */
 const NICK = { v: '', open: false, mode: 'new', then: null };
 const NICK_I = ['Kuba', 'Marek', 'Ola', 'Zosia', 'Tomek', 'Bartek', 'Ania', 'Wojtek', 'Kasia', 'Piotrek', 'Ewa', 'Staszek', 'Magda', 'Janek', 'Igor', 'Hania', 'Adam', 'Julka', 'Filip', 'Basia'];
@@ -2609,6 +2665,7 @@ $('nickIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preven
 $('tutNext').addEventListener('click', () => tutStep(1)); $('tutBack').addEventListener('click', () => tutStep(-1)); $('tutSkip').addEventListener('click', tutEnd);
 $('tutTabs').addEventListener('click', e => { const b = e.target.closest('[data-ts]'); if (b) { TUT.i = +b.dataset.ts; renderTut(); } });
 $('iTut').addEventListener('click', () => { openInfo(false); openTut(true); }); $('wTut').addEventListener('click', () => openTut(true));
+// ===== USTAWIENIA I PREFERENCJE =====
 const fmtT = t => { const h = Math.floor(t) % 24, m = Math.floor((t - Math.floor(t)) * 60); return h + ':' + String(m).padStart(2, '0'); };
 let sliding = false;
 $('tSl').addEventListener('input', e => { sliding = true; W.time = +e.target.value % 24; $('tLab').textContent = fmtT(W.time); });
@@ -2692,6 +2749,7 @@ $('gpsColor').addEventListener('click', () => setGps(false)); $('gpsDark').addEv
 bloom.enabled = GFX.q === 'own' ? pref('bloom', '1') === '1' : !!GFX.bloom; $('bloomChk').checked = bloom.enabled;
 function toggleWorld() { if (MAP.open && OV.tab === 'set') openMap(false); else openMap(true, 'set'); }
 
+// ===== DŹWIĘK =====
 /* ================= dźwięk ================= */
 let actx = null, osc1, osc2, filt, gain, rainG, skidG, rumG, noiseBuf;
 function initAudio() {
@@ -2736,6 +2794,7 @@ function updateAudio(thr) {
   rumG.gain.setTargetAtTime(on && st.rumble ? .14 : 0, t, .02);
 }
 
+// ===== WIDOK I SILNIK =====
 /* ================= kamera, HUD, koniec gry ================= */
 const camPos = new THREE.Vector3(), look = new THREE.Vector3(); let camInit = false, fpv = false;
 function toggleView() { fpv = !fpv; resetCam(); camInit = false; helm.visible = visor.visible = !fpv; $('vEyes').classList.toggle('on', fpv); $('vBack').classList.toggle('on', !fpv); document.body.classList.toggle('fpv', fpv); setPref('view', fpv ? 'eyes' : 'back'); }
@@ -2749,6 +2808,7 @@ let tankTouch = false, hintT = 0, pushHint = false;
 { const b = $('bTank'), on = e => { e.preventDefault(); tankTouch = true; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (_) {} }, off = () => { tankTouch = false; b.classList.remove('on'); };
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off); }
 $('bEngine').addEventListener('click', () => toggleEngine());
+// ===== EKRAN MOTOCYKLA – STAN =====
 /* ===== ekran motocykla (v50): powiadomienia, przyciski akcji zamiast mapy, kontrolki jako ikonki ===== */
 const NOTES = { list: [], flash: 0 };
 const ACT = { show: false, msg: '', items: [], sel: 0, peek: false, kt: '' };
@@ -2790,6 +2850,7 @@ function dashNote(t, ms) {
 }
 function dashHit(x, y) { for (let i = DH.length - 1; i >= 0; i--) { const r = DH[i]; if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return r; } return null; }
 function dashTap(x, y) { const r = dashHit(x, y); if (r && r.fn) { r.fn(); hudT = 1; } }
+// ===== IKONKI =====
 /* ikonki kontrolek (siatka 24×24) */
 const P_ENGINE = new Path2D('M9 4h5v2h-2v1h4l2 2h2V7h2v9h-2v-2h-2v3l-2 2H8l-2-2H5v-3H3v3H1V9h2v3h2V9l2-2h4V6H9z');
 const P_PUMP = new Path2D('M4 4.5A1.5 1.5 0 0 1 5.5 3h7A1.5 1.5 0 0 1 14 4.5V21H4zM6 5.5V10h6V5.5zM2.5 20.5h13V22h-13z'), P_HOSE = new Path2D('M14 9h2.5a1.5 1.5 0 0 1 1.5 1.5V17a1.5 1.5 0 0 0 3 0V8.5L18 5.5');
@@ -2881,6 +2942,7 @@ function wrapLines(g, t, w, max) {
   if (out.length > max) { out.length = max; let l = out[max - 1]; while (g.measureText(l + '…').width > w && l.length > 2) l = l.slice(0, -1); out[max - 1] = l + '…'; }
   return out;
 }
+// ===== EKRAN MOTOCYKLA – RYSOWANIE =====
 const ACT_DEF = [['bTank', 'pump'], ['bJob', 'pkg'], ['bRepair', 'wrench'], ['bCoffee', 'cup'], ['bMotel', 'bed'], ['bNap', 'moon'], ['bTow', 'tow']];
 function actItems() {
   if (!ACT.show) return [];
@@ -2996,6 +3058,7 @@ function drawDash() {
   if (now < NOTES.flash && ((now / 150) | 0) % 2 === 0) { g.strokeStyle = '#ff4a32'; g.lineWidth = 10; g.strokeRect(5, 5, W_ - 10, H_ - 10); }
   dtex.needsUpdate = true;
 }
+// ===== MANETKI I STEROWANIE =====
 /* ===== manetki kierownicy (0.24.0): ENGINE STOP, rozrusznik, światła, drogowe, PASS, kierunkowskazy, awaryjne, klakson ===== */
 const ENG = { run: false, crank: 0, need: .8, cranking: false, was: false, chugT: 0 };   /* run = przełącznik ENGINE STOP w pozycji „bieg” */
 const LIGHT = { hi: false, flashT: 0 };
@@ -3088,6 +3151,7 @@ function ctrlTick(dt, now) {
     const ph = (BLINK.t * 1.5) % 1 < .5; for (const e of document.querySelectorAll('#blk button')) { const d = +e.dataset.b; e.classList.toggle('on', d ? BLINK.d === d || (hazard && ph) : hazard); } }
   drawMG();
 }
+// ===== MANETKI – RYSUNEK =====
 /* ===== rysunek manetek (płótna 360×288, regiony w tych współrzędnych) ===== */
 function mgLamp(g, x, y, s, col, hi) { glyph(g, x, y, s, col, gLamp(hi)); }
 function mgRun(g, x, y, r, col, cross) { runSym(g, x, y, r, col, cross); }
@@ -3163,6 +3227,7 @@ function mgDefaults() {
   mgPlace();
 }
 mgPlace();
+// ===== JAKOŚĆ GRAFIKI I WYDAJNOŚĆ =====
 /* ===== wydajność (v61, plan 55 – etap 0/1): przełączniki w narzędziach, panel, wpisy w dzienniku ===== */
 const MSWAP = [[spineMat, spineMatP], [crossMat, crossMatP], [filletMat, filletMatP], [vMat, vMatL]];
 function applyMats() { const to = GFX.lam ? 1 : 0; scene.traverse(o => { if (!o.material || Array.isArray(o.material)) return; for (const pr of MSWAP) if (o.material === pr[1 - to]) { o.material = pr[to]; break; } }); }
@@ -3259,6 +3324,7 @@ function perfFrame(now) {
     'przebudowa świata ' + f0(PERF.rb) + ' ms w ' + (PERF.rbF || 1) + ' kl. (najdł. ' + f0(PERF.rbMx || PERF.rb) + ' ms) · ' + PERF.rbN + '×';
 }
 function perfSeg() { const t = PERF.segT > 0 ? ' · FPS śr. ' + f0(PERF.segN * 1000 / PERF.segT) + ', min ' + (PERF.segMin < 1e9 ? f0(PERF.segMin) : '–') : ''; PERF.segN = PERF.segT = 0; PERF.segMin = 1e9; return t; }
+// ===== KAMERA =====
 /* v72: autofocus – na postoju (widok z oczu) wzrok sam przechodzi na ekran motocykla po ~1,2 s; po rozglądaniu wraca na ekran, przy ruszeniu od razu na drogę */
 const AFC = { on: true, t: 0, p: .26, fp: .8 }, AFV = new THREE.Vector3();
 function afcTick(dt) {
@@ -3301,6 +3367,7 @@ function updateCamera(dt) {
   const f = 62 + Math.min(sp, 50) * .28; if (Math.abs(camera.fov - f) > .05) { camera.fov += (f - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); }
   sky.position.copy(camera.position);
 }
+// ===== HUD =====
 let hudT = 1, vibT = 0;
 function updateHud(dt) {
   const sl = Math.max(Math.abs(st.slip) / .62, st.over * 1.5);
@@ -3357,6 +3424,7 @@ function updateHud(dt) {
     setupRevive(); $('over').hidden = false; autosave();
   }
 }
+// ===== MAPA I MINIMAPA =====
 /* ================= mapa, minimapa i nawigacja =================
    Świat jest deterministyczny (wzory + hash), więc mapę liczymy wprost z tych samych funkcji co grafika.
    Na mapie: x rośnie w lewo, z w górę – wtedy prawa strona jezdni wypada po prawej. */
@@ -3475,6 +3543,7 @@ function drawMap() {
   g.fillStyle = '#1d2229'; g.fillText(lab(stp), W_ - 20, H_ - 62);
   $('mapInfo').textContent = 'Kratka ' + lab(stp) + ' · ' + (nav.route ? 'cel: ' + nav.target.name + ', ' + fmtDist(navLeft()) + (rngShort() ? ' – paliwa nie starczy' : '') : 'dotknij drogi lub stacji, żeby wyznaczyć trasę') + ' · zasięg ~' + fmtRng(rangeM());
 }
+// ===== TRASA I NAWIGACJA =====
 /* trasa: graf skrzyżowań (siatka dróg) + Dijkstra */
 function lenAlong(rt, ri, a, b) { let L = 0; const n = 8, d = (b - a) / n; for (let i = 0; i < n; i++) { const s = a + (i + .5) * d; L += Math.abs(d) * kfOf(rt, ri, s); } return L; }
 function bracket(rt, ri, s) {
@@ -3550,6 +3619,7 @@ function nearestStation() {
   return best;
 }
 const stationTarget = s => { const z = s.z; return { rt: 0, ri: s.k, s: z, x: s.x, z: s.z, name: 'stacja paliw (' + roadName(0, s.k) + ')' }; };
+// ===== NAKŁADKA =====
 /* nakładka jak ekran motocykla (v69): zakładki Mapa | Zlecenia | Ustawienia | Zapisane gry | Narzędzia adm. */
 const ovTabs = () => (running ? ['map', 'jobs'] : []).concat(['set', 'save']).concat(ADM.on ? ['adm'] : []);
 function setOvTab(t) {
@@ -3612,6 +3682,7 @@ function openMap(on, tab = 'map') {
   $('navb').addEventListener('click', () => openMap(true));
   addEventListener('resize', () => { if (MAP.open) drawMap(); });
 }
+// ===== SERWIS =====
 /* ================= serwis ================= */
 const GAR = { open: false };
 const fmtZl = v => Math.floor(v).toLocaleString('pl-PL') + ' zł';
@@ -3646,6 +3717,7 @@ $('gList').addEventListener('click', e => { const b = e.target.closest('button[d
 document.querySelectorAll('.gall button').forEach(b => b.addEventListener('click', () => { const m = b.dataset.all; for (const p of PARTS) if (hasPart(p) && RMETH[m].ok(DMG[p.id])) repair(p.id, m); renderGarage(); }));
 $('gClose').addEventListener('click', () => openGarage(false));
 $('bRepair').addEventListener('click', () => openGarage(true));
+// ===== ZMĘCZENIE I ODPOCZYNEK =====
 /* ================= zmęczenie i sen =================
    Narasta z realnego czasu jazdy (nie z zegara gry). Objawy: komunikat → mruganie i zawężenie widzenia →
    wolniejsza reakcja → mikrosny. Odpoczynek: kawa na stacji, drzemka na poboczu, sen w motelu przy stacji.
@@ -3743,6 +3815,7 @@ $('bNap').addEventListener('click', () => startRest('nap'));
 $('bTow').addEventListener('click', () => { if (running && !st.crashed && st.fuel <= 0 && !st.pump) crash('Skończyło się paliwo – wezwana pomoc drogowa.', false); }); /* v72: holowanie zamiast automatycznego końca gry */
 document.querySelectorAll('#fatTest button').forEach(b => b.addEventListener('click', () => { if (FAT.pre == null) FAT.pre = FAT.v; FAT.v = +b.dataset.v; FAT.warn = 0; while (FAT.warn < 4 && FAT.v >= FAT_L[FAT.warn]) FAT.warn++; note('Zmęczenie ustawione na ' + pct(FAT.v) + ' (test).', 2000); fatSel(); }));
 
+// ===== ZAPIS GRY =====
 /* ================= zapis gry: autozapis, 4 osobne gry ================= */
 const SLOTS = 4, SKEY = i => 'mg_save_' + i;
 const num = (v, d, lo = -1e9, hi = 1e9) => { const n = Number(v); return Number.isFinite(n) ? clamp(n, lo, hi) : d; };
@@ -3891,6 +3964,7 @@ function restart() {
   rebuild(st.x, st.z);
 }
 $('again').addEventListener('click', e => { if (RV.ok) twoStep(e.currentTarget, newGame); else newGame(); });
+// ===== OKNO PO WYPADKU =====
 /* ===== kontynuacja po wypadku: naprawa + szpital/holowanie, start z najbliższej stacji ===== */
 const zl = v => Math.round(v).toLocaleString('pl-PL') + ' zł';
 const rvFee = () => Math.round(CFG.hospital * (st.fell ? 1 : .4));
@@ -3963,6 +4037,7 @@ $('rvGo').addEventListener('click', () => {
   autosave(); note('Zapłacono ' + zl(cost) + '.' + (rp ? ' Części potrzebne do jazdy naprawione do co najmniej ' + X + '%.' : ' Bez naprawy.') + (PARTS.some(p => !p.crit && hasPart(p) && DMG[p.id] < 60) ? ' Owiewki, światła' + (hasABS() ? ' i ABS' : '') + ' – w serwisie na stacji.' : '') + ' Ruszasz ze stacji.' + (st.engine ? '' : ' Zatankuj i uruchom silnik.'), 4000);
 });
 
+// ===== ZLECENIA =====
 /* ================= zlecenia (zarabianie) =================
    Aplikacja „Zlecenia” na ekranie motocykla: oferty w okolicy, przyjmowanie na postoju (limit naraz).
    Rodzaje: paczka stacja → stacja, dostawa pod dom (stacja → dom przy drodze głównej), delikatny ładunek
@@ -4214,6 +4289,7 @@ function jobsLoad(d, off) {
   JOBS.lastReal = 0;
 }
 
+// ===== VR =====
 /* ================= VR (WebXR, Quest) =================
    Prawy kontroler: grip = chwyt manetki (zapamiętuje pozycję zerową), obrót nadgarstka do siebie = gaz,
    spust = hamulec. Lewy: gałka = skręt, spust = hamulec. Głowa steruje kamerą (przestrzeń 'local'). */
@@ -4313,6 +4389,7 @@ const showVR = ok => { $('goVR').hidden = $('vrGrp').hidden = !ok; if (!ok && XR
 if (navigator.xr && navigator.xr.isSessionSupported) navigator.xr.isSessionSupported('immersive-vr').then(showVR).catch(() => showVR(false)); else showVR(false);
 $('goVR').addEventListener('click', enterVR); $('bVR').addEventListener('click', enterVR);
 
+// ===== PĘTLA GRY =====
 /* ================= pętla ================= */
 let last = performance.now(), acc = 0;
 function frame(now) {
@@ -4385,10 +4462,12 @@ if (!placeAtStation(0, START_Z)) placeOnRoad(0, 0, START_Z, 1);
 rebuild(st.x, st.z);
 setLights(1);
 last = performance.now(); renderer.setAnimationLoop(frame);
+// ===== EKRAN STARTOWY =====
 const go = $('go');
 go.disabled = false; $('goT').textContent = 'Graj dalej'; go.hidden = !SAVE.has; $('goNew').hidden = false;
 function sStatUpd() { if ($('start').hidden) return; const wi = W.target === 'sun' && nightF > .5 ? '🌙' : WICON[W.target]; $('sStat').textContent = fmtT(W.time) + ' · ' + SEASONS[CAL.season] + ' · ' + wi + ' ' + Math.round(airTemp()) + '°'; }
 setInterval(() => { try { sStatUpd(); } catch (_) {} }, 1000); setTimeout(() => { try { sStatUpd(); } catch (_) {} }, 50);
+// ===== PRZECHYLANIE TELEFONU =====
 /* sterowanie przechyleniem telefonu (akcelerometr: kierunek grawitacji w płaszczyźnie ekranu) */
 const tilt = { on: false, raw: 0, center: 0, inv: false, seen: false, steer: 0 };
 function tiltAngle(e) {
@@ -4431,6 +4510,7 @@ function phoneStart() {
   try { if (isTouch && localStorage.getItem('mg_tilt') === '1') setTilt(true); } catch (_) {}
   if (isTouch) { try { const el = document.documentElement, p = el.requestFullscreen && el.requestFullscreen({ navigationUI: 'hide' }); if (p) p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (_) {} }
 }
+// ===== START – PRZYCISKI I INICJALIZACJA =====
 /* v73: Nowa gra – w aktywnym miejscu, gdy jest puste, inaczej w pierwszym wolnym; gdy wszystkie zajęte – Zapisane gry z wyjaśnieniem */
 $('goNew').addEventListener('click', () => {
   let free = SAVE.has ? 0 : SAVE.slot; if (!free) for (let i = 1; i <= SLOTS; i++) if (!readSlot(i)) { free = i; break; }
