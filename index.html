@@ -2472,7 +2472,7 @@ for (const b of document.querySelectorAll('#blk button')) b.addEventListener('po
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 // ===== DZIENNIK GRY =====
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v76', GAME_SEMVER = '0.27.0';
+const GAME_VER = 'v77', GAME_SEMVER = '0.27.1';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -3992,9 +3992,19 @@ const CLOUD_GET = 'https://n8n.artziom.pl/webhook/gra-motocyklowa-pobierz', CLOU
 const CABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; /* Crockford base32 – bez I, L, O, U */
 const CLOUD = { can: /(^|\.)github\.io$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname),
   code: '', s: {}, busy: false, st: 'idle', err: '', t: 0, wait: 0, errN: 0, hold: false, pulled: false, ui: 'idle', pend: null, uerr: '', qrLib: null, bc: {} };
-const cm = i => CLOUD.s[i] || (CLOUD.s[i] = { rev: 0, dirty: false, due: 0, t: 0 });
+const cm = i => CLOUD.s[i] || (CLOUD.s[i] = { rev: 0, dirty: false, due: 0, t: 0, fp: '' });
+/* v77: „odcisk postępu” zapisu – to, co gracz faktycznie zrobił (km, pieniądze, paliwo, części, zlecenia, koniec gry, nick, odpoczynek).
+   Bez pozycji (wznowienie przestawia motocykl na pobocze), godziny, pogody, ofert i chwili zapisu. Ten sam odcisk = ta sama gra, nie konflikt. */
+function cFP(t) {
+  if (!t) return ''; let d; try { d = JSON.parse(t); } catch (_) { return 'x'; }
+  const j = d.jobs || {}, dm = d.dmg || {};
+  const k = [Math.round(num(d.odo, 0) / 10), Math.floor(num(d.money, 0)), num(d.fuel, 0).toFixed(1), Object.keys(dm).sort().map(q => q + Math.round(num(dm[q], 0))).join(','),
+    d.over ? 'over' : '', d.nick || '', d.rest || '', num(d.coffees, 0), (Array.isArray(j.list) ? j.list : []).map(q => q && [q.id, q.stage, Math.round(num(q.cond, 0))].join(':')).join(','), num(j.done, 0), Math.round(num(j.earned, 0))].join('|');
+  let h = 2166136261; for (let i = 0; i < k.length; i++) { h ^= k.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36);
+}
 function cloudSave() { try { if (CLOUD.code) localStorage.setItem('mg_cloud', JSON.stringify({ code: CLOUD.code, s: CLOUD.s })); else localStorage.removeItem('mg_cloud'); } catch (_) {} }
-try { const c = JSON.parse(localStorage.getItem('mg_cloud') || 'null'); if (c && c.code) { CLOUD.code = c.code; for (let i = 1; i <= SLOTS; i++) { const m = c.s && c.s[i] || {}; CLOUD.s[i] = { rev: num(m.rev, 0, 0), dirty: !!m.dirty, due: m.dirty ? 1 : 0, t: num(m.t, 0, 0) }; } } } catch (_) {}
+try { const c = JSON.parse(localStorage.getItem('mg_cloud') || 'null'); if (c && c.code) { CLOUD.code = c.code; for (let i = 1; i <= SLOTS; i++) { const m = c.s && c.s[i] || {}; CLOUD.s[i] = { rev: num(m.rev, 0, 0), dirty: !!m.dirty, due: m.dirty ? 1 : 0, t: num(m.t, 0, 0), fp: typeof m.fp === 'string' ? m.fp : '' }; } } } catch (_) {}
 /* kod: 11 losowych znaków + znak kontrolny (wagi nieparzyste – wykrywa każdą pomyłkę jednego znaku) */
 const cChk = b => CABC[[...b].reduce((a, ch, i) => a + CABC.indexOf(ch) * (2 * i + 1), 0) % 32];
 function cNorm(t) { return String(t || '').toUpperCase().replace(/[O]/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-Z]/g, ''); }
@@ -4014,12 +4024,13 @@ const cSlots = j => { const m = {}; for (const x of Array.isArray(j.slots) ? j.s
 /* oznacz slot do wysłania: autozapis co 5 s – wysyłka za ~30 s; zdarzenie (wypadek, zlecenie, nowa gra, usunięcie…) – za ~1,5 s */
 function cloudMark(i, periodic) {
   if (!CLOUD.code) return; const m = cm(i), now = Date.now(), due = now + (periodic ? 30000 : 1500);
+  if (periodic && !m.dirty && m.rev && cFP(cLocal(i)) === m.fp) return; /* v77: gra stoi (karta otwarta bez jazdy) – nic nowego do wysłania, nie nadpisuj postępu z innego urządzenia */
   if (!m.dirty) { m.dirty = true; m.due = due; } else if (!periodic) m.due = Math.min(m.due || due, due);
   cloudSave();
 }
 /* wersja z chmury zastępuje lokalną (why: 'conflict' | 'remote' | 'connect') */
 function cloudTake(i, rev, data, why) {
-  const m = cm(i), loc = cLocal(i), was = m.t; m.rev = rev; m.dirty = false; m.due = 0; m.t = Date.now();
+  const m = cm(i), loc = cLocal(i), was = m.t; m.rev = rev; m.dirty = false; m.due = 0; m.t = Date.now(); m.fp = cFP(data);
   if (data === loc) { cloudSave(); return false; }
   const act = running && i === SAVE.slot;
   try { if (data) localStorage.setItem(SKEY(i), data); else if (!act) { localStorage.removeItem(SKEY(i)); localStorage.removeItem(LKEY(i)); } } catch (_) {}
@@ -4039,9 +4050,9 @@ function cloudMerge(srv) {
   for (let i = 1; i <= SLOTS; i++) {
     const s = srv[i] || { rev: 0, data: '' }, m = cm(i), loc = cLocal(i);
     if (s.rev > m.rev) {
-      if (s.data === loc) { m.rev = s.rev; m.dirty = false; m.t = Date.now(); }
-      else if (s.data && s.data === CLOUD.bc[i]) { m.rev = s.rev; m.dirty = true; m.due = 1; } /* to nasz zapis wysłany przy schowaniu strony – lokalna gra jest nowsza */
-      else cloudTake(i, s.rev, s.data, m.dirty && loc ? 'conflict' : 'remote');
+      const sf = cFP(s.data), lf = cFP(loc);
+      if (s.data === loc || sf === lf) { m.rev = s.rev; m.fp = sf; m.dirty = false; m.t = Date.now(); } /* v77: ten sam postęp (np. nasz zapis z zamknięcia strony) – nic nie przepadło, bez komunikatu */
+      else cloudTake(i, s.rev, s.data, m.dirty && loc && lf !== m.fp ? 'conflict' : 'remote');
     } else if (s.rev < m.rev) { m.rev = s.rev; if (loc !== s.data && !m.dirty) { m.dirty = true; m.due = 1; } } /* chmura „cofnięta” (np. wyczyszczona tabela) – wyślij lokalną */
     else if (loc !== s.data && !m.dirty) { m.dirty = true; m.due = 1; }
   }
@@ -4061,9 +4072,12 @@ async function cloudPush(i) {
   let d = null; try { d = data ? JSON.parse(data) : null; } catch (_) {}
   try {
     const j = await cPost(CLOUD_PUT, { code: CLOUD.code, slot: i, base, data, device: RLOG.dev, deviceName: RLOG.name, nick: d && d.nick || '', build: GAME_VER });
-    if (j.ok) { m.rev = num(j.rev, base + 1, 0); m.t = Date.now(); if (cLocal(i) === data) { m.dirty = false; m.due = 0; } }
-    else if (j.conflict && typeof j.data === 'string' && j.data && j.data === CLOUD.bc[i]) { m.rev = num(j.rev, 0, 0); m.due = 1; } /* własny zapis z sendBeacon – ponów od jego numeru */
-    else if (j.conflict) { cloudTake(i, num(j.rev, 0, 0), typeof j.data === 'string' ? j.data : '', 'conflict'); cloudRefresh(); }
+    if (j.ok) { m.rev = num(j.rev, base + 1, 0); m.t = Date.now(); m.fp = cFP(data); if (cLocal(i) === data) { m.dirty = false; m.due = 0; } }
+    else if (j.conflict) {
+      const sd = typeof j.data === 'string' ? j.data : '', sf = cFP(sd);
+      if (sd && (sd === CLOUD.bc[i] || sf === cFP(data))) { m.rev = num(j.rev, 0, 0); m.fp = sf; if (sf === cFP(cLocal(i))) { m.dirty = false; m.due = 0; } else m.due = 1; } /* v77: w chmurze ten sam postęp (np. nasz zapis z zamknięcia strony) – bez komunikatu */
+      else { cloudTake(i, num(j.rev, 0, 0), sd, cFP(data) !== m.fp ? 'conflict' : 'remote'); cloudRefresh(); }
+    }
     else throw new Error('zła odpowiedź');
     cloudSave(); CLOUD.st = 'ok'; CLOUD.err = ''; CLOUD.errN = 0; CLOUD.wait = 0; CLOUD.t = Date.now();
   } catch (e) { cErr(e); }
@@ -4073,6 +4087,7 @@ function cloudTick() {
   if (!CLOUD.can || !CLOUD.code || CLOUD.busy || Date.now() < CLOUD.wait) return;
   if (!CLOUD.pulled) { cloudPull(); return; }
   const now = Date.now();
+  if (running && !document.hidden && now - CLOUD.t > 60000 && ![1, 2, 3, 4].some(i => cm(i).dirty)) { cloudPull(); return; } /* v77: w trakcie gry co ~1 min sprawdź, czy inne urządzenie nie grało dalej */
   for (let i = 1; i <= SLOTS; i++) { const m = cm(i); if (m.dirty && m.due <= now) { cloudPush(i); return; } }
 }
 setInterval(() => { try { cloudTick(); } catch (_) {} }, 1000);
@@ -4080,7 +4095,8 @@ setInterval(() => { try { cloudTick(); } catch (_) {} }, 1000);
 function cloudBeacon() {
   if (!CLOUD.can || !CLOUD.code || !navigator.sendBeacon) return;
   const i = SAVE.slot, m = cm(i), data = cLocal(i); if (!m.dirty || !data) return;
-  CLOUD.bc[i] = data;
+  if (Date.now() - (CLOUD.bt || 0) < 3000) return; /* v77: schowanie i zamknięcie strony przychodzą razem – drugi zapis z tym samym numerem i tak by odpadł */
+  CLOUD.bc[i] = data; CLOUD.bt = Date.now();
   try { navigator.sendBeacon(CLOUD_PUT, new Blob([JSON.stringify({ code: CLOUD.code, slot: i, base: m.rev, data, device: RLOG.dev, deviceName: RLOG.name, build: GAME_VER, beacon: true })], { type: 'text/plain' })); } catch (_) {}
 }
 addEventListener('pagehide', cloudBeacon);
