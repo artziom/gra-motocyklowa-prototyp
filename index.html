@@ -133,9 +133,16 @@ body.touch #bLights{min-height:40px;font-size:15px}
 .mbtns{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .mbtns button{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:17px;font-weight:700;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #mZin,#mZout{font-size:24px}
-#mSel{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 10px 8px 16px;border-radius:14px;font-size:17px;font-weight:600;max-width:calc(100vw - 32px)}
-#mGo{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#2f7df6;font-size:17px;font-weight:800;white-space:nowrap}
-@media (max-height:430px){.mbtns{gap:5px}.mbtns button{min-height:38px;font-size:15px}#map .mtop{font-size:14px}}
+/* v79: przyciski mapy tylko przy dotyku; przy padzie / klawiaturze i myszy – pasek podpowiedzi #mHint */
+#map:not(.inT) .mbtns{display:none}
+#mHint{position:absolute;left:66px;right:150px;bottom:36px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;pointer-events:none;font-size:15px;font-weight:600;color:#fff;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.7)}
+#map.inT #mHint{display:none}
+#mHint>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#mHint>span.dim{opacity:.45}
+#mHint i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:6px;background:rgba(240,244,248,.92);color:#11161c;font-size:13px;font-weight:800;text-shadow:none;transition:transform .1s,box-shadow .1s}
+#mHint i.pA{background:#5fc36b;border-radius:11px;padding:0}#mHint i.pB{background:#e0605a;border-radius:11px;padding:0}#mHint i.pX{background:#4f9be0;border-radius:11px;padding:0}#mHint i.pY{background:#e8c24a;border-radius:11px;padding:0}
+#mHint i.fl{transform:scale(1.35);box-shadow:0 0 0 4px rgba(255,255,255,.45)}
+#map .mtop{bottom:max(40px,env(safe-area-inset-bottom));left:66px}#map:not(.inT) .mtop{bottom:70px}
+@media (max-height:430px){.mbtns{gap:5px}.mbtns button{min-height:38px;font-size:15px}#map .mtop{font-size:14px}#mHint{font-size:13px;gap:3px 10px}#map:not(.inT) .mtop{bottom:94px}#mHint i{height:19px;min-width:19px;font-size:11px}}
 /* ===== CSS LICZNIKI I KOMUNIKATY ===== */
 #spd{font-size:54px;font-weight:800;line-height:.95;font-variant-numeric:tabular-nums;min-width:2.1ch;text-align:right}
 body.touch #spd{font-size:40px}
@@ -185,7 +192,7 @@ body.touch #spd{font-size:40px}
   <canvas id="mapc"></canvas>
   <div class="mtop glass"><span id="mapInfo"></span></div>
   <div class="mbtns"><button id="mZin" aria-label="Przybliż">+</button><button id="mZout" aria-label="Oddal">−</button><button id="mMe">Moja pozycja</button><button id="mFuel">Najbliższa stacja</button><button id="mClear">Wyczyść trasę</button></div>
-  <div id="mCross"></div><div id="mSel" class="glass" hidden><span id="mSelTxt"></span><button id="mGo">Prowadź tutaj</button></div>
+  <div id="mCross"></div><div id="mHint"></div>
 </div>
 <!-- ===== HTML USTAWIENIA I ZAPISANE GRY ===== -->
 <div id="world" class="ovl" hidden>
@@ -323,7 +330,7 @@ body.touch #help{display:none}
 #help .hpad{display:none}body.padUI #help .hpad{display:block}body.padUI #help>div:not(.hpad){display:none}
 body.padUI .gpf{outline:3px solid #ffcf4a!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,207,74,.25)!important}
 body.padUI .gpf.gpe{outline-color:#5ee07a!important;box-shadow:0 0 0 6px rgba(94,224,122,.35)!important}
-#mCross{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;display:none;z-index:6}#mCross::before,#mCross::after{content:"";position:absolute;background:#ffcf4a;box-shadow:0 0 3px #000}#mCross::before{left:16px;top:0;width:2px;height:34px}#mCross::after{top:16px;left:0;height:2px;width:34px}body.padUI #mCross.on{display:block}
+#mCross{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;display:none;z-index:6;border-radius:50%}#mCross::before,#mCross::after{content:"";position:absolute;background:#ffcf4a;box-shadow:0 0 3px #000}#mCross::before{left:16px;top:0;width:2px;height:34px}#mCross::after{top:16px;left:0;height:2px;width:34px}#mCross.on{display:block}#mCross.hot{border:2px solid #fff;box-shadow:0 0 4px #000}#mCross.hot::before,#mCross.hot::after{background:#fff}
 </style>
 
 <style>
@@ -532,11 +539,11 @@ body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #na
     </div>
     <div id="infoCtl" hidden>
       <h2 class="ih">Klawiatura i mysz</h2>
-      <p>W / ↑ – gaz, S / ↓ – hamulec (na postoju przytrzymaj – cofanie, wolno jak pchanie nogami), spacja – pełny hamulec<br>Przy zgaszonym silniku W / ↑ pcha motocykl (np. z pustym bakiem do stacji)<br>Shift – szybka jazda (bez Shift maks. 90 km/h; tryb w Ustawieniach)<br>A / D / ← / → – skręt, Z / X – kierunkowskazy<br>E (przytrzymaj) – rozrusznik, K – wyłącznik STOP, T – tankowanie (przy zgaszonym silniku)<br>L – światła wł./wył., B – drogowe / mijania, Q (przytrzymaj) – mignięcie drogowymi (PASS)<br>C – światła awaryjne, H – klakson, V – widok, Home – reset kamery<br>1–9 – przyciski na ekranie motocykla na postoju (tankowanie: przytrzymaj)<br>M – mapa, J – zlecenia, P – ustawienia, <span class="adm-only">R – na drogę (narzędzia administracyjne), </span>F – pełny ekran, Esc – zamknij<br>Mysz: przeciągnij – rozglądanie, kółko – zoom</p>
+      <p>W / ↑ – gaz, S / ↓ – hamulec (na postoju przytrzymaj – cofanie, wolno jak pchanie nogami), spacja – pełny hamulec<br>Przy zgaszonym silniku W / ↑ pcha motocykl (np. z pustym bakiem do stacji)<br>Shift – szybka jazda (bez Shift maks. 90 km/h; tryb w Ustawieniach)<br>A / D / ← / → – skręt, Z / X – kierunkowskazy<br>E (przytrzymaj) – rozrusznik, K – wyłącznik STOP, T – tankowanie (przy zgaszonym silniku)<br>L – światła wł./wył., B – drogowe / mijania, Q (przytrzymaj) – mignięcie drogowymi (PASS)<br>C – światła awaryjne, H – klakson, V – widok, Home – reset kamery<br>1–9 – przyciski na ekranie motocykla na postoju (tankowanie: przytrzymaj)<br>M – mapa, J – zlecenia, P – ustawienia, <span class="adm-only">R – na drogę (narzędzia administracyjne), </span>F – pełny ekran, Esc – zamknij<br>Mysz: przeciągnij – rozglądanie, kółko – zoom<br>Duża mapa: kliknij stację lub drogę – zaznaczysz, kliknij ją drugi raz – prowadzi GPS; W A S D / strzałki – przesuwanie (krzyżyk), Enter – zaznacz / prowadź, N – najbliższa stacja, H – moja pozycja, + / − – zoom, Backspace – wyczyść trasę, Esc – odznacz / zamknij</p>
       <h2 class="ih">Pad (Xbox)</h2>
-      <p>RT – gaz, LT – hamulec, lewa gałka – skręt, prawa gałka – rozglądanie<br>Y – zapłon: kliknij – ON / OFF, przytrzymaj przy ON – rozrusznik (przy OFF nic), przytrzymaj przy pracującym silniku – OFF<br>X – kliknij: światła wł./wył. (z drogowych – mijania), przytrzymaj: mijania → drogowe, drogowe → wył.<br>Krzyżak ▲ – mignięcie drogowymi (PASS), ▼ – awaryjne, ◀ ▶ – kierunkowskazy, LB – klakson<br>View – mapa, Menu – zlecenia, A – przyciski na postoju (tankowanie: przytrzymaj A)<br>RS – widok, LS – reset kamery, RB – szybka jazda (gdy włączona opcja)<br>W menu: krzyżak – wybór, A – naciśnij, B – wróć, LB / RB – zakładki<br>Pola z wartością (suwak, lista, liczba): A – edycja (zielona ramka), ◀ ▶ – zmiana, A albo B – koniec edycji</p>
+      <p>RT – gaz, LT – hamulec, lewa gałka – skręt, prawa gałka – rozglądanie<br>Y – zapłon: kliknij – ON / OFF, przytrzymaj przy ON – rozrusznik (przy OFF nic), przytrzymaj przy pracującym silniku – OFF<br>X – kliknij: światła wł./wył. (z drogowych – mijania), przytrzymaj: mijania → drogowe, drogowe → wył.<br>Krzyżak ▲ – mignięcie drogowymi (PASS), ▼ – awaryjne, ◀ ▶ – kierunkowskazy, LB – klakson<br>View – mapa, Menu – zlecenia, A – przyciski na postoju (tankowanie: przytrzymaj A)<br>RS – widok, LS – reset kamery, RB – szybka jazda (gdy włączona opcja)<br>W menu: krzyżak – wybór, A – naciśnij, B – wróć, LB / RB – zakładki<br>Duża mapa: gałki – przesuwanie (krzyżyk przyciąga się do stacji i celów), A – zaznacz, A drugi raz – prowadź, Y – najbliższa stacja, X – moja pozycja, ◀ ▶ – następny obiekt, ▼ – wyczyść trasę, LT / RT – zoom, B – odznacz / zamknij<br>Pola z wartością (suwak, lista, liczba): A – edycja (zielona ramka), ◀ ▶ – zmiana, A albo B – koniec edycji</p>
       <h2 class="ih">Telefon (poziomo)</h2>
-      <p>Lewy kciuk – pad skrętu, prawy – suwaki Gaz i Hamulec (Max – 100%)<br>Przeciągnij po ekranie – rozglądanie<br>Ustawienia – sterowanie przechylaniem telefonu (hamulec przechodzi na lewo)<br>Dotknij mapy na ekranie motocykla – pełna mapa i trasa, etykiety zlecenia – Zlecenia<br>Na postoju pod mapą / przyciskami rząd skrótów: duża mapa, zlecenia, ustawienia (w jeździe chowa się w dół); przycisk ze strzałką z kwadratu – powrót z przycisków do mapy<br>Widok z oczu: manetki na kierownicy – lewa: PASS, drogowe / mijania, kierunkowskazy, awaryjne, klakson; prawa: wyłącznik STOP, światła wł./wył., rozrusznik (przytrzymaj)<br>Widok zza (prawy górny róg): zapłon – jak Y na padzie (dotknij: ON / OFF, przytrzymaj: rozrusznik albo wyłączenie pracującego silnika); światła – jak X (dotknij: wł./wył., przytrzymaj przy mijania: drogowe); PASS – mignięcie drogowymi; klakson<br>Nad padem skrętu (przy przechylaniu – obok hamulca): ◀ ⚠ ▶ – kierunkowskazy i awaryjne<br>Na stacji i po zatrzymaniu przyciski pojawiają się na ekranie motocykla zamiast mapy</p>
+      <p>Lewy kciuk – pad skrętu, prawy – suwaki Gaz i Hamulec (Max – 100%)<br>Przeciągnij po ekranie – rozglądanie<br>Ustawienia – sterowanie przechylaniem telefonu (hamulec przechodzi na lewo)<br>Dotknij mapy na ekranie motocykla – pełna mapa i trasa (dotknij stacji lub drogi – zaznaczysz, drugi raz – prowadzi GPS), etykiety zlecenia – Zlecenia<br>Na postoju pod mapą / przyciskami rząd skrótów: duża mapa, zlecenia, ustawienia (w jeździe chowa się w dół); przycisk ze strzałką z kwadratu – powrót z przycisków do mapy<br>Widok z oczu: manetki na kierownicy – lewa: PASS, drogowe / mijania, kierunkowskazy, awaryjne, klakson; prawa: wyłącznik STOP, światła wł./wył., rozrusznik (przytrzymaj)<br>Widok zza (prawy górny róg): zapłon – jak Y na padzie (dotknij: ON / OFF, przytrzymaj: rozrusznik albo wyłączenie pracującego silnika); światła – jak X (dotknij: wł./wył., przytrzymaj przy mijania: drogowe); PASS – mignięcie drogowymi; klakson<br>Nad padem skrętu (przy przechylaniu – obok hamulca): ◀ ⚠ ▶ – kierunkowskazy i awaryjne<br>Na stacji i po zatrzymaniu przyciski pojawiają się na ekranie motocykla zamiast mapy</p>
       <h2 class="ih">VR (Quest)</h2>
       <p id="vrHelp" class="vrh">Quest 3: przytrzymaj grip prawego kontrolera – to chwyt manetki; obróć nadgarstek do siebie – gaz (albo prawa gałka w przód). Prawy spust – hamulec, lewy spust – tylny hamulec, lewa gałka – skręt. A – światła, B – przechył kamery z motocyklem, X – na drogę / jedź jeszcze raz, Y – wyłącznik STOP (przytrzymaj – rozrusznik), lewy grip – tankowanie przy dystrybutorze. Głowa: rozglądasz się naturalnie; przytrzymaj przycisk Meta, żeby wycentrować widok.</p>
     </div>
@@ -640,7 +647,7 @@ body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #na
 .devf .seg{background:rgba(0,0,0,.25)}.devf .seg button.on{background:#1a2b3c;color:#d6e8ff;box-shadow:inset 0 0 0 1px rgba(127,182,255,.65)}
 .devf input[type=range]{accent-color:#7fb6ff!important}
 .devf .utabs:not(.dtr) button.on{border-bottom-color:#7fb6ff;color:#d6e8ff}
-#map .mbtns button,#map .mtop,#mSel{background:rgba(16,22,20,.9)}
+#map .mbtns button,#map .mtop{background:rgba(16,22,20,.9)}
 #info .tx p{font-size:17px}#info .ih{font-size:20px}
 #garage .gsub{margin-top:0}
 .rbody{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.rbody>*{width:min(560px,100%)}
@@ -2296,7 +2303,7 @@ function padBack(L) {
   if (L.k === 'info') { openInfo(false); return; }
   if (L.k === 'act') { PADB.act = false; return; }
   if (L.k === 'gar') { openGarage(false); return; }
-  if (L.k.startsWith('map')) { if (!$('mSel').hidden) { $('mSel').hidden = true; nav.sel = null; drawMap(); } else openMap(false); }
+  if (L.k.startsWith('map')) { if (!(L.k === 'mapM' && mapBack())) openMap(false); }
 }
 function padAct(cur, pr, lx, ly) {
   if (PADB.el) { padEdit(false); PADB.el.classList.remove('gpf'); PADB.el = null; } PADB.key = 'act';
@@ -2329,10 +2336,15 @@ function padTick(now) {
   const old = PADB.prev, pr = i => cur[i] && !old[i]; PADB.prev = cur;
   const L = padLayer();
   { const drv = !L || L.k === 'act'; PADB.y = drv && cur[3]; PADB.x = drv && cur[2]; PADB.lb = drv && cur[4]; PADB.up = !L && cur[12]; if (!L) { if (pr(12)) LIGHT.flashT = .3; if (pr(13)) toggleHazard(); } }
-  $('mCross').classList.toggle('on', !!(L && L.k === 'mapM'));
   if (L) {
     PADB.tank = false;
     if (L.k === 'act') { padAct(cur, pr, lx, ly); return; }
+    if (L.k === 'mapM') { /* v79: mapa bez ramki – mapPad */
+      mapPad(cur, pr, lx, ly, rx, ry, lt, rt, rdt);
+      if (pr(4) || pr(5)) { const T = ovTabs(), i = Math.max(0, T.indexOf(OV.tab)); setOvTab(T[(i + (pr(5) ? 1 : T.length - 1)) % T.length]); }
+      if ((pr(8) || pr(9)) && MAP.open) openMap(false);
+      return;
+    }
     if (PADB.key !== L.k || !PADB.el || !padEls(L.roots).includes(PADB.el)) { if (PADB.key !== L.k) PADB.aRel = !cur[0]; PADB.key = L.k; padEdit(false); padFocus(padFirst(L)); }
     /* kierunki z powtarzaniem: krzyżak albo lewa gałka */
     const D = { u: [0, -1, cur[12] || ly < -.6], d: [0, 1, cur[13] || ly > .6], l: [-1, 0, cur[14] || lx < -.6], r: [1, 0, cur[15] || lx > .6] };
@@ -2351,12 +2363,7 @@ function padTick(now) {
     if (L.k === 'tut' && (pr(4) || pr(5))) tutStep(pr(5) ? 1 : -1);
     if ((pr(8) || pr(9)) && MAP.open) openMap(false);
     if (L.k === 'act') { if (pr(8)) openMap(true); if (pr(9)) openMap(true, 'jobs'); }
-    if (L.k === 'mapM') {
-      if (rx || ry) { MAP.cx -= rx * 700 * rdt / MAP.scale; MAP.cz -= ry * 700 * rdt / MAP.scale; drawMap(); }
-      if (rt > .1 || lt > .1) MAP.zoomC(Math.exp((rt - lt) * rdt * 1.6));
-      if (pr(2)) MAP.pickAt(MAP.cx, MAP.cz);
-      const r = $('mapc').getBoundingClientRect(), mc = $('mCross'); mc.style.left = (r.left + r.width / 2) + 'px'; mc.style.top = (r.top + r.height / 2) + 'px';
-    } else if (ry) { const sc = L.roots[L.roots.length - 1], box = [sc, ...sc.querySelectorAll('*')].find(e => e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)); if (box) box.scrollTop += ry * 900 * rdt; }
+    if (ry) { const sc = L.roots[L.roots.length - 1], box = [sc, ...sc.querySelectorAll('*')].find(e => e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)); if (box) box.scrollTop += ry * 900 * rdt; }
     return;
   }
   if (PADB.el) { padEdit(false); PADB.el.classList.remove('gpf'); PADB.el = null; PADB.key = ''; } PADB.tank = false;
@@ -2409,6 +2416,7 @@ addEventListener('keydown', e => {
   if (NICK.open) { if (e.code === 'Enter') nickOk(); else if (e.code === 'Escape') nickCancel(); return; }
   keys[e.code] = true;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+  if (MAP.open && OV.tab === 'map' && running && !TUT.open && $('info').hidden && mapKey(e)) return; /* v79 */
   if (e.repeat) return;
   if (/^Digit[1-9]$/.test(e.code) && ACT.show && running && !MAP.open && !GAR.open) { const it = ACT.items.filter(q => !q.row)[+e.code[5] - 1]; if (it) { if (it.tank) ACT.kt = e.code; else if (it.fn) it.fn(); hudT = 1; } }
   if (TUT.open) { if (e.code === 'ArrowRight' || e.code === 'Enter') tutStep(1); else if (e.code === 'ArrowLeft') tutStep(-1); else if (e.code === 'Escape') tutEnd(); return; }
@@ -2487,7 +2495,7 @@ for (const b of document.querySelectorAll('#blk button')) b.addEventListener('po
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 // ===== DZIENNIK GRY =====
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v78', GAME_SEMVER = '0.28.0';
+const GAME_VER = 'v79', GAME_SEMVER = '0.28.1';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2710,7 +2718,7 @@ function tutText(i, d) {
     ? '<p>' + k('RT') + ' gaz, ' + k('LT') + ' hamulec, lewa gałka – skręt, prawa gałka – rozglądanie (wciśnij – zmiana widoku).</p><p>Krzyżak ◀ ▶ – kierunkowskazy, ▼ – awaryjne, ▲ – mignięcie drogowymi. ' + k('X') + ' światła (przytrzymaj – drogowe), ' + k('LB') + ' klakson.</p>'
     : '<p>' + k('W') + ' / ' + k('S') + ' gaz i hamulec, ' + k('A') + ' / ' + k('D') + ' skręt, ' + k('Spacja') + ' pełny hamulec. Mysz z wciśniętym przyciskiem – rozglądanie, ' + k('V') + ' – widok.</p>' + (MOD.mode === 'unlock' ? '<p>Bez ' + k('Shift') + ' jedziesz spokojnie (do ' + MOD.spd + ' km/h, hamulec do ' + MOD.brk + '%), z ' + k('Shift') + ' – bez ograniczeń.</p>' : '') + '<p>' + k('Z') + ' / ' + k('X') + ' kierunkowskazy, ' + k('C') + ' awaryjne, ' + k('L') + ' światła, ' + k('B') + ' drogowe, ' + k('H') + ' klakson.</p>')
     + '<p style="opacity:.75">Hamuj z wyczuciem na mokrym i na śniegu. Zbyt mocne zderzenie albo poślizg = upadek.</p>';
-  if (i === 3) return '<h2>Ekran motocykla</h2><p>Wszystko ważne masz na ekranie: prędkość, bieg, <b>paliwo i zasięg</b>, kontrolki, mapę z nawigacją i powiadomienia.</p><p>' + I('zoom') + ' <b>Skup wzrok na ekranie</b>: ' + (d === 'tel' ? '<b>przeciągnij palcem w dół</b>' : d === 'pad' ? '<b>prawą gałką w dół</b>' : '<b>przeciągnij myszą w dół</b>') + ' – spojrzysz na kierownicę, a kamera przybliży się do ekranu (w widoku z oczu). Łatwiej wtedy czytać i trafiać w przyciski. Po chwili wzrok sam wraca na drogę.</p><p>' + I('map') + ' ' + (d === 'pad' ? k('View') + ' otwiera dużą mapę' : 'Dotknij mapy na ekranie – otworzy się duża mapa') + ' – wybierz cel i „Prowadź tutaj”.</p>';
+  if (i === 3) return '<h2>Ekran motocykla</h2><p>Wszystko ważne masz na ekranie: prędkość, bieg, <b>paliwo i zasięg</b>, kontrolki, mapę z nawigacją i powiadomienia.</p><p>' + I('zoom') + ' <b>Skup wzrok na ekranie</b>: ' + (d === 'tel' ? '<b>przeciągnij palcem w dół</b>' : d === 'pad' ? '<b>prawą gałką w dół</b>' : '<b>przeciągnij myszą w dół</b>') + ' – spojrzysz na kierownicę, a kamera przybliży się do ekranu (w widoku z oczu). Łatwiej wtedy czytać i trafiać w przyciski. Po chwili wzrok sam wraca na drogę.</p><p>' + I('map') + ' ' + (d === 'pad' ? k('View') + ' otwiera dużą mapę. Gałką najedź krzyżykiem na stację, ' + k('A') + ' ją zaznaczy, a drugie ' + k('A') + ' włączy prowadzenie GPS (' + k('Y') + ' – najbliższa stacja).' : d === 'tel' ? 'Dotknij mapy na ekranie – otworzy się duża mapa. Dotknij stacji lub drogi – zaznaczysz ją, dotknij drugi raz – GPS poprowadzi.' : 'Kliknij mapę na ekranie albo naciśnij ' + k('M') + ' – otworzy się duża mapa. Kliknij stację lub drogę – zaznaczysz ją, kliknij drugi raz – GPS poprowadzi (' + k('N') + ' – najbliższa stacja). Podpowiedzi klawiszy są na dole mapy.') + '</p>';
   if (i === 4) return '<h2>Na postoju</h2><p>Gdy staniesz, w miejscu mapy pojawiają się przyciski: przy dystrybutorze ' + I('pump') + ' <b>tankowanie</b> (najpierw wyłącz silnik, potem przytrzymaj) i ' + I('wrench') + ' <b>serwis</b>, na placu stacji ' + I('cup') + ' <b>kawa</b> i ' + I('bed') + ' <b>motel</b>, poza stacją ' + I('moon') + ' <b>drzemka</b>. ' + I('exit') + ' wraca do mapy.</p><p>Pod nimi skróty: ' + I('map') + ' duża mapa, ' + I('list') + ' zlecenia, ' + I('gear') + ' ustawienia.</p><p>' + (d === 'tel' ? 'Dotknij przycisku.' : d === 'pad' ? k('A') + ' – wybór przycisków, krzyżak – przejście, ' + k('A') + ' – naciśnij, ' + k('B') + ' – wyjście.' : 'Kliknij przycisk albo naciśnij ' + k('1') + '–' + k('9') + '; skróty: ' + k('M') + ' mapa, ' + k('J') + ' zlecenia, ' + k('P') + ' ustawienia.') + '</p>';
   return '<h2>Pierwsze zlecenie</h2><p>Otwórz ' + I('list') + ' <b>Zlecenia</b> ' + (d === 'pad' ? '(' + k('Menu') + ')' : d === 'pc' ? '(' + k('J') + ')' : '') + ' i na postoju przyjmij ofertę. Nawigacja poprowadzi do odbioru, potem do celu. Stań w punkcie i ' + (d === 'tel' ? 'dotknij' : 'naciśnij') + ' przycisku z ' + I('pkg') + ' paczką.</p><p>Pilnuj terminów. Upadek to koszt naprawy i utrata ładunku. Gdy oczy się kleją – kawa, motel albo drzemka na poboczu.</p><p><b>Szerokiej drogi!</b></p>';
 }
@@ -3635,6 +3643,17 @@ function drawMap() {
   for (let k = Math.floor(x0 / SPX) - 1; k <= Math.ceil(x1 / SPX) + 1; k++) { const z = z1 - 90 / sc, x = X(SX(k, z)); if (x > 80 && x < W_ - 20) tag(roadName(0, k), x, 76); }
   for (let j = Math.floor(z0 / SPZ) - 1; j <= Math.ceil(z1 / SPZ) + 1; j++) { const x = x1 - 110 / sc, y = Y(CZ(j, x)); if (y > 60 && y < H_ - 50) tag(roadName(1, j), 104, y); }
   if (nav.sel) { const [sx, sy] = P(nav.sel.x, nav.sel.z); g.strokeStyle = '#2f7df6'; g.lineWidth = 3; g.beginPath(); g.arc(sx, sy, 14, 0, 7); g.stroke(); }
+  { /* v79: podpis obiektu pod krzyżykiem i zaznaczonego */
+    const lbl = (o, sub, hl, dn) => { const [sx, sy] = P(o.x, o.z), t = o.name + ' · ' + fmtDist(Math.hypot(o.x - st.x, o.z - st.z));
+      g.font = '700 17px "Barlow Condensed", system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+      const w = Math.max(g.measureText(t).width, sub ? (g.font = '600 14px "Barlow Condensed", system-ui, sans-serif', g.measureText(sub).width) : 0) + 16, h = sub ? 42 : 26;
+      let x = sx + 20, y = dn ? sy + 22 : sy - 22 - h; const xr = W_ - (MAP.inp === 'touch' ? 200 : 8); if (x + w > xr) x = sx - 20 - w; if (x < 64) x = 64; if (y < 70) y = sy + 22; if (y + h > H_ - 80) y = sy - 22 - h;
+      g.fillStyle = 'rgba(12,16,20,.86)'; g.fillRect(x, y, w, h); if (hl) { g.fillStyle = '#2f7df6'; g.fillRect(x, y, 3, h); }
+      g.fillStyle = hl ? '#cfe6ff' : '#ffe08a'; g.font = '700 17px "Barlow Condensed", system-ui, sans-serif'; g.fillText(t, x + 9, y + 13);
+      if (sub) { g.fillStyle = '#c3ccd5'; g.font = '600 14px "Barlow Condensed", system-ui, sans-serif'; g.fillText(sub, x + 9, y + 31); } };
+    if (nav.sel) lbl(nav.sel, MAP.inp === 'touch' ? 'dotknij ponownie – prowadź' : MAP.inp === 'mouse' ? 'kliknij ponownie – prowadź' : '', true);
+    if (mapCur() && MAP.hov && !mapSame(MAP.hov, nav.sel)) { const [hx, hy] = P(MAP.hov.x, MAP.hov.z); if (!MAP.hov.road) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(hx, hy, 13, 0, 7); g.stroke(); } lbl(MAP.hov, '', false, !!nav.sel); }
+  }
   playerMark(g, X(st.x), Y(st.z), -st.yaw, 12);
   /* miarki: po lewej (północ–południe) i na dole (wschód–zachód), w km od punktu startu */
   g.fillStyle = 'rgba(16,22,20,.72)'; g.fillRect(0, 0, 58, H_); g.fillRect(0, H_ - 30, W_, 30);
@@ -3646,7 +3665,8 @@ function drawMap() {
   for (let x = Math.floor(x0 / stp) * stp; x <= x1; x += stp) { const sx = X(x); if (sx < 70) continue; g.beginPath(); g.moveTo(sx, H_ - 30); g.lineTo(sx, H_ - 22); g.stroke(); g.fillText(lab(x), sx, H_ - 11); }
   const bw = stp * sc; g.fillStyle = '#fff'; g.fillRect(W_ - bw - 20, H_ - 50, bw, 5); g.textAlign = 'right'; g.font = '700 15px "Barlow Condensed", system-ui, sans-serif';
   g.fillStyle = '#1d2229'; g.fillText(lab(stp), W_ - 20, H_ - 62);
-  $('mapInfo').textContent = 'Kratka ' + lab(stp) + ' · ' + (nav.route ? 'cel: ' + nav.target.name + ', ' + fmtDist(navLeft()) + (rngShort() ? ' – paliwa nie starczy' : '') : 'dotknij drogi lub stacji, żeby wyznaczyć trasę') + ' · zasięg ~' + fmtRng(rangeM());
+  mapUI();
+  $('mapInfo').textContent = 'Kratka ' + lab(stp) + ' · ' + (nav.route ? 'cel: ' + nav.target.name + ', ' + fmtDist(navLeft()) + (rngShort() ? ' – paliwa nie starczy' : '') : (MAP.inp === 'touch' ? 'dotknij stacji lub drogi, drugi raz – prowadź' : 'wybierz stację lub drogę')) + ' · zasięg ~' + fmtRng(rangeM());
 }
 // ===== TRASA I NAWIGACJA =====
 /* trasa: graf skrzyżowań (siatka dróg) + Dijkstra */
@@ -3739,9 +3759,10 @@ function setOvTab(t) {
 }
 function openMap(on, tab = 'map') {
   document.body.classList.toggle('pre', !running); $('tClose').lastChild.textContent = running ? 'Graj dalej' : 'Wróć'; if (!on) $('saveFull').hidden = true;
-  $('dev').hidden = !on; MAP.open = on; nav.sel = null; $('mSel').hidden = true;
+  $('dev').hidden = !on; MAP.open = on; nav.sel = null; MAP.hov = null; if (on && document.body.classList.contains('padUI')) MAP.inp = 'pad'; else if (MAP.inp === 'pad') MAP.inp = isTouch ? 'touch' : 'mouse';
   if (on) { MAP.cx = st.x; MAP.cz = st.z; if (!MAP.init) { MAP.init = true; MAP.scale = Math.min(innerWidth, innerHeight) / 4500; } setOvTab(tab); dsbUpd(); }
   else { $('world').hidden = true; $('jobs').hidden = true; JOBS.open = false; }
+  mapUI();
 }
 {
   const c = $('mapc'), ptrs = new Map(); let moved = 0, pinch = 0;
@@ -3755,26 +3776,18 @@ function openMap(on, tab = 'map') {
   });
   const up = e => {
     if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); pinch = 0;
-    if (moved < 8 && e.type === 'pointerup') { const [wx, wz] = toW(e.clientX, e.clientY); MAP.pickAt(wx, wz); }
+    if (moved < 8 && e.type === 'pointerup') { const [wx, wz] = toW(e.clientX, e.clientY); mapChoose(mapCand(wx, wz)); }
   };
   MAP.zoomC = f => { const r = c.getBoundingClientRect(); zoomAt(f, r.left + r.width / 2, r.top + r.height / 2); };
-  MAP.pickAt = (wx, wz) => {
-    { const tol = 26 / MAP.scale; let pick = null, pd = tol;
-      forStations(wx - tol, wx + tol, wz - tol, wz + tol, s => { const d = Math.hypot(s.x - wx, s.z - wz); if (d < pd) { pd = d; pick = stationTarget(s); } });
-      if (!pick) { const a = spineInfo(wx, wz), b = crossInfo(wx, wz), ea = Math.abs(a.lat) - a.hw, eb = Math.abs(b.lat) - b.hw, B = ea <= eb ? a : b; if (Math.min(ea, eb) < 30 / MAP.scale) { const [px, pz] = roadPos(B.t, B.i, B.s); pick = { rt: B.t, ri: B.i, s: B.s, x: px, z: pz, name: roadName(B.t, B.i) }; } }
-      nav.sel = pick; $('mSel').hidden = !pick;
-      if (pick) $('mSelTxt').textContent = (pick.name[0].toUpperCase() + pick.name.slice(1)) + ' · ' + fmtDist(Math.hypot(pick.x - st.x, pick.z - st.z)) + ' w linii prostej';
-      drawMap();
-    }
-  };
+  c.addEventListener('pointerdown', e => { MAP.inp = e.pointerType === 'touch' ? 'touch' : 'mouse'; MAP.hov = null; mapUI(); }, true);
+  c.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && MAP.inp === 'kb' && (Math.abs(e.movementX) + Math.abs(e.movementY) > 2)) { MAP.inp = 'mouse'; MAP.hov = null; mapUI(); drawMap(); } });
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   c.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX, e.clientY); }, { passive: false });
   $('mZin').addEventListener('click', () => zoomAt(1.4, innerWidth / 2, innerHeight / 2));
   $('mZout').addEventListener('click', () => zoomAt(1 / 1.4, innerWidth / 2, innerHeight / 2));
-  $('mMe').addEventListener('click', () => { MAP.cx = st.x; MAP.cz = st.z; drawMap(); });
-  $('mFuel').addEventListener('click', () => { const s = nearestStation(); if (!s) { note('Brak stacji w pobliżu.'); return; } setTarget(stationTarget(s)); MAP.cx = (st.x + s.x) / 2; MAP.cz = (st.z + s.z) / 2; drawMap(); });
-  $('mClear').addEventListener('click', () => { setTarget(null); nav.sel = null; $('mSel').hidden = true; drawMap(); });
-  $('mGo').addEventListener('click', () => { if (nav.sel) setTarget(nav.sel); nav.sel = null; $('mSel').hidden = true; drawMap(); });
+  $('mMe').addEventListener('click', () => mapMe());
+  $('mFuel').addEventListener('click', () => mapNearest());
+  $('mClear').addEventListener('click', () => mapClear());
   $('tMap').addEventListener('click', () => setOvTab('map')); $('tSet').addEventListener('click', () => setOvTab('set')); $('tSave').addEventListener('click', () => setOvTab('save')); $('tAdm').addEventListener('click', () => setOvTab('adm')); $('tClose').addEventListener('click', () => openMap(false));
   $('mini').addEventListener('click', () => openMap(true));
   { const d = $('dash2d'), xy = e => { const r = d.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 1024, (e.clientY - r.top) / r.height * 448]; };
@@ -3786,6 +3799,118 @@ function openMap(on, tab = 'map') {
   $('tJobs').addEventListener('click', () => setOvTab('jobs')); $('jClose').addEventListener('click', () => openMap(false));
   $('navb').addEventListener('click', () => openMap(true));
   addEventListener('resize', () => { if (MAP.open) drawMap(); });
+}
+// ===== MAPA – WYBÓR CELU =====
+/* v79 (prośba Artura 12.12): jeden kursor na mapie. Pierwsze A / Enter / kliknięcie zaznacza, drugie na zaznaczonym – prowadzi (bez okienka „Prowadź tutaj”).
+   Pad i klawiatura: krzyżyk na środku z przyciąganiem do obiektów; przyciski mapy tylko przy dotyku, przy padzie / klawiaturze i myszy – pasek podpowiedzi #mHint. */
+MAP.inp = isTouch ? 'touch' : 'mouse'; MAP.hov = null; MAP.px = MAP.py = 0; MAP.ht = 0; MAP.lt = 0; MAP.hh = ''; MAP.hovT = 0;
+const mapCur = () => MAP.inp === 'pad' || MAP.inp === 'kb';
+const mapStObj = s => ({ k: 'st' + Math.round(s.x) + ',' + Math.round(s.z), x: s.x, z: s.z, name: 'Stacja paliw (' + roadName(0, s.k) + ')', go: () => setTarget(stationTarget(s)) });
+function mapObjs(x0, x1, z0, z1) {
+  const L = [];
+  if (MIS.on && MIS.pts[MIS.i]) { const p = MIS.pts[MIS.i]; L.push({ k: 'mis' + MIS.i, x: p.x, z: p.z, name: (MIS.i === MIS.pts.length - 1 ? 'Powrót do warsztatu' : 'Części ' + (MIS.i + 1) + '/' + (MIS.pts.length - 1)) + ': ' + p.name, go: misGuide }); }
+  for (const j of JOBS.list) {
+    const p = j.type === 'trial' ? (j.stage === 'go' ? j.cps[j.cp] : j.from) : j.stage === 'pick' ? j.from : j.to; if (!p) continue;
+    L.push({ k: 'job' + j.id + j.stage + (j.cp || 0), x: p.x, z: p.z, name: (j.type === 'trial' ? (j.stage === 'go' ? 'Punkt próby' : 'Start próby') : (j.stage === 'pick' ? 'Odbiór' : 'Dostawa')) + ': ' + p.name, go: () => guide(j) });
+  }
+  forStations(x0, x1, z0, z1, s => L.push(mapStObj(s)));
+  return L;
+}
+function mapCand(wx, wz, tolPx = 26) {
+  const tol = tolPx / MAP.scale; let b = null, bd = tol;
+  for (const o of mapObjs(wx - tol, wx + tol, wz - tol, wz + tol)) { const d = Math.hypot(o.x - wx, o.z - wz); if (d < bd) { bd = d; b = o; } }
+  if (b) return b;
+  const a = spineInfo(wx, wz), c = crossInfo(wx, wz), ea = Math.abs(a.lat) - a.hw, eb = Math.abs(c.lat) - c.hw, B = ea <= eb ? a : c;
+  if (Math.min(ea, eb) < 30 / MAP.scale) { const [px, pz] = roadPos(B.t, B.i, B.s), t = { rt: B.t, ri: B.i, s: B.s, x: px, z: pz, name: roadName(B.t, B.i) }; return { k: 'road', road: true, x: px, z: pz, name: t.name, go: () => setTarget(t) }; }
+  return null;
+}
+const mapSame = (a, b) => !!(a && b) && (a.road && b.road ? Math.hypot(a.x - b.x, a.z - b.z) * MAP.scale < 30 : a.k === b.k);
+function mapChoose(c) {
+  if (!c) { nav.sel = null; drawMap(); return; }
+  if (mapSame(c, nav.sel)) { const s = nav.sel; nav.sel = null; s.go(); drawMap(); return; }
+  nav.sel = c; drawMap();
+}
+function mapFlash(k) { const e = $('mHint').querySelector('[data-k="' + k + '"]'); if (!e) return; e.classList.add('fl'); setTimeout(() => e.classList.remove('fl'), 220); }
+function mapAct(k) { const c = MAP.hov || mapCand(MAP.cx, MAP.cz); if (c) mapChoose(c); mapFlash(k); }
+function mapNearest(k) { const s = nearestStation(); if (!s) { note('Brak stacji w pobliżu.'); return; } const o = mapStObj(s); nav.sel = o; MAP.hov = mapCur() ? o : null; MAP.cx = s.x; MAP.cz = s.z; drawMap(); if (k) mapFlash(k); }
+function mapMe(k) { MAP.cx = st.x; MAP.cz = st.z; MAP.hov = null; drawMap(); if (k) mapFlash(k); }
+function mapClear(k) { setTarget(null); nav.sel = null; drawMap(); if (k) mapFlash(k); }
+function mapBack(k) { if (!nav.sel) return false; nav.sel = null; drawMap(); if (k) mapFlash(k); return true; }
+function mapJump(d) {
+  const r = $('mapc').getBoundingClientRect(), hw = r.width / 2 / MAP.scale, hh = r.height / 2 / MAP.scale;
+  const L = mapObjs(MAP.cx - hw, MAP.cx + hw, MAP.cz - hh, MAP.cz + hh).filter(o => Math.abs(o.x - MAP.cx) < hw * .92 && Math.abs(o.z - MAP.cz) < hh * .85);
+  const seen = new Set(), U = L.filter(o => !seen.has(o.k) && seen.add(o.k));
+  if (!U.length) { mapFlash('◀ ▶'); return; }
+  U.sort((a, b) => (b.x - a.x) || (b.z - a.z)); /* na mapie x rośnie w lewo – sortujemy od lewej do prawej */
+  const cur = nav.sel || MAP.hov; let i = U.findIndex(o => mapSame(o, cur));
+  if (i < 0) { i = U.findIndex(o => o.x < MAP.cx); if (d < 0) i = (i < 0 ? U.length : i) - 1; else if (i < 0) i = 0; if (i < 0) i = U.length - 1; } else i = (i + d + U.length) % U.length;
+  const o = U[i]; nav.sel = o; MAP.hov = o; MAP.cx = o.x; MAP.cz = o.z; drawMap(); mapFlash('◀ ▶');
+}
+function mapHint() {
+  const el = $('mHint'), m = MAP.inp; let h = '';
+  if (m !== 'touch' && MAP.open) {
+    const hv = MAP.hov, sel = nav.sel, cur = mapCur();
+    const tA = cur ? (hv && mapSame(hv, sel) ? 'Prowadź' : 'Zaznacz') : (sel ? 'Zaznacz · drugi klik – prowadź' : 'Zaznacz');
+    const I = m === 'pad'
+      ? [['A', 'pA', tA, !hv], ['Y', 'pY', 'Najbliższa stacja'], ['X', 'pX', 'Moja pozycja'], ['◀ ▶', '', 'Następny obiekt'], ['LT RT', '', 'Zoom']]
+      : [[m === 'kb' ? 'Enter' : 'Klik', '', tA, cur && !hv], ['N', '', 'Najbliższa stacja'], ['H', '', 'Moja pozycja'], [m === 'kb' ? 'W A S D' : 'Przeciągnij', '', 'Przesuń'], [m === 'kb' ? '+ −' : 'Kółko', '', 'Zoom']];
+    if (nav.route) I.push([m === 'pad' ? '▼' : '⌫', '', 'Wyczyść trasę']);
+    I.push(m === 'pad' ? ['B', 'pB', sel ? 'Odznacz' : 'Zamknij'] : ['Esc', '', sel ? 'Odznacz' : 'Zamknij']);
+    h = I.map(([k, c, t, d]) => '<span' + (d ? ' class="dim"' : '') + '><i' + (c ? ' class="' + c + '"' : '') + ' data-k="' + k + '">' + k + '</i>' + t + '</span>').join('');
+  }
+  if (h !== MAP.hh) { MAP.hh = h; el.innerHTML = h; }
+}
+function mapUI() {
+  $('map').classList.toggle('inT', MAP.inp === 'touch');
+  const mc = $('mCross'), on = MAP.open && OV.tab === 'map' && mapCur();
+  mc.classList.toggle('on', on); mc.classList.toggle('hot', on && !!MAP.hov);
+  if (on) { const r = $('mapc').getBoundingClientRect(); mc.style.left = (r.left + r.width / 2) + 'px'; mc.style.top = (r.top + r.height / 2) + 'px'; }
+  mapHint();
+}
+/* pad na mapie (warstwa 'mapM'): bez żółtej ramki, przyciski mają stałe znaczenie */
+function mapPad(cur, pr, lx, ly, rx, ry, lt, rt, rdt) {
+  if (PADB.el) { padEdit(false); PADB.el.classList.remove('gpf'); PADB.el = null; } PADB.key = 'mapM';
+  if ((cur.some(Boolean) || lx || ly || rx || ry) && MAP.inp !== 'pad') { MAP.inp = 'pad'; MAP.hov = null; drawMap(); }
+  MAP.px = clamp(lx + rx, -1, 1); MAP.py = clamp(ly + ry, -1, 1);
+  if (rt > .1 || lt > .1) MAP.zoomC(Math.exp((rt - lt) * rdt * 1.6));
+  if (pr(0)) mapAct('A');
+  if (pr(3)) mapNearest('Y');
+  if (pr(2)) mapMe('X');
+  if (pr(14)) mapJump(-1); if (pr(15)) mapJump(1);
+  if (pr(13)) mapClear('▼');
+  if (pr(1) && !mapBack('B')) openMap(false);
+}
+/* klawiatura na mapie; zwraca true, gdy klawisz obsłużony */
+function mapKey(e) {
+  const c = e.code, kb = () => { if (MAP.inp !== 'kb') { MAP.inp = 'kb'; MAP.hov = null; drawMap(); } };
+  if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) { kb(); return true; }
+  if (c === 'Equal' || c === 'NumpadAdd' || c === 'Minus' || c === 'NumpadSubtract') { e.preventDefault(); MAP.zoomC(c === 'Equal' || c === 'NumpadAdd' ? 1.4 : 1 / 1.4); mapFlash(MAP.inp === 'kb' ? '+ −' : 'Kółko'); return true; }
+  if (e.repeat) return false;
+  if (c === 'Enter' || c === 'NumpadEnter' || c === 'Space') { e.preventDefault(); kb(); mapAct('Enter'); return true; }
+  if (c === 'KeyN') { mapNearest('N'); return true; }
+  if (c === 'KeyH') { mapMe('H'); return true; }
+  if (c === 'Backspace') { e.preventDefault(); mapClear('⌫'); return true; }
+  if (c === 'Escape') return mapBack('Esc');
+  return false;
+}
+/* co klatkę: przesuwanie klawiaturą / padem, wskazanie pod krzyżykiem, przyciąganie */
+function mapTick(now) {
+  const dt = clamp((now - (MAP.lt || now)) / 1000, 0, .1); MAP.lt = now;
+  if (!MAP.open || OV.tab !== 'map') { MAP.px = MAP.py = 0; return; }
+  if (!mapCur()) return;
+  let vx = MAP.px, vy = MAP.py;
+  if (MAP.inp === 'kb') { vx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0); vy = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0); }
+  let ch = false; const hv = MAP.hov;
+  if (vx || vy) {
+    MAP.ht += dt; const sp = 650 * (1 + Math.min(MAP.ht, 1.5) * .9) * (hv && !hv.road ? .45 : 1) * (keys.ShiftLeft || keys.ShiftRight ? 2 : 1);
+    MAP.cx -= vx * sp * dt / MAP.scale; MAP.cz -= vy * sp * dt / MAP.scale; ch = true;
+  } else {
+    MAP.ht = 0;
+    if (hv && !hv.road) { const dx = hv.x - MAP.cx, dz = hv.z - MAP.cz; if (Math.hypot(dx, dz) * MAP.scale > .5) { const k = 1 - Math.exp(-14 * dt); MAP.cx += dx * k; MAP.cz += dz * k; ch = true; } }
+  }
+  MAP.hovT -= dt;
+  if (ch || MAP.hovT <= 0) { MAP.hovT = .25; const c = mapCand(MAP.cx, MAP.cz); if (!mapSame(c, MAP.hov) || (c && MAP.hov && c.road)) { MAP.hov = c; ch = true; } }
+  if (ch) drawMap(); else mapUI();
 }
 // ===== SERWIS =====
 /* ================= serwis ================= */
@@ -4834,7 +4959,7 @@ function frame(now) {
   jobsTick(dt, now); misTick(dt); limpTick(); sayTick(dt);
   kThr = clamp(kThr + ((keys.KeyW || keys.ArrowUp) ? 2.2 : -6) * dt, 0, 1);
   kBrk = clamp(kBrk + ((keys.KeyS || keys.ArrowDown) ? 3.5 : -8) * dt, 0, 1);
-  padTick(now);
+  padTick(now); mapTick(now);
   const gp = renderer.xr.isPresenting ? readVR(dt) : readPad(), live = running && !st.crashed && !FAT.mode;
   /* modyfikator (jak chodzenie / bieganie): wolna jazda = ogranicznik prędkości i słabszy hamulec S/↓; spacja zawsze pełny hamulec */
   const shift = !!(keys.ShiftLeft || keys.ShiftRight) || !!(MOD.pad && gp && gp.mod);
