@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Gra Motocyklowa – prototyp</title>
-<meta name="claude:search" content="Prototyp gry 3D w przeglądarce: jazda motocyklem po nieskończonym świecie z drogami, stacjami paliw, ruchem drogowym, porami dnia i pogodą. Gracz tankuje, naprawia motocykl, wykonuje zlecenia dostaw i dba o zmęczenie kierowcy. Low-poly grafika w złotej godzinie, sterowanie klawiaturą, padem, dotykiem lub w VR. Gry zapisują się w przeglądarce, a po podaniu kodu synchronizacji także w chmurze.">
+<meta name="claude:search" content="Prototyp gry 3D w przeglądarce: jazda motocyklem po nieskończonym świecie z drogami, stacjami paliw, ruchem drogowym, porami dnia i pogodą. Gracz tankuje, naprawia motocykl, wykonuje zlecenia dostaw i dba o zmęczenie kierowcy; po wypadku gra trwa dalej (tryb awaryjny, darmowe holowanie, misja ratunkowa z warsztatu), a kierowca komentuje sytuacje napisami jak w filmie. Low-poly grafika w złotej godzinie, sterowanie klawiaturą, padem, dotykiem lub w VR. Gry zapisują się w przeglądarce, a po podaniu kodu synchronizacji także w chmurze.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&display=swap" rel="stylesheet">
@@ -210,7 +210,8 @@ body.touch #spd{font-size:40px}
       <label class="chk"><input type="checkbox" id="afcChk"> Na postoju patrz na ekran motocykla (autofocus, widok z oczu)</label></div>
       <div class="grp"><label>Powiadomienia na ekranie motocykla</label>
       <label class="mgrow">Zwykłe <input type="range" id="noteN" min="1" max="20" step="1"> <b id="noteNV"></b></label>
-      <label class="mgrow">Ważne (czerwone) <input type="range" id="noteR" min="1" max="20" step="1"> <b id="noteRV"></b></label></div>
+      <label class="mgrow">Ważne (czerwone) <input type="range" id="noteR" min="1" max="20" step="1"> <b id="noteRV"></b></label>
+      <label class="chk"><input type="checkbox" id="sayChk"> Napisy kierowcy (komentarze na dole ekranu)</label></div>
       <div class="grp"><label>Jakość grafiki</label>
       <div class="seg" id="gQ"><button data-q="auto">Auto</button><button data-q="low">Niska</button><button data-q="mid">Średnia</button><button data-q="high">Wysoka</button></div>
       <p id="gQInfo" class="gnote"></p>
@@ -499,7 +500,7 @@ body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #na
 .rvo .pr{font-size:18px;font-weight:800;white-space:nowrap}
 .rvo .rec{margin-left:8px;padding:1px 6px;border-radius:4px;background:rgba(47,111,210,.4);font-size:13px;font-weight:700;color:#d6e8ff}
 #rvBill{margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,.1)}#rvBill p{margin:4px 0}#rvBill b{color:#fff}#rvBill .lo{color:#ff8a78}
-#rvNo{color:#ffb4a6!important;font-weight:700}
+#rvNo{color:#eaf2f5}#rvNo p{margin:0 0 .6em}#rvNo b{color:#f2b21b}
 .rvlk{display:flex;gap:20px;justify-content:flex-end;margin-top:6px}.rvlk button{border:0;background:none;padding:6px 0;color:#8fb3d9;font-size:17px;font-weight:700}
 @media (max-height:430px){.rvg{padding:8px;gap:8px}.rvp{padding:8px 12px}.rvp h3{font-size:16px;margin:2px 0 4px}.rvp p{font-size:14px;margin:1px 0 5px}.rvpr{font-size:14px;margin:4px 0;grid-template-columns:96px 1fr 40px}.rvo{padding:5px 10px;margin:4px 0}.rvo .ot b{font-size:15px}.rvo small{font-size:12px}.rvo .pr{font-size:16px}.rvlk button{font-size:15px;padding:3px 0}}
 #rot{display:none;position:fixed;inset:0;z-index:9;place-items:center;padding:24px;background:#16201b;text-align:center;font-size:24px;font-weight:700}
@@ -557,7 +558,7 @@ body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #na
     <h3 id="rvOh">Jak naprawić?</h3>
     <div id="rvOpts"></div>
     <div id="rvBill"></div>
-    <p id="rvNo" hidden></p>
+    <div id="rvNo" hidden></div>
     <div class="rvlk"><button id="again">Nowa gra</button><button id="overLoad">Inna gra</button></div>
   </div>
 </div></div>
@@ -660,6 +661,8 @@ body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #na
 </style>
 <div id="rot">Obróć telefon poziomo, żeby jechać</div>
 
+<div id="say" hidden></div>
+<style>#say{position:fixed;left:50%;transform:translateX(-50%);bottom:max(31vh,150px);max-width:min(860px,86vw);z-index:4;pointer-events:none;text-align:center;font:600 clamp(17px,2.3vw,26px)/1.35 "Barlow Condensed",system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.58);padding:.25em .7em;border-radius:6px;text-shadow:0 1px 2px #000;transition:opacity .4s}#say.out{opacity:0}#say.low{bottom:max(5vh,18px)}body.stOn #say{display:none}</style>
 <!-- ===== HTML SKRYPTY ===== -->
 <script>
 window.addEventListener('error', function (e) { var m = document.getElementById('msg'); if (m) m.textContent = 'Błąd: ' + e.message; });
@@ -1133,17 +1136,26 @@ const fmtRng = m => m < 950 ? Math.round(m / 50) * 50 + ' m' : (m < 9950 ? (m / 
 /* ile trasy zostało (nawigacja) – do porównania z zasięgiem */
 const navLeft = () => nav.route ? nav.route.len - nav.route.cum[nav.route.i] : null;
 const rngShort = () => { const r = rangeM(), L = navLeft(), sd = nextStation(); return (L != null && L > r) || (sd != null && sd > r && L == null); };
-const hurt = (id, a) => { DMG[id] = Math.max(0, DMG[id] - a); };
+/* v78 (plan 62): misja ratunkowa – stan (szczegóły w dziale MISJA RATUNKOWA); tu, bo czytają go hurt, crash, fizyka i ruch */
+const MIS = { on: false, k: 0, pts: [], i: 0, t: 0, idle: 0, lsh: 0, home: null, st: null };
+const MIS_V = 45 / 3.6, MIS_MONEY = 20, MIS_FUEL = 2, MIS_PAY = 150, MIS_FIX = 60;
+const brokeStuck = () => !MIS.on && WALLET.money < MIS_MONEY && st.fuel < MIS_FUEL;
+/* v78 (plan 62): części do jazdy nie spadają poniżej PMIN – na minimum tryb awaryjny (ogranicznik LIMP_V), nie koniec gry */
+const PMIN = 25, LIMP_V = 50 / 3.6, PCRIT = new Set(PARTS.filter(p => p.crit).map(p => p.id));
+const hurt = (id, a) => { if (MIS.on) return; DMG[id] = PCRIT.has(id) ? Math.max(Math.min(DMG[id], PMIN), DMG[id] - a) : Math.max(0, DMG[id] - a); };
+const limp = () => { for (const id of PCRIT) if (DMG[id] <= PMIN + .01) return true; return false; };
+const limpParts = () => PARTS.filter(p => p.crit && DMG[p.id] <= PMIN + .01).map(p => p.name.split(' (')[0].split(' i ')[0].toLowerCase());
 const eff = (c, lo, knee = 60) => lo + (1 - lo) * clamp(c / knee, 0, 1);
 function collideDamage(imp) {
+  if (MIS.on) { if (imp > 2.8) say('misBump'); return; } /* v78: służbowa motorynka jest niezniszczalna */
   const d0 = dmgSnap(), b = imp * 1.8 * CFG.hit, r = Math.random;
   hurt('body', b * (.8 + r() * .6)); hurt('lights', b * r() * 1.2); hurt('frame', b * .35 * r()); hurt('susp', b * .5 * r()); hurt('tires', b * .15 * r()); hurt('brakes', b * .2 * r()); hurt('abs', b * .15 * r());
   if (imp > 8) hurt('engine', (imp - 8) * 2 * r() * CFG.hit);
   glog('ZDERZENIE', 'siła ' + Math.round(imp * 3.6) + ' km/h (przy ' + Math.round(Math.abs(st.v) * 3.6) + ' km/h) · ' + dmgDiff(d0));
-  if (imp <= 14) { const top = PARTS.map(p => [p, d0[p.id] - DMG[p.id]]).filter(q => q[1] >= .5).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p, d]) => PAB[p.id] + ' −' + Math.round(d) + '%'); LOG.lastN = 'Zderzenie'; LOG.lastNT = performance.now(); note('💥 Zderzenie!' + (top.length ? ' ' + top.join(', ') : ''), 3000); try { navigator.vibrate && navigator.vibrate([90, 50, 160]); } catch (_) {} }
+  if (imp <= 14) { const top = PARTS.map(p => [p, d0[p.id] - DMG[p.id]]).filter(q => q[1] >= .5).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p, d]) => PAB[p.id] + ' −' + Math.round(d) + '%'); LOG.lastN = 'Zderzenie'; LOG.lastNT = performance.now(); note('💥 Zderzenie!' + (top.length ? ' ' + top.join(', ') : ''), 3000); setTimeout(() => say('bump'), 1800); try { navigator.vibrate && navigator.vibrate([90, 50, 160]); } catch (_) {} }
   cargoHit(imp * 5);
 }
-function dmgLevel() { let w = 100; for (const p of PARTS) if (p.crit) w = Math.min(w, DMG[p.id]); return w < 30 ? 2 : (w < 60 || DMG.lights < 25 || (hasABS() && DMG.abs <= 20)) ? 1 : 0; }
+function dmgLevel() { if (MIS.on) return 0; let w = 100; for (const p of PARTS) if (p.crit) w = Math.min(w, DMG[p.id]); return w < 30 ? 2 : (w < 60 || DMG.lights < 25 || (hasABS() && DMG.abs <= 20)) ? 1 : 0; }
 // ===== STACJE PALIW – MODELE =====
 function signTex(lines, big) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
@@ -1671,6 +1683,7 @@ function resetNear() {
 }
 function crash(reason, fall = true) {
   if (st.crashed) return;
+  if (MIS.on) { st.yaw = st.velYaw; st.slip = 0; st.over = 0; st.v *= .5; return; } /* v78: motorynka się nie przewraca */
   const d0 = dmgSnap(), v0 = Math.abs(st.v); st.crashed = true; st.crashT = 0; st.reason = reason;
   st.fallSide = fall ? (Math.sign(st.lean) || -Math.sign(st.slip) || 1) : 0; st.fell = fall;
   if (fall) jobsLost();
@@ -1709,6 +1722,8 @@ function step(dt, thr, brk, steerIn) {
     if (!reverse) brD = brk * 12 * eff(DMG.brakes, .3, 50);
     if (v < -.05 && thr > .001) brD += thr * 10; // gaz przy cofaniu najpierw zatrzymuje motocykl, potem rusza do przodu
     if (eng > 0 && st.engine) eng *= eff(DMG.engine, .35) * eff(DMG.drive, .5);
+    /* v78: ogranicznik – tryb awaryjny (50 km/h) albo motorynka w misji ratunkowej (45 km/h) */
+    { const vc = vCap(); if (vc && eng > 0 && st.engine) eng = Math.min(eng, Math.max(0, (vc - .35 - v) * 4)); if (vc && v > vc + .3 && st.engine && !reverse) brD = Math.max(brD, Math.min(3, (v - vc) * 2)); }
   }
   const sp = Math.abs(v), k = sstep(2, 10, sp);
   st.steer += (steerIn - st.steer) * Math.min(1, dt * (isTouch ? 9 : 5) * FAT.react);
@@ -1729,7 +1744,7 @@ function step(dt, thr, brk, steerIn) {
   const sc = tot > cap ? cap / tot : 1, over = st.air ? 0 : Math.max(0, tot / cap - 1); st.over = over;
   const pkw = 250 * Math.max(0, eng * sc) * Math.max(0, v) / 1000;
   st.lph = st.engine ? .35 + thr * 1.2 + .49 * pkw : 0;
-  const fUsed = st.engine ? st.lph / 3600 * dt * FUEL.scale : 0;
+  const fUsed = st.engine && !MIS.on ? st.lph / 3600 * dt * FUEL.scale : 0;
   if (st.engine) { st.fuel -= fUsed; if (st.fuel <= 0) { st.fuel = 0; st.engine = false; st.dry = true; note('Silnik zgasł – skończyło się paliwo! Dopchaj motocykl do stacji albo wezwij pomoc drogową.', 8000); } }
   if (!st.air) { let drive = eng * sc; if (thr > .02 || brk > .02 || sp > 1) drive -= 9.81 * Math.sin(G.slope); v += drive * dt; }
   const rel = v - wAlong; if (sp > .4 || thr > .02) v -= .0012 * rel * Math.abs(rel) * dt;
@@ -1776,7 +1791,7 @@ function step(dt, thr, brk, steerIn) {
   { const km = st.air ? 0 : sp * dt / 1000;
     if (km > 0) { const wk = km * CFG.wear; for (const pp of PARTS) hurt(pp.id, pp.wear * wk); if (st.rpm > 9000 && thr > .8) hurt('engine', wk * CFG.revWear); if (st.off) hurt('susp', wk * .8); }
     hurt('tires', st.over * sp * dt * .002 * CFG.wear); hurt('brakes', brD * sp * dt * .0006 * CFG.wear);
-    for (const pp of PARTS) if (pp.crit && DMG[pp.id] <= 0) { crash('Motocykl nie nadaje się do jazdy – zniszczone: ' + pp.name.toLowerCase() + '.', false); return; } }
+    /* v78: część do jazdy nie spada poniżej PMIN – zamiast unieruchomienia tryb awaryjny (limpTick) */ }
   st.odo += sp * dt; if (fUsed > 0 && sp > 3 && !st.air) { const inst = fUsed / (sp * dt), w = Math.min(1, sp * dt / RNG.win); st.lpm = (st.lpm || rngDef()) + (inst - (st.lpm || rngDef())) * w; } st.wr += v / .34 * dt; st.driveT += dt; st.maxV = Math.max(st.maxV, sp);
   st.pump = null;
   if (pad) { const [lx, lz] = toLocal(pad.s, st.x, st.z); for (const q of PUMPS) if (Math.abs(lx - q[0]) < 1.3 && Math.abs(lz - q[1]) < 2.2) { st.pump = q; break; } }
@@ -2032,7 +2047,7 @@ function updateTraffic(dt) {
   for (let k = k0 - 1; k <= k0 + 1; k++) if (Math.abs(SX(k, pz) - px) < 900) roads.push([0, k, pz]);
   for (let j = j0 - 1; j <= j0 + 1; j++) if (Math.abs(CZ(j, px) - pz) < 900) roads.push([1, j, px]);
   const act = new Set(roads.map(r => r[0] + ':' + r[1]));
-  for (let i = vehicles.length - 1; i >= 0; i--) { const a = vehicles[i]; if (CFG.traffic < .5 || !act.has(a.rt + ':' + a.ri) || Math.abs(a.s - (a.rt ? px : pz)) > 720) { used[a.t]--; vehicles.splice(i, 1); } }
+  for (let i = vehicles.length - 1; i >= 0; i--) { const a = vehicles[i]; if (CFG.traffic < .5 || MIS.on || !act.has(a.rt + ':' + a.ri) || Math.abs(a.s - (a.rt ? px : pz)) > 720) { used[a.t]--; vehicles.splice(i, 1); } }
   const groups = new Map(), gk = (rt, ri, dir, lane) => rt + ':' + ri + ':' + dir + ':' + lane;
   for (const a of vehicles) if (a.turn) {
     const T = a.turn; a.v = Math.min(Math.max(a.v, 3) + 1.5 * dt, 8.5); T.t += a.v * dt / T.len; a.acc = 0; a.blinkT -= dt; a.haz -= dt;
@@ -2105,7 +2120,7 @@ function updateTraffic(dt) {
       if (tgt !== a.lane && tgt >= 0 && safeIn(a, tgt, kf)) { a.blink = tgt < a.lane ? -1 : 1; a.blinkT = 3.2; a.lane = tgt; }
     }
   }
-  if (CFG.traffic >= .5) for (const r of roads) {
+  if (CFG.traffic >= .5 && !MIS.on) for (const r of roads) {
     const [rt, ri, ps] = r; let nMax = 1;
     for (let s = ps - 650; s <= ps + 650; s += 100) nMax = Math.max(nMax, Math.round(baseLanes(rt, ri, s)));
     for (const dir of [1, -1]) for (let lane = 0; lane < nMax; lane++) {
@@ -2113,7 +2128,7 @@ function updateTraffic(dt) {
       spawnLane(rt, ri, ps, dir, lane, g);
     }
   }
-  if (CFG.traffic >= .5) {
+  if (CFG.traffic >= .5 && !MIS.on) {
     /* auta na awaryjnych: deterministycznie ~30% odcinków z poboczem, trójkąt 45 m przed autem (od strony nadjeżdżających) */
     const have = new Set(); for (const a of vehicles) if (a.pk) have.add(a.pk);
     for (const [rt, k, ps] of roads) if (!rt) for (let m = Math.floor((ps - 650) / 600); m <= Math.floor((ps + 650) / 600); m++) {
@@ -2472,7 +2487,7 @@ for (const b of document.querySelectorAll('#blk button')) b.addEventListener('po
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 // ===== DZIENNIK GRY =====
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v77', GAME_SEMVER = '0.27.1';
+const GAME_VER = 'v78', GAME_SEMVER = '0.28.0';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2597,6 +2612,85 @@ $('sAbout').addEventListener('click', () => openInfo(true, 'about')); $('sCtl').
 $('wAbout').addEventListener('click', () => openInfo(true, 'about')); $('wCtl').addEventListener('click', () => openInfo(true, 'ctl'));
 $('iAbout').addEventListener('click', () => openInfo(true, 'about')); $('iCtl').addEventListener('click', () => openInfo(true, 'ctl'));
 $('infoClose').addEventListener('click', () => openInfo(false));
+// ===== NAPISY KIEROWCY =====
+/* v78 (plan 63, GDD 4.17): krótkie kwestie kierowcy jak napisy w filmie – na dole ekranu, bez kursywy i cudzysłowu.
+   Najwyżej jedna na SAY.gap s (poza misją ratunkową – force), każda kategoria najwyżej raz na SAY.catGap s, bez powtórzeń pod rząd.
+   Wyłączane w Ustawieniach (pref 'say'); wpis MÓWI w dzienniku. Kwestie: lista do przejrzenia przez Artura (A22) – claude/napisy-kierowcy.md. */
+const SAY_L = {
+  tank: ['Za {zl} mógłbym mieć obiad. A mam {l} l w baku.', '{cena} za litr. Ten motocykl pije lepiej niż wujek na weselu.', 'Portfel pusty, ale bak pełny. Priorytety.', 'Dziwne. Wlewam i wlewam, a szybciej kręci się licznik w portfelu.', 'Kiedyś paliwo było po cztery złote. Kiedyś też miałem włosy.'],
+  reserve: ['Rezerwa. Czyli od teraz jedziemy na honor.', 'Zapaliła się ta kontrolka, której zawsze udaję, że nie widzę.', 'Do stacji daleko? Spokojnie, mam rezerwę i nadzieję.'],
+  starter: ['No dalej, złotko, nie rób mi wstydu.', 'Kręci, kręci… i dalej się zastanawia.', 'Może by tak dzisiaj, co?', 'Silnik ma dziś focha. Rozumiem go.'],
+  push: ['Pchanie motocykla. Siłownia za darmo.', 'Dobrze, że to nie Harley.', 'Kto tankuje, ten nie pcha. Zapamiętam. Pewnie nie.'],
+  bump: ['Ups. To się nie liczy, prawda?', 'Lakier i tak był do poprawki.', 'Spokojnie, to tylko owiewka. Chyba.', 'Ktoś tu nie patrzył w lusterko. Ja.'],
+  tow: ['Holowanie za darmo. Przynajmniej coś jest dziś za darmo.', 'Laweciarz nawet nie zapytał, co się stało. Widział moją minę.', 'No to jedziemy dalej. Ostrożniej. Raczej.'],
+  limp: ['Pięćdziesiąt na godzinę. Rower by mnie wyprzedził, gdyby miał ambicje.', 'Tryb awaryjny. Jak ja w poniedziałek.', 'Trzeba zajrzeć do serwisu, zanim to się rozpadnie na raty.'],
+  coffee: ['Kawa ze stacji. Smakuje jak olej, ale działa.', 'Jeszcze jedna i zacznę słyszeć kolory.'],
+  coffee3: ['Która to już kawa? Serce bije w rytmie kierunkowskazu.', 'Kawa już nie działa. Czas na prawdziwy sen.'],
+  tired: ['Oczy mi się kleją. Może jakaś drzemka?', 'Ten asfalt robi się podejrzanie miękki i wygodny…', 'Jeszcze tylko kawałek… tak mówi każdy przed rowem.'],
+  rain: ['No i pada. Oczywiście, że pada. Akurat jak jadę.', 'Woda w butach. Teraz to już mi wszystko jedno.', 'Kto mówił, że ten kombinezon jest wodoodporny? Kłamał.'],
+  storm: ['Burza. A ja siedzę na metalu z kierownicą do nieba. Świetnie.', 'Grzmi. Mama zawsze mówiła: w burzę się nie jeździ.'],
+  snow: ['Śnieg. Na motocyklu. Mama miała rację.', 'Biało, pięknie i ślisko. Dwie z trzech rzeczy mi się podobają.'],
+  fog: ['Mgła jak w horrorze. Brakuje tylko gościa z siekierą przy drodze.', 'Nic nie widzę. Ale za to nikt nie widzi mnie. Hmm, to źle.'],
+  wind: ['Wieje tak, że zaraz pojadę bokiem do sąsiedniego województwa.', 'Ten wiatr chce mnie zdjąć z motocykla. Nie dam się.'],
+  cold: ['Nie czuję palców. Ani nosa. Ani sensu tej wyprawy.', 'Minus na termometrze, a ja na motocyklu. Wybory życiowe.'],
+  sunset: ['Zachód słońca. Gdyby nie muszki w zębach, byłoby romantycznie.', 'Ładnie się robi. Szkoda, że zaraz nic nie będzie widać.'],
+  sunrise: ['Świta. Normalni ludzie teraz śpią.', 'Wschód słońca. Nawet ładny, jak na tę godzinę.'],
+  deliver: ['Dostarczone. Nawet nie powiedzieli dziękuję. Typowe.', 'Paczka na miejscu. Cała. No, prawie cała.', 'Kolejna dostawa. Kurierzy to cisi bohaterowie.'],
+  late: ['Spóźnienie. Powiem, że był korek. Zawsze jest korek.', 'Gdyby nie te światła… i ten traktor… i ja.'],
+  jam: ['Chyba jakaś promocja w Auchan, że wszyscy tam jadą?', 'Korek. Tyle aut, a w każdym jedna osoba.', 'Stoimy. Może to jakiś festyn?'],
+  jamAm: ['Wszyscy jadą do pracy. Ja też, tylko mnie nikt nie płaci za stanie.'],
+  jamPm: ['Godziny szczytu. Pół miasta wraca do domu, drugie pół jedzie po dzieci.'],
+  empty: ['Ani żywej duszy. Albo apokalipsa, albo mecz reprezentacji.', 'Pusto. Cała droga dla mnie.'],
+  emptyEve: ['Która to godzina? No tak, wszyscy teraz oglądają Familiadę, to pusto na drogach.'],
+  emptyNight: ['Pusto. Tylko ja, lisy i jakiś zgubiony tir.'],
+  emptyNoon: ['Pusto na drogach. Wszyscy na obiedzie u teściowej.'],
+  misStart: ['Motorynka. Czterdzieści pięć na godzinę i godność w plecaku.', 'No dobra. Rozwiozę te części i odzyskam swój motocykl.'],
+  misPoint: ['Odhaczone. Jeszcze trochę i odzyskam swoją maszynę.', 'Dostarczone. Motorynka daje radę, kto by pomyślał.'],
+  misBump: ['Służbowa. Nic jej nie będzie.', 'Spokojnie, motorynka warsztatu wszystko wytrzyma.'],
+  misEnd: ['Moja maszyna! Tęskniłem. Tym razem będę uważać. Słowo.'],
+  leash1: ['Nie czas na zabawę, mam zadanie do wykonania.'],
+  leash2: ['Ah, shit. Here we go again.']
+};
+const SAY = { on: true, gap: 120, catGap: 600, last: -1e9, cat: {}, prev: {}, t: 0, ms: 5000,
+  /* stany wyzwalaczy */ wt: null, cold: false, night: null, res: false, crank: 0, push: 0, fat: 0, jam: 0, empty: 0, tankSaid: false };
+function say(cat, force) {
+  const L = SAY_L[cat]; if (!L || !SAY.on || !running || renderer.xr.isPresenting) return false;
+  const now = simT; if (!force && (now - SAY.last < SAY.gap || now - (SAY.cat[cat] ?? -1e9) < SAY.catGap)) return false;
+  let i = Math.floor(Math.random() * L.length); if (L.length > 1 && i === SAY.prev[cat]) i = (i + 1) % L.length; SAY.prev[cat] = i;
+  const t = L[i].replace('{zl}', zl(st.added * FUEL.price)).replace('{l}', f1(st.fuel)).replace('{cena}', FUEL.price.toFixed(2).replace('.', ',') + ' zł');
+  SAY.last = SAY.cat[cat] = now; glog('MÓWI', t);
+  const e = $('say'); e.textContent = t; e.hidden = false; e.classList.remove('out'); SAY.t = Math.max(3500, Math.min(7000, 1800 + t.length * 55)) / 1000; return true;
+}
+function sayTick(dt) {
+  if (SAY.t > 0) { $('say').classList.toggle('low', fpv && AFC.on && Math.abs(st.v) < .5); SAY.t -= dt || 1 / 60; if (SAY.t <= .4) $('say').classList.add('out'); if (SAY.t <= 0) $('say').hidden = true; }
+  if (!running || st.crashed || dt <= 0) { if (st.crashed || !running) { $('say').hidden = true; SAY.t = 0; } return; }
+  const sp = Math.abs(st.v), h = W.time, drive = st.engine && sp > 4;
+  /* tankowanie: po zatankowaniu > 2 l i puszczeniu przycisku */
+  if (st.pump) { if (st.added > 2 && !st.tankHold && !SAY.tankSaid) { SAY.tankSaid = true; say('tank'); } } else SAY.tankSaid = false;
+  /* rezerwa */
+  if (st.fuel < 2 && st.engine && !SAY.res) { SAY.res = true; say('reserve'); } else if (st.fuel > 3) SAY.res = false;
+  /* rozrusznik nie zaskakuje */
+  SAY.crank = ENG.cranking ? SAY.crank + dt : 0; if (SAY.crank > 2.5) { SAY.crank = -1e9; say('starter'); } if (!ENG.cranking && SAY.crank < 0) SAY.crank = 0;
+  /* pchanie */
+  SAY.push = !st.engine && sp > .5 && !MIS.on ? SAY.push + dt : 0; if (SAY.push > 6) { SAY.push = -1e9; say('push'); }
+  /* zmęczenie */
+  if (FAT.v >= .65 && drive && SAY.fat < 1) { SAY.fat = 1; say('tired'); } else if (FAT.v < .5) SAY.fat = 0;
+  /* pogoda (zmiana docelowej pogody, gdy jedziesz) */
+  if (SAY.wt === null) SAY.wt = W.target;
+  if (W.target !== SAY.wt && drive) { SAY.wt = W.target; const c = { rain: 'rain', downpour: 'rain', storm: 'storm', snow: 'snow', fog: 'fog', wind: 'wind' }[W.target]; if (c) say(c); }
+  { const cold = airTemp() < 0; if (cold && !SAY.cold && drive) { SAY.cold = true; say('cold'); } else if (airTemp() > 2) SAY.cold = false; }
+  /* zachód / wschód słońca */
+  { const n = nightF > .5; if (SAY.night === null) SAY.night = n; if (n !== SAY.night) { SAY.night = n; if (drive) say(n ? 'sunset' : 'sunrise'); } }
+  /* ruch: korek (≥ 4 auta w ~70 m, wolno) albo pustki (jazda bez aut w promieniu ~400 m) */
+  if (CFG.traffic >= .5 && !MIS.on) {
+    let n70 = 0, n400 = 0; for (const a of vehicles) { const ax = a.rt ? a.s : SX(a.ri, a.s), az = a.rt ? CZ(a.ri, a.s) : a.s, d = Math.hypot(ax - st.x, az - st.z); if (d < 70) n70++; if (d < 400) n400++; }
+    SAY.jam = st.engine && sp < 4 && n70 >= 4 ? SAY.jam + dt : 0;
+    if (SAY.jam > 8) { SAY.jam = 0; say(h >= 7 && h < 9.5 && Math.random() < .5 ? 'jamAm' : h >= 15 && h < 18 && Math.random() < .5 ? 'jamPm' : 'jam'); }
+    SAY.empty = drive && sp > 10 && n400 === 0 ? SAY.empty + dt : 0;
+    if (SAY.empty > 45) { SAY.empty = 0; say(h >= 19 && h < 21.5 ? 'emptyEve' : h >= 22 || h < 5 ? 'emptyNight' : h >= 12 && h < 14.5 ? 'emptyNoon' : 'empty'); }
+  }
+}
+
 // ===== SAMOUCZEK =====
 /* samouczek na początku gry (v69): 6 kroków, treść wg urządzenia (telefon / komputer / pad); „Pomiń” i „OK, jedziemy” wyłączają go na stałe (mg_tut = '0') */
 const TUT_S = [['Witaj', 'flag'], ['Silnik', 'power'], ['Jazda', 'bike'], ['Ekran', 'screen'], ['Postój', 'pump'], ['Zlecenia', 'list']];
@@ -2795,7 +2889,7 @@ const gearInfo = v => { v = Math.abs(v); let g = 1; while (g < 6 && v > GT[g]) g
 function updateAudio(thr) {
   if (!actx) return;
   const t = actx.currentTime, on = soundOn && running && !MAP.open && !GAR.open, { r } = gearInfo(st.v);
-  const rpm = Math.max(st.rpm, 250), f = rpm / 60 * 2;
+  const rpm = Math.max(st.rpm, 250), f = rpm / 60 * 2 * (MIS.on ? 1.7 : 1);
   osc1.frequency.setTargetAtTime(f, t, .04); osc2.frequency.setTargetAtTime(f * .5, t, .04);
   filt.frequency.setTargetAtTime(500 + thr * 1400 + rpm * .08, t, .05);
   gain.gain.setTargetAtTime(on && !st.crashed && st.engine ? .05 + thr * .05 : 0, t, .08);
@@ -2959,7 +3053,7 @@ function actItems() {
   if (ACT.peek) return [{ t: 'Akcje', ic: 'grid', fn: () => { ACT.peek = false; } }, ...ROW_ITEMS];
   const L = [];
   for (const [id, ic] of ACT_DEF) { const b = $(id); if (!b || b.hidden) continue;
-    const pr = id === 'bTow' ? zl(Math.round(CFG.hospital * .4)) : id === 'bCoffee' ? zl(CFG.coffee) : id === 'bMotel' ? zl(CFG.motel) : id === 'bTank' ? (st.added > .05 ? '+' + (st.added * FUEL.price).toFixed(2).replace('.', ',') + ' zł' : FUEL.price.toFixed(2).replace('.', ',') + ' zł/l') : '';
+    const pr = id === 'bTow' ? 'za darmo' : id === 'bCoffee' ? zl(CFG.coffee) : id === 'bMotel' ? zl(CFG.motel) : id === 'bTank' ? (st.added > .05 ? '+' + (st.added * FUEL.price).toFixed(2).replace('.', ',') + ' zł' : FUEL.price.toFixed(2).replace('.', ',') + ' zł/l') : '';
     L.push({ t: id === 'bTank' ? 'Tankuj (trzymaj)' : b.textContent, ic, pr, on: id === 'bEngine' && st.engine, tank: id === 'bTank', fn: id === 'bTank' ? null : () => b.click() }); }
   L.push({ t: 'Wyjdź', ic: 'exit', fn: () => { ACT.peek = true; } });
   return L.concat(ROW_ITEMS);
@@ -2987,6 +3081,7 @@ function drawDash() {
   { const S = 10, sh = (170 - (S - 1) * 4) / S; for (let i = 0; i < S; i++) { g.fillStyle = f * S > i + .15 ? (low ? '#ff4a32' : '#c3cdd2') : 'rgba(255,255,255,.09)'; g.fillRect(500, 290 - (i + 1) * sh - i * 4, 40, sh); } }
   g.fillStyle = '#eaf6ff'; g.font = F('600 22px'); g.textAlign = 'center'; g.fillText(st.fuel.toFixed(1) + ' l', 520, 318);
   if ((BLINK.d || hazard) && (BLINK.t * 1.5) % 1 < .5) { g.fillStyle = '#46d27a'; const ar = (x, d) => { g.beginPath(); g.moveTo(x + (d < 0 ? 0 : 34), 158); g.lineTo(x + (d < 0 ? 34 : 0), 138); g.lineTo(x + (d < 0 ? 34 : 0), 178); g.closePath(); g.fill(); }; if (BLINK.d < 0 || hazard) ar(414, -1); if (BLINK.d > 0 || hazard) ar(456, 1); }
+  if (MIS.on || limp()) { g.textAlign = 'left'; g.font = F('700 26px'); g.fillStyle = MIS.on ? '#f2b21b' : ((simT * 2 | 0) % 2 ? '#f5a020' : '#ffcf7a'); g.fillText(MIS.on ? 'MOTORYNKA · maks. 45 km/h' : 'TRYB AWARYJNY · maks. 50 km/h', 24, 308); } /* v78 */
   if (MOD.slow) { g.textAlign = 'left'; g.font = F('600 22px'); g.fillStyle = MOD.act ? '#f5c542' : 'rgba(234,246,255,.55)'; g.fillText('maks. ' + MOD.spd, 408, 222); }
   /* spalanie · zasięg (czerwony, gdy nie starczy do celu trasy / stacji przed tobą) */
   { const cons = Math.abs(st.v) > 2 ? (st.lphS / (Math.abs(st.v) * 3.6) * 100).toFixed(1) + ' l/100 km' : st.lphS.toFixed(1) + ' l/h', rt = 'zasięg ' + fmtRng(rangeM()), sh = rngShort();
@@ -3385,14 +3480,14 @@ function updateHud(dt) {
   vibT -= dt; if (st.rumble && vibT <= 0 && navigator.vibrate) { vibT = .15; try { navigator.vibrate(35); } catch (_) {} }
   const atPump = st.pump && Math.abs(st.v) < .5 && !st.crashed, atPad = !!st.pad && Math.abs(st.v) < .5 && !st.crashed;
   const jh = running && !st.crashed && !FAT.mode ? jobHere() : [];
-  const showAct = running && !st.crashed && !FAT.mode && (!st.engine || atPump || atPad || jh.length > 0);
+  const showAct = running && !st.crashed && !FAT.mode && !MIS.on && (!st.engine || atPump || atPad || jh.length > 0);
   $('act').hidden = !showAct; document.body.classList.toggle('fueling', !!(atPump && !st.engine));
   if (showAct) {
     const shop = atPad && !atPump, stopped = Math.abs(st.v) < .5;
     $('actMsg').textContent = atPump ? (st.engine ? 'Dystrybutor – wyłącz silnik, żeby zatankować' : 'Bak ' + st.fuel.toFixed(1) + ' / ' + FUEL.cap + ' l' + (st.added > .05 ? ' · +' + st.added.toFixed(1) + ' l · ' + (st.added * FUEL.price).toFixed(2).replace('.', ',') + ' zł' : '') + (st.fuel >= FUEL.cap - .01 ? ' · pełny' : ''))
-      : atPad ? 'Stacja – serwis, kawa, motel' : jh.length ? 'Cel zlecenia: ' + (jh[0].act === 'pick' ? jh[0].j.from.name : jh[0].j.to.name) : st.fuel <= 0 ? 'Brak paliwa – dopchaj do stacji albo wezwij pomoc' : 'Postój – silnik wyłączony';
+      : atPad ? 'Stacja – serwis, kawa, motel' : jh.length ? 'Cel zlecenia: ' + (jh[0].act === 'pick' ? jh[0].j.from.name : jh[0].j.to.name) : brokeStuck() ? 'Brak pieniędzy i paliwa – wezwij pomoc drogową (warsztat)' : st.fuel <= 0 ? 'Brak paliwa – dopchaj do stacji albo wezwij pomoc' : 'Postój – silnik wyłączony';
     $('bRepair').hidden = !atPad; $('bEngine').hidden = atPad && !atPump && st.engine;
-    $('bCoffee').hidden = $('bMotel').hidden = !shop; $('bNap').hidden = atPad || st.engine || !stopped; $('bTow').hidden = st.fuel > 0 || !stopped || !!st.pump; /* v72 */
+    $('bCoffee').hidden = $('bMotel').hidden = !shop; $('bNap').hidden = atPad || st.engine || !stopped; $('bTow').hidden = !stopped || !((st.fuel <= 0 && !st.pump) || brokeStuck()); /* v72; v78: także bez pieniędzy i paliwa (np. przy dystrybutorze) – misja ratunkowa */
     $('bCoffee').textContent = 'Kawa ' + zl(CFG.coffee); $('bMotel').textContent = 'Motel ' + zl(CFG.motel);
     $('bTank').hidden = !atPump;
     $('bJob').hidden = !jh.length;
@@ -3750,7 +3845,7 @@ function restOffline(sec, bed) {
 }
 function fatigueTick(dt, live) {
   const F = FAT;
-  if (!running || st.crashed || dt <= 0) { F.react = 1; F.ms = 0; return; }
+  if (!running || st.crashed || dt <= 0 || MIS.on) { F.react = 1; F.ms = 0; return; }
   const sp = Math.abs(st.v);
   F.curv += (clamp(Math.abs(st.lean) / .45, 0, 1) - F.curv) * Math.min(1, dt * .5);
   if (F.mode === 'bed') F.v = Math.max(0, F.v - dt / sleepSec());
@@ -3797,6 +3892,7 @@ function startRest(mode) {
 }
 function endRest(msg) {
   const m = FAT.mode; if (!m) return;
+  if (m === 'coffee' && /wypita/.test(msg || '')) setTimeout(() => say(FAT.coffees >= 3 ? 'coffee3' : 'coffee'), 1500);
   if (m === 'bed' && FAT.v < .05) FAT.coffees = 0;
   if (m === 'nap') FAT.coffees = Math.max(0, FAT.coffees - 1);
   FAT.mode = null; $('rest').hidden = true;
@@ -3822,7 +3918,7 @@ $('restUp').addEventListener('click', () => { if (FAT.mode === 'coffee') { FAT.m
 $('bCoffee').addEventListener('click', () => startRest('coffee'));
 $('bMotel').addEventListener('click', () => startRest('bed'));
 $('bNap').addEventListener('click', () => startRest('nap'));
-$('bTow').addEventListener('click', () => { if (running && !st.crashed && st.fuel <= 0 && !st.pump) crash('Skończyło się paliwo – wezwana pomoc drogowa.', false); }); /* v72: holowanie zamiast automatycznego końca gry */
+$('bTow').addEventListener('click', () => { if (running && !st.crashed && ((st.fuel <= 0 && !st.pump) || brokeStuck())) crash(brokeStuck() ? 'Brak pieniędzy na paliwo – wezwana pomoc drogowa.' : 'Skończyło się paliwo – wezwana pomoc drogowa.', false); }); /* v72: holowanie zamiast automatycznego końca gry */
 document.querySelectorAll('#fatTest button').forEach(b => b.addEventListener('click', () => { if (FAT.pre == null) FAT.pre = FAT.v; FAT.v = +b.dataset.v; FAT.warn = 0; while (FAT.warn < 4 && FAT.v >= FAT_L[FAT.warn]) FAT.warn++; note('Zmęczenie ustawione na ' + pct(FAT.v) + ' (test).', 2000); fatSel(); }));
 
 // ===== ZAPIS GRY =====
@@ -3836,7 +3932,7 @@ function snapshot() {
   return { v: 3, ts: Date.now(), jobs: jobsSnap(), x: st.x, z: st.z, yaw: st.yaw, fuel: st.fuel, lpm: st.lpm || 0, odo: st.odo, driveT: st.driveT, maxV: st.maxV, money: WALLET.money,
     dmg: Object.fromEntries(PARTS.map(p => [p.id, DMG[p.id]])), time: W.time, speed: W.speed, wmode: W.mode, wtarget: W.target, wcur: { ...W.cur }, wet: W.wet, snow: W.snowCover, lights: lightMode,
     fat: FAT.v, rest: FAT.mode === 'bed' || FAT.mode === 'nap' ? FAT.mode : null, nfloor: FAT.floor, coffees: FAT.coffees,
-    over: st.crashed ? { reason: st.reason, fell: !!st.fell } : null, nick: NICK.v || undefined };
+    over: st.crashed ? { reason: st.reason, fell: !!st.fell } : null, nick: NICK.v || undefined, mis: misSnap() };
 }
 function autosave(periodic) {
   if (!running) return;
@@ -3867,7 +3963,7 @@ function applySnap(d) {
   Object.assign(st, { x: num(d.x, 0), z: num(d.z, START_Z), yaw, velYaw: yaw, v: 0, vy: 0, lean: 0, steer: 0, air: false, susp: 0, suspV: 0, slip: 0, over: 0, latV: 0, crashed: false, crashT: 0,
     odo: num(d.odo, 0, 0), driveT: num(d.driveT, 0, 0), maxV: num(d.maxV, 0, 0), fuel: num(d.fuel, FUEL.start, 0, FUEL.cap), lpm: num(d.lpm, 0, 0, 1) || 0, engine: false, dry: false, dryT: 0, added: 0, rpm: 0, revT: 0, warned: false });
   st.y = st.lastG = H(st.x, st.z); ENG.run = false; /* v72: wznowienie – wyłącznik na STOP */
-  for (const p of PARTS) DMG[p.id] = num(d.dmg && d.dmg[p.id], 100, 0, 100);
+  for (const p of PARTS) DMG[p.id] = num(d.dmg && d.dmg[p.id], 100, p.crit ? PMIN : 0, 100); /* v78: części do jazdy co najmniej PMIN (starsze zapisy z 0% – tryb awaryjny zamiast końca gry) */
   WALLET.money = num(d.money, WALLET.start, 0); WALLET.acc = 0;
   if (CAL.mode !== 'server') W.time = num(d.time, 16.9, 0, 24) % 24;
   W.mode = WT[d.wmode] || d.wmode === 'auto' ? d.wmode : 'auto'; W.target = WT[d.wtarget] ? d.wtarget : 'sun';
@@ -3878,7 +3974,7 @@ function applySnap(d) {
   /* zmęczenie + czas poza grą */
   Object.assign(FAT, { v: num(d.fat, 0, 0, 1), pre: null, mode: null, coffees: num(d.coffees, 0, 0, 20), blink: 0, ms: 0, warn: 0 });
   const bed = d.rest === 'bed', off = (Date.now() - num(d.ts, Date.now(), 0, 1e15)) / 1000, r = d.over ? null : restOffline(off, bed);
-  jobsLoad(d.jobs, off);
+  jobsLoad(d.jobs, off); misLoad(d.mis);
   while (FAT.warn < 4 && FAT.v >= FAT_L[FAT.warn]) FAT.warn++;
   $('rest').hidden = true;
   resetCam(); camInit = false; $('over').hidden = true; $('start').hidden = true; openMap(false); openGarage(false);
@@ -3979,7 +4075,7 @@ function restart() {
   if (!placeAtStation(0, START_Z)) placeOnRoad(0, 0, START_Z, 1);
   st.odo = 0; st.driveT = 0; st.maxV = 0; st.fuel = FUEL.start; st.lpm = 0; st.engine = false; ENG.run = false; NICK.v = ''; /* v72: nowa gra – silnik wyłączony i wyłącznik na STOP */ st.dry = false; st.dryT = 0; st.added = 0; st.rpm = 0; PARTS.forEach(p => { DMG[p.id] = 100; }); WALLET.money = WALLET.start; WALLET.acc = 0;
   Object.assign(FAT, { v: 0, pre: null, mode: null, coffees: 0, warn: 0, blink: 0, ms: 0 }); $('rest').hidden = true; st.crashed = false;
-  jobsLoad(null, 0);
+  jobsLoad(null, 0); misLoad(null);
   resetCam(); camInit = false; $('over').hidden = true;
   rebuild(st.x, st.z);
 }
@@ -4218,9 +4314,9 @@ cloudUI(); cloudHash();
 // ===== OKNO PO WYPADKU =====
 /* ===== kontynuacja po wypadku: naprawa + szpital/holowanie, start z najbliższej stacji ===== */
 const zl = v => Math.round(v).toLocaleString('pl-PL') + ' zł';
-const rvFee = () => Math.round(CFG.hospital * (st.fell ? 1 : .4));
+const rvFee = () => 0; /* v78 (plan 62): szpital i holowanie za darmo – wypadek kosztuje ładunek, tryb awaryjny i naprawę później (parametr „Szpital i holowanie” na razie nieużywany) */
 const RV_OK = 60; /* od tego stanu części nie pogarszają jazdy */
-const rvMin = () => PARTS.some(p => p.crit && DMG[p.id] < 5) ? 5 : 0;
+const rvMin = () => 0; /* v78: części do jazdy nie spadają poniżej PMIN – zawsze da się odjechać */
 const rvRepair = X => PARTS.filter(p => p.crit).reduce((a, p) => a + Math.max(0, X - DMG[p.id]) / 100 * p.price * CFG.parts, 0);
 const rvCost = X => rvFee() + Math.round(rvRepair(X));
 /* v74: okno po wypadku w stylu ekranu motocykla – zamiast suwaka trzy opcje: tylko holowanie / napraw do jazdy (60%) / jak nowy (albo ile starczy) */
@@ -4228,28 +4324,31 @@ const RV = { ok: false, opts: [], sel: 0 };
 const crits = () => PARTS.filter(p => p.crit);
 function setupRevive() {
   const money = WALLET.money; let mx = -1; for (let X = 100; X >= 0; X--) if (rvCost(X) <= money) { mx = X; break; }
-  const mn = rvMin(), ok = mx >= mn && money > 0, fell = st.fell, tow = !fell && /paliw/i.test(st.reason || '');
-  RV.ok = ok; RV.opts = []; RV.sel = 0;
-  $('ovTt').textContent = !ok ? 'Koniec gry' : fell ? 'Upadek – motocykl uszkodzony' : tow ? 'Pomoc drogowa' : 'Motocykl unieruchomiony';
-  $('ovT').classList.toggle('tow', ok && !fell); $('ovT').classList.toggle('end', !ok);
-  $('rvOpts').hidden = $('rvBill').hidden = $('rvOh').hidden = !ok; $('rvNo').hidden = ok; $('again').hidden = !ok;
-  if (!ok) {
-    glog('KONIEC GRY', 'brak pieniędzy na kontynuację (' + zl(money) + ', potrzeba co najmniej ' + zl(rvCost(mn)) + ')');
-    $('rvNo').textContent = money <= 0 ? 'Masz 0 zł – nie stać Cię na ' + (fell ? 'szpital, holowanie' : 'holowanie') + ' ani naprawę. To koniec tej gry.' : 'Za mało pieniędzy: ' + (fell ? 'szpital, holowanie' : 'holowanie') + ' i najmniejsza naprawa kosztują ' + zl(rvCost(mn)) + ', a masz ' + zl(money) + '. To koniec tej gry.';
-    $('rvGoT').textContent = 'Nowa gra'; $('rvOpts').innerHTML = ''; rvParts(-1); return;
+  const fell = st.fell, tow = !fell && /paliw|pieniędzy/i.test(st.reason || ''), mis = money < MIS_MONEY && st.fuel < MIS_FUEL;
+  RV.ok = true; RV.mis = mis; RV.opts = []; RV.sel = 0;
+  $('ovTt').textContent = mis ? 'Warsztat ma dla Ciebie zadanie' : fell ? 'Upadek – motocykl uszkodzony' : tow ? 'Pomoc drogowa' : 'Motocykl unieruchomiony';
+  $('ovT').classList.toggle('tow', !fell || mis); $('ovT').classList.remove('end');
+  $('rvOpts').hidden = $('rvBill').hidden = mis; $('rvOh').hidden = false; $('rvNo').hidden = !mis; $('again').hidden = false;
+  $('rvOh').textContent = mis ? 'Misja ratunkowa' : 'Jak naprawić?';
+  if (mis) { /* v78: misja ratunkowa – nie stać Cię na paliwo, a bak pusty */
+    glog('MISJA', 'propozycja warsztatu · ' + zl(money) + ', w baku ' + f1(st.fuel) + ' l · stan: ' + partsLine());
+    $('rvNo').innerHTML = '<p><b>„Nie masz za co zapłacić? Rozwieź nam części służbową motorynką, a postawimy ci maszynę na nogi.”</b></p>' +
+      '<p>Motorynka jedzie najwyżej 45 km/h, nie psuje się i nie przewraca. Ruch w okolicy zamknięty (festyn). 2 dostawy i powrót do warsztatu – kilka minut.</p>' +
+      '<p>Nagroda: części do jazdy naprawione do ' + MIS_FIX + '%, pełny bak i ' + zl(MIS_PAY) + '.</p>';
+    $('rvGoT').textContent = 'Jedź motorynką'; $('rvOpts').innerHTML = ''; rvParts(-1); return;
   }
   const lo = Math.floor(Math.min(...crits().map(p => DMG[p.id]))), bad = crits().filter(p => DMG[p.id] < RV_OK).length, feeL = fell ? 'szpital i holowanie' : 'holowanie';
-  if (mn === 0) RV.opts.push({ X: lo, t: 'Tylko ' + feeL, s: bad ? (bad === 1 ? '1 część będzie działać gorzej' : bad + (bad < 5 ? ' części będą' : ' części będzie') + ' działać gorzej') : 'motocykl jest sprawny', w: bad > 0 });
+  RV.opts.push({ X: lo, t: 'Tylko ' + feeL, s: lo <= PMIN + .01 ? 'tryb awaryjny – maks. 50 km/h do naprawy w serwisie' : bad ? (bad === 1 ? '1 część będzie działać gorzej' : bad + (bad < 5 ? ' części będą' : ' części będzie') + ' działać gorzej') : 'motocykl jest sprawny', w: bad > 0 });
   if (bad) RV.opts.push({ X: RV_OK, t: 'Napraw do jazdy', s: rvCost(RV_OK) <= money ? 'wszystko działa normalnie' : 'za mało pieniędzy', rec: true, dis: rvCost(RV_OK) > money });
   if (lo < 100) {
     if (mx >= 100) RV.opts.push({ X: 100, t: 'Jak nowy (100%)', s: 'części do jazdy w pełni sprawne' });
-    else if (mx > lo && mx >= mn && mx !== RV_OK) RV.opts.push({ X: mx, t: 'Ile starczy (do ' + mx + '%)', s: mx < RV_OK ? 'części dalej będą słabsze' : 'wszystkie pieniądze na naprawę', w: true });
+    else if (mx > lo && mx !== RV_OK) RV.opts.push({ X: mx, t: 'Ile starczy (do ' + mx + '%)', s: mx < RV_OK ? 'części dalej będą słabsze' : 'wszystkie pieniądze na naprawę', w: true });
     else RV.opts.push({ X: 100, t: 'Jak nowy (100%)', s: 'za mało pieniędzy', dis: true });
   }
-  if (!RV.opts.length) RV.opts.push({ X: lo, t: 'Tylko ' + feeL, s: 'motocykl jest sprawny' });
-  const fuelRes = Math.max(0, FUEL.cap - st.fuel) * FUEL.price + 50; /* domyślny wybór: zalecana naprawa, a bez niej ta, po której zostaje na pełny bak + 50 zł (jak wcześniej suwak) */
-  let d = RV.opts.findIndex(o => o.rec && !o.dis); if (d < 0) d = RV.opts.findIndex(o => !o.dis && o.X > lo && money - rvCost(o.X) >= fuelRes); if (d < 0) d = RV.opts.findIndex(o => !o.dis); RV.sel = Math.max(0, d);
-  $('rvOpts').innerHTML = RV.opts.map((o, i) => '<button class="rvo" data-i="' + i + '"' + (o.dis ? ' disabled' : '') + '><span class="rd"></span><span class="ot"><b>' + o.t + (o.rec ? '<span class="rec">zalecane</span>' : '') + '</b><small' + (o.w || o.dis ? ' class="w"' : '') + '>' + o.s + '</small></span><span class="pr">' + zl(rvCost(o.X)) + '</span></button>').join('');
+  const fuelRes = Math.max(0, FUEL.cap - st.fuel) * FUEL.price + 50; /* domyślny wybór: zalecana naprawa, a bez niej ta, po której zostaje na pełny bak + 50 zł; inaczej darmowe holowanie */
+  let d = RV.opts.findIndex(o => o.rec && !o.dis); if (d < 0) d = RV.opts.findIndex(o => !o.dis && o.X > lo && money - rvCost(o.X) >= fuelRes); if (d < 0) d = 0; RV.sel = d;
+  const prc = c => c > 0 ? zl(c) : 'za darmo';
+  $('rvOpts').innerHTML = RV.opts.map((o, i) => '<button class="rvo" data-i="' + i + '"' + (o.dis ? ' disabled' : '') + '><span class="rd"></span><span class="ot"><b>' + o.t + (o.rec ? '<span class="rec">zalecane</span>' : '') + '</b><small' + (o.w || o.dis ? ' class="w"' : '') + '>' + o.s + '</small></span><span class="pr">' + prc(rvCost(o.X)) + '</span></button>').join('');
   rvShow();
 }
 function rvParts(X) {
@@ -4261,10 +4360,10 @@ function rvShow() {
   for (const b of $('rvOpts').children) b.classList.toggle('on', +b.dataset.i === RV.sel);
   rvParts(X);
   const l = Math.min(FUEL.cap - st.fuel, rest / FUEL.price), low = st.fuel < FUEL.cap - .05 && l < Math.min(3, FUEL.cap - st.fuel);
-  $('rvBill').innerHTML = '<p>' + (st.fell ? 'Szpital i holowanie ' : 'Holowanie ') + zl(rvFee()) + (rep > 0 ? ' + naprawa ' + zl(rep) : '') + ' = <b>' + zl(cost) + '</b></p>' +
+  $('rvBill').innerHTML = '<p>' + (st.fell ? 'Szpital i holowanie' : 'Holowanie') + ' za darmo' + (rep > 0 ? ' + naprawa <b>' + zl(rep) + '</b>' : '') + '.</p>' +
     '<p>Masz ' + zl(WALLET.money) + ', zostanie <b' + (low ? ' class="lo"' : '') + '>' + zl(rest) + '</b>' + (st.fuel < FUEL.cap - .05 ? ' (≈ ' + Math.max(0, l).toFixed(1).replace('.', ',') + ' l paliwa)' : '') + '</p>' +
     '<p>W baku ' + st.fuel.toFixed(1).replace('.', ',') + ' l (zasięg ~' + fmtRng(rangeM()) + '). Ruszasz z najbliższej stacji paliw.' + (PARTS.some(p => !p.crit && hasPart(p) && DMG[p.id] < 60) ? ' Owiewki, światła' + (hasABS() ? ' i ABS' : '') + ' naprawisz w serwisie.' : '') + '</p>';
-  $('rvGoT').textContent = 'Zapłać ' + zl(cost) + ' i jedź dalej';
+  $('rvGoT').textContent = cost > 0 ? 'Zapłać ' + zl(cost) + ' i jedź dalej' : 'Jedź dalej';
 }
 $('rvOpts').addEventListener('click', e => { const b = e.target.closest('.rvo'); if (!b || b.disabled) return; RV.sel = +b.dataset.i; rvShow(); });
 function nearestStationAbs(x, z, R = 7000) { let b = null, bd = 1e18; forStations(x - R, x + R, z - R, z + R, s => { const d = Math.hypot(s.x - x, s.z - z); if (d < bd) { bd = d; b = s; } }); return b; }
@@ -4276,6 +4375,7 @@ function placeAtStation(x, z) {
 }
 $('rvGo').addEventListener('click', () => {
   if (!RV.ok) { newGame(); return; }
+  if (RV.mis) { misStart(); return; } /* v78: misja ratunkowa */
   const o = RV.opts[RV.sel]; if (!o || o.dis) return;
   const X = o.X, cost = rvCost(X), rp = rvRepair(X) > 0; if (cost > WALLET.money) return;
   const fee = rvFee(), rep = rvRepair(X);
@@ -4285,8 +4385,87 @@ $('rvGo').addEventListener('click', () => {
   st.dry = false; st.dryT = 0; st.rpm = 0; st.engine = false; ENG.run = false; /* v72: start przy dystrybutorze – silnik zgaszony, wyłącznik na STOP */
   resetCam(); camInit = false; $('over').hidden = true; rebuild(st.x, st.z);
   glog('KONTYNUACJA', (st.fell ? 'szpital i holowanie ' : 'holowanie ') + zl(fee) + ' · naprawa części do jazdy do ' + X + '% za ' + zl(rep) + ' · razem ' + zl(cost) + ' · stan: ' + partsLine());
-  autosave(); note('Zapłacono ' + zl(cost) + '.' + (rp ? ' Części potrzebne do jazdy naprawione do co najmniej ' + X + '%.' : ' Bez naprawy.') + (PARTS.some(p => !p.crit && hasPart(p) && DMG[p.id] < 60) ? ' Owiewki, światła' + (hasABS() ? ' i ABS' : '') + ' – w serwisie na stacji.' : '') + ' Ruszasz ze stacji.' + (st.engine ? '' : ' Zatankuj i uruchom silnik.'), 4000);
+  autosave(); setTimeout(() => say(limp() ? 'limp' : 'tow'), 3000); note((cost > 0 ? 'Zapłacono ' + zl(cost) + '.' : 'Holowanie za darmo.') + (limp() ? ' Tryb awaryjny – maks. 50 km/h, napraw w serwisie.' : '') + (rp ? ' Części potrzebne do jazdy naprawione do co najmniej ' + X + '%.' : ' Bez naprawy.') + (PARTS.some(p => !p.crit && hasPart(p) && DMG[p.id] < 60) ? ' Owiewki, światła' + (hasABS() ? ' i ABS' : '') + ' – w serwisie na stacji.' : '') + ' Ruszasz ze stacji.' + (st.engine ? '' : ' Zatankuj i uruchom silnik.'), 4000);
 });
+
+// ===== MISJA RATUNKOWA =====
+/* v78 (plan 62, GDD 4.13): gdy gracz ma < 20 zł i < 2 l w baku – zlecenie warsztatu: służbowa motorynka (45 km/h, niezniszczalna, ruch wyłączony),
+   2 dostawy pod domy przy tej samej drodze i powrót do warsztatu (stacji). Smycz: > 300 m od trasy albo > 1 min stania → napis i powrót na trasę.
+   Nagroda: części do jazdy do 60%, pełny bak, 150 zł. Stan MIS – w dziale KONFIGURACJA, CZĘŚCI, PORTFEL. */
+const vCap = () => MIS.on ? MIS_V : limp() ? LIMP_V : 0;
+const MIS_COL = 0xf2b21b, RED_COL = mRed.color.getHex();
+function misRoadPt(k, z, name) { const I = spineInfo(SX(k, z), z); return { kind: 'road', k, x: SX(k, z) + (I.hw + 1) * I.kf, z, name }; }
+function misPoints(sta) {
+  const k = sta.k, find = (dir, lo, hi) => { const c = [];
+    for (let m = Math.floor((sta.z + Math.min(dir * lo, dir * hi)) / HSEG) - 1; m <= Math.ceil((sta.z + Math.max(dir * lo, dir * hi)) / HSEG) + 1; m++) { const h = houseAt(k, m); if (h) { const d = (h.z - sta.z) * dir; if (d >= lo && d <= hi) c.push([d, m]); } }
+    c.sort((a, b) => a[0] - b[0]); return c[0] || null; };
+  for (const dir of Math.random() < .5 ? [1, -1] : [-1, 1]) {
+    const a = find(dir, 450, 1100); if (!a) continue; const b = find(dir, a[0] + 450, a[0] + 1100); if (!b) continue;
+    const pa = ptHouse(k, a[1]), pb = ptHouse(k, b[1]); if (pa && pb) return [pa, pb];
+  }
+  const dir = Math.random() < .5 ? 1 : -1; /* bez domów w okolicy – punkty przy drodze */
+  return [misRoadPt(k, sta.z + dir * 750, 'Warsztat polowy przy ' + roadName(0, k)), misRoadPt(k, sta.z + dir * 1500, 'Budowa przy ' + roadName(0, k))];
+}
+function misGuide() { const p = MIS.pts[MIS.i]; if (!p) return; setTarget(navRef(p)); if (nav.target) { nav.target.name = (MIS.i === MIS.pts.length - 1 ? 'powrót do warsztatu' : 'części ' + (MIS.i + 1) + '/' + (MIS.pts.length - 1)) + ': ' + p.name; nav.target.mis = true; } }
+function misLook(on) { mRed.color.setHex(on ? MIS_COL : RED_COL); }
+function misStart() {
+  const s0 = nearestStationAbs(st.x, st.z); if (!s0) { RV.mis = false; setupRevive(); return; }
+  vehicles.length = 0; used.fill(0); nav.route = nav.target = null;
+  placeAtStation(st.x, st.z); $('over').hidden = true;
+  Object.assign(MIS, { on: true, k: s0.k, pts: [...misPoints(s0), ptStation(s0)], i: 0, t: 0, idle: 0, lsh: 0, home: { x: st.x, z: st.z, yaw: st.yaw }, st: { k: s0.k, m: s0.m } });
+  st.fuel = FUEL.cap; st.dry = false; st.engine = true; ENG.run = true; misLook(true);
+  resetCam(); camInit = false; rebuild(st.x, st.z); misGuide();
+  glog('MISJA', 'start · motorynka warsztatu · ' + MIS.pts.map(p => p.name).join(' → ') + ' · stan motocykla: ' + partsLine());
+  note('Misja z warsztatu: rozwieź części (2 adresy) i wróć. Motorynka maks. 45 km/h, ruch zamknięty.', 8000);
+  setTimeout(() => say('misStart', true), 2500); autosave();
+}
+function misEnd() {
+  const t = MIS.t; MIS.on = false; misLook(false); setTarget(null);
+  PARTS.forEach(p => { if (p.crit) DMG[p.id] = Math.max(DMG[p.id], MIS_FIX); });
+  st.fuel = FUEL.cap; WALLET.money += MIS_PAY; JOBS.earned += MIS_PAY;
+  placeAtStation(st.x, st.z); st.engine = false; ENG.run = false; st.rpm = 0; resetCam(); camInit = false;
+  glog('MISJA', 'zakończona w ' + fmtMS(t) + ' · nagroda: części do jazdy do ' + MIS_FIX + '%, pełny bak, ' + zl(MIS_PAY) + ' · stan: ' + partsLine());
+  note('Warsztat: dzięki! Motocykl gotowy – części do jazdy ' + MIS_FIX + '%, pełny bak i ' + zl(MIS_PAY) + '. Uruchom silnik i w drogę.', 8000);
+  setTimeout(() => say('misEnd', true), 2000); autosave();
+}
+function misTick(dt) {
+  if (!MIS.on || !running || st.crashed || dt <= 0) return;
+  MIS.t += dt; if (!st.engine) { st.engine = true; ENG.run = true; } if (st.fuel < FUEL.cap) st.fuel = FUEL.cap;
+  const p = MIS.pts[MIS.i]; if (!p) { misEnd(); return; }
+  if (!nav.target || !nav.target.mis) { MIS.ng = (MIS.ng || 0) + dt; if (MIS.ng > 2) { MIS.ng = 0; misGuide(); } }
+  if (Math.hypot(st.x - p.x, st.z - p.z) < (p.kind === 'st' ? 30 : 18)) {
+    MIS.i++; glog('MISJA', (p.kind === 'st' ? 'powrót do warsztatu' : 'dostawa ' + MIS.i + '/' + (MIS.pts.length - 1)) + ': ' + p.name + ' · ' + fmtMS(MIS.t));
+    if (MIS.i >= MIS.pts.length) { misEnd(); return; }
+    note(MIS.i === MIS.pts.length - 1 ? 'Części dostarczone. Wracaj do warsztatu.' : 'Dostarczone (' + MIS.i + '/' + (MIS.pts.length - 1) + '). Następny adres na mapie.', 4000); say('misPoint', true); misGuide(); MIS.idle = 0; autosave(); return;
+  }
+  /* smycz: odcinek trasy od poprzedniego punktu (albo warsztatu) do celu – wszystko przy tej samej drodze głównej */
+  const a = MIS.i ? MIS.pts[MIS.i - 1] : MIS.pts[MIS.pts.length - 1], k = MIS.k, z0 = Math.min(a.z, p.z) - 80, z1 = Math.max(a.z, p.z) + 80;
+  const zc = clamp(st.z, z0, z1), far = Math.hypot(st.x - SX(k, zc), st.z - zc) > 300;
+  MIS.idle = Math.abs(st.v) < 1 ? MIS.idle + dt : 0;
+  if (MIS.lsh > 0) { MIS.lsh -= dt; if (MIS.lsh <= 0) {
+      const zr = clamp(st.z, Math.min(a.z, p.z), Math.max(a.z, p.z)), dir = p.z >= zr ? 1 : -1; placeOnRoad(0, k, zr, dir); st.engine = true;
+      resetCam(); camInit = false; rebuild(st.x, st.z); misGuide(); MIS.idle = 0; say('leash2', true); glog('MISJA', 'smycz – powrót na trasę'); } return; }
+  if (far || MIS.idle > 60) { MIS.lsh = 4; say('leash1', true); glog('MISJA', 'smycz: ' + (far ? 'daleko od trasy' : 'postój ponad minutę')); }
+}
+function misLine(long) {
+  const p = MIS.pts[MIS.i]; if (!p) return { text: '🔧 Misja' };
+  const d = nav.route && nav.target && nav.target.mis ? nav.route.len - nav.route.cum[nav.route.i] : Math.hypot(st.x - p.x, st.z - p.z);
+  return { text: '📦 ' + (MIS.i === MIS.pts.length - 1 ? 'warsztat' : 'części ' + (MIS.i + 1) + '/' + (MIS.pts.length - 1)) + ' · ' + fmtDist(d) + (long ? ' · misja z warsztatu' : '') };
+}
+function misSnap() { return MIS.on ? { k: MIS.k, pts: MIS.pts, i: MIS.i, t: MIS.t, st: MIS.st } : undefined; }
+function misLoad(d) {
+  const ok = d && typeof d === 'object' && Array.isArray(d.pts) && d.pts.length && d.pts.every(p => p && isFinite(+p.x) && isFinite(+p.z));
+  Object.assign(MIS, { on: !!ok, k: ok ? num(d.k, 0) : 0, pts: ok ? d.pts : [], i: ok ? Math.min(num(d.i, 0, 0), d.pts.length - 1) : 0, t: ok ? num(d.t, 0, 0) : 0, idle: 0, lsh: 0, st: ok ? d.st : null });
+  misLook(MIS.on); if (MIS.on) { st.engine = true; ENG.run = true; setTimeout(misGuide, 0); }
+}
+/* tryb awaryjny – wpis w dzienniku, powiadomienie i napis przy zmianie */
+const LIMP = { was: false };
+function limpTick() {
+  if (!running || st.crashed) return; const l = !MIS.on && limp();
+  if (l !== LIMP.was) { LIMP.was = l;
+    if (l) { glog('TRYB AWARYJNY', 'na minimum (' + PMIN + '%): ' + limpParts().join(', ') + ' · maks. 50 km/h do naprawy w serwisie'); note('Tryb awaryjny: ' + limpParts().join(', ') + ' na minimum. Maks. 50 km/h – napraw w serwisie.', 8000); setTimeout(() => say('limp'), 4000); }
+    else glog('TRYB AWARYJNY', 'koniec – części naprawione'); }
+}
 
 // ===== ZLECENIA =====
 /* ================= zlecenia (zarabianie) =================
@@ -4387,7 +4566,7 @@ function doJobHere() {
     if (act === 'pick') { j.stage = 'drop'; j.cond = 100; glog('ODBIÓR', '#' + j.id + ' ' + JT[j.type].n + ' · zostało ' + fmtGH(j.deadline - JOBS.clock) + ' gry'); msgs.push('Odebrano: ' + JT[j.type].n.toLowerCase() + ' → ' + j.to.name + (j.type === 'fragile' ? ' (ostrożnie z wstrząsami!)' : '')); next = next || j; }
     else {
       const late = JOBS.clock > j.deadline, f = (late ? .5 : 1) * (j.type === 'fragile' ? j.cond / 100 : 1), pay = Math.round(j.pay * f);
-      WALLET.money += pay; JOBS.earned += pay; JOBS.done++; dropJob(j);
+      WALLET.money += pay; JOBS.earned += pay; JOBS.done++; dropJob(j); setTimeout(() => say('deliver'), 2500);
       glog('ZLECENIE WYKONANE', '#' + j.id + ' ' + JT[j.type].n + ' · +' + zl(pay) + ' z ' + zl(j.pay) + (late ? ' · spóźnienie −50%' : ' · ' + fmtGH(j.deadline - JOBS.clock) + ' gry zapasu') + (j.type === 'fragile' ? ' · ładunek ' + Math.round(j.cond) + '%' : ''));
       msgs.push('Dostarczono: +' + zl(pay) + (late ? ' (spóźnienie −50%)' : '') + (j.type === 'fragile' ? ' · stan ładunku ' + Math.round(j.cond) + '%' : ''));
     }
@@ -4431,18 +4610,19 @@ function jobsTick(dt, nowMs) {
           if (j.cp >= j.cps.length) {
             const md = j.t <= j.gold ? ['złoto', 1] : j.t <= j.silver ? ['srebro', .7] : ['brąz', .45], pay = Math.round(j.pay * md[1]);
             WALLET.money += pay; JOBS.earned += pay; JOBS.done++; dropJob(j);
-            note('Meta! Czas ' + fmtMS(j.t) + ' – ' + md[0] + ': +' + zl(pay) + '.', 5000); autosave();
+            setTimeout(() => say('deliver'), 2500); note('Meta! Czas ' + fmtMS(j.t) + ' – ' + md[0] + ': +' + zl(pay) + '.', 5000); autosave();
           } else { note('Punkt ' + j.cp + '/' + j.cps.length + ' · ' + fmtMS(j.t), 1800); guide(j); }
         }
       }
     } else {
       if (JOBS.clock > j.deadline * 2 - j.acc) { dropJob(j); note('Zlecenie przepadło – za duże spóźnienie (' + j.to.name + ').', 4500); continue; }
-      if (JOBS.clock > j.deadline && !j.lateN) { j.lateN = true; note('Spóźnienie! Zapłata za ' + JT[j.type].n.toLowerCase() + ' spada o połowę.', 4000); }
+      if (JOBS.clock > j.deadline && !j.lateN) { j.lateN = true; note('Spóźnienie! Zapłata za ' + JT[j.type].n.toLowerCase() + ' spada o połowę.', 4000); setTimeout(() => say('late'), 2000); }
     }
   }
 }
 /* jedna linia na ekran motocykla / panel telefonu */
 function jobLine(long) {
+  if (MIS.on) return misLine(long);
   const L = JOBS.list; if (!L.length) return { text: long ? '📦 Zlecenia – dotknij, żeby wybrać' : '📦 Zlecenia' };
   const j = (nav.target && L.find(q => q.id === nav.target.jid)) || L.find(q => q.stage === 'go') || L[0];
   const pre = L.length > 1 ? '(' + L.length + ') ' : '';
@@ -4510,6 +4690,7 @@ $('jobs').addEventListener('click', e => {
 function drawJobMarks(g, P, rot, s) {
   const mark = (p, col, txt, r) => { const [x, y] = P(p.x, p.z); g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.stroke();
     g.fillStyle = '#fff'; g.font = '800 ' + Math.round(r * 1.2) + 'px "Barlow Condensed", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, .5); g.restore(); };
+  if (MIS.on) MIS.pts.forEach((p, i) => { if (i >= MIS.i) mark(p, i === MIS.i ? '#f2b21b' : 'rgba(242,178,27,.5)', i === MIS.pts.length - 1 ? 'W' : String(i + 1), 9 * s); });
   for (const j of JOBS.list) {
     if (j.type === 'trial') { if (j.stage === 'wait') mark(j.from, '#2f7df6', 'S', 9 * s); j.cps.forEach((p, i) => { if (j.stage === 'wait' || i >= j.cp) mark(p, i === j.cp && j.stage === 'go' ? '#2f7df6' : 'rgba(47,125,246,.55)', i === j.cps.length - 1 ? 'M' : String(i + 1), 8 * s); }); }
     else { if (j.stage === 'pick') mark(j.from, '#f0952a', '↑', 9 * s); mark(j.to, j.stage === 'drop' ? '#2b9d55' : 'rgba(43,157,85,.55)', '↓', 9 * s); }
@@ -4522,6 +4703,7 @@ const BEAMC = { pick: beamMat(0xff9a2a), drop: beamMat(0x46e07a), cp: beamMat(0x
 const beams = Array.from({ length: 6 }, () => { const m = new THREE.Mesh(beamGeo, BEAMC.pick); m.visible = false; m.frustumCulled = false; scene.add(m); return m; });
 function jobBeams() {
   const T = [];
+  if (MIS.on && MIS.pts[MIS.i]) T.push([MIS.pts[MIS.i], 'drop']);
   for (const j of JOBS.list) {
     if (j.type === 'trial') { if (j.stage === 'wait') T.push([j.from, 'cp']); else for (let i = j.cp; i < Math.min(j.cps.length, j.cp + 2); i++) T.push([j.cps[i], 'cp']); }
     else T.push([j.stage === 'pick' ? j.from : j.to, j.stage]);
@@ -4649,7 +4831,7 @@ function frame(now) {
   if (FPS.on) { FPS.n++; if (now - FPS.t > 500) { $('fps').textContent = Math.round(FPS.n * 1000 / (now - FPS.t)) + ' FPS'; FPS.n = 0; FPS.t = now; } }
   const dt = MAP.open || GAR.open || TUT.open || NICK.open ? 0 : clamp((now - last) / 1000, 0, .25); last = now; simT += dt; /* do v61 limit 0,05 s – poniżej 20 FPS gra zwalniała */
   if (running && !st.crashed && dt > 0) WALLET.money += CFG.income * gameHps() * dt;
-  jobsTick(dt, now);
+  jobsTick(dt, now); misTick(dt); limpTick(); sayTick(dt);
   kThr = clamp(kThr + ((keys.KeyW || keys.ArrowUp) ? 2.2 : -6) * dt, 0, 1);
   kBrk = clamp(kBrk + ((keys.KeyS || keys.ArrowDown) ? 3.5 : -8) * dt, 0, 1);
   padTick(now);
@@ -4776,6 +4958,7 @@ go.addEventListener('click', () => {
 });
 setTimeMode(pref('time', 'server') === 'manual' ? 'manual' : 'server'); applyCfg();
 if (pref('view', 'eyes') === 'eyes') toggleView(); /* domyślnie widok z oczu; wybór zapamiętywany */
+SAY.on = pref('say', '1') === '1'; $('sayChk').checked = SAY.on; $('sayChk').addEventListener('change', e => { SAY.on = e.target.checked; setPref('say', SAY.on ? '1' : '0'); if (!SAY.on) { $('say').hidden = true; SAY.t = 0; } }); /* v78: napisy kierowcy */
 AFC.on = pref('afc', '1') === '1'; $('afcChk').checked = AFC.on; $('afcChk').addEventListener('change', e => { AFC.on = e.target.checked; setPref('afc', AFC.on ? '1' : '0'); }); /* v72: autofocus */
 $('vEyes').classList.toggle('on', fpv); $('vBack').classList.toggle('on', !fpv); /* v72: przełącznik zgodny z faktycznym widokiem (wcześniej „Z oczu” zaznaczone także przy widoku zza) */
 }
