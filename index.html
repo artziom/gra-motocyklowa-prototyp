@@ -257,7 +257,9 @@ body.touch #spd{font-size:40px}
     </div>
     <div id="paneWorld" class="pane" hidden>
       <div class="grp"><p class="protoNote">🧪 Sekcja prototypu – tylko do testów, w gotowej grze jej nie będzie.</p>
-      <p class="adm">Ustawienia administracyjne – zmieniają świat gry, a nie sposób grania. Docelowo ta konfiguracja będzie jedna, na serwerze.</p><div class="row"><button id="bReset" class="adm-only">Wróć na drogę (R)</button></div></div>
+      <p class="adm">Ustawienia administracyjne – zmieniają świat gry, a nie sposób grania. Docelowo ta konfiguracja będzie jedna, na serwerze.</p><div class="row"><button id="bReset" class="adm-only">Wróć na drogę (R)</button></div>
+      <label>Skróty do testów (v80)</label><p class="adm">Wywołują sytuację od razu w bieżącej grze – bez zmiany konfiguracji i bez „Domyślne”.</p>
+      <div class="row"><button id="tstFuel" class="adm-only">Pusty bak</button><button id="tstCrash" class="adm-only">Mocna stłuczka (tryb awaryjny)</button><button id="tstMis" class="adm-only">Misja ratunkowa</button></div></div>
       <div class="grp"><label>Interfejs</label>
             <p class="adm" style="margin:10px 0 0">Widok z oczu i ekran – osobno dla telefonu i komputera (to urządzenie: <b id="mgDev"></b>)</p>
       <label class="mgrow">Rozmiar manetek na kierownicy <input type="range" id="mgSize" min="40" max="200" step="10"> <b id="mgSizeV"></b></label>
@@ -2495,7 +2497,7 @@ for (const b of document.querySelectorAll('#blk button')) b.addEventListener('po
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 // ===== DZIENNIK GRY =====
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v79', GAME_SEMVER = '0.28.1';
+const GAME_VER = 'v80', GAME_SEMVER = '0.28.2';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2783,7 +2785,7 @@ let sliding = false;
 $('tSl').addEventListener('input', e => { sliding = true; W.time = +e.target.value % 24; $('tLab').textContent = fmtT(W.time); });
 $('tSl').addEventListener('change', () => { sliding = false; });
 $('tSp').addEventListener('change', e => { CAL.speedCfg = e.target.value === 'cfg'; if (!CAL.speedCfg) W.speed = +e.target.value; });
-$('sSl').addEventListener('input', e => { CAL.s = +e.target.value; setSeasonPos(CAL.s); refreshCal(); });
+$('sSl').addEventListener('input', e => { CAL.s = +e.target.value; setSeasonPos(CAL.s); setPref('season', String(CAL.s)); refreshCal(); }); /* v80 (K5): pora roku w trybie ręcznym zapamiętana */
 const fmtNum = v => String(Math.round(v * 100) / 100).replace('.', ',');
 const sPhase = f => f < .34 ? 'początek' : f < .67 ? 'środek' : 'koniec';
 function refreshCal() {
@@ -2797,7 +2799,7 @@ function refreshCal() {
 }
 function setTimeMode(m) {
   CAL.mode = m; setPref('time', m); $('tmSrv').classList.toggle('on', m === 'server'); $('tmMan').classList.toggle('on', m !== 'server'); $('manBox').hidden = m === 'server';
-  if (m !== 'server') { $('sSl').value = ((CAL.s % 4) + 4) % 4; CAL.s = +$('sSl').value; }
+  if (m !== 'server') { const ps = parseFloat(pref('season', '')); if (isFinite(ps)) CAL.s = ps; $('sSl').value = ((CAL.s % 4) + 4) % 4; CAL.s = +$('sSl').value; setSeasonPos(CAL.s); }
   else tickCalendar(0);
   refreshCal();
 }
@@ -2816,7 +2818,7 @@ const cfgCode = () => btoa(JSON.stringify({ ...CFG, v: 1 }));
 $('cfgCopy').addEventListener('click', () => { const c = cfgCode(); $('cfgCode').value = c; try { navigator.clipboard.writeText(c).then(() => note('Kod konfiguracji skopiowany.', 2000), () => note('Kod konfiguracji w polu tekstowym.', 2500)); } catch (_) { note('Kod konfiguracji w polu tekstowym.', 2500); } });
 $('cfgLoad').addEventListener('click', () => { let o = null; try { o = JSON.parse(atob($('cfgCode').value.trim())); } catch (_) {} const c = cfgClean(o); if (!Object.keys(c).length) { note('To nie jest poprawny kod konfiguracji.', 2500); return; } Object.assign(CFG, CFG_DEF, c); applyCfg(); note('Wczytano konfigurację.', 2000); });
 $('cfgReset').addEventListener('click', e => twoStep(e.currentTarget, () => {
-  Object.assign(CFG, CFG_DEF); applyCfg(); setHelp(false); mgDefaults(); gfxDefaults(); setTimeMode('server'); $('tSp').value = 'cfg'; $('tSp').dispatchEvent(new Event('change'));
+  Object.assign(CFG, CFG_DEF); applyCfg(); setHelp(false); mgDefaults(); gfxDefaults(); try { localStorage.removeItem('mg_season'); } catch (_) {} setTimeMode('server'); $('tSp').value = 'cfg'; $('tSp').dispatchEvent(new Event('change'));
   $('wSel').value = 'auto'; W.mode = 'auto'; W.next = 120;
   if (FAT.pre != null) { FAT.v = FAT.pre; FAT.pre = null; FAT.warn = 0; while (FAT.warn < 4 && FAT.v >= FAT_L[FAT.warn]) FAT.warn++; fatSel(); }
   note('Przywrócono domyślne ustawienia administracyjne (konfiguracja, interfejs, czas, pogoda, zmęczenie sprzed testu).', 2500); }));
@@ -4449,17 +4451,18 @@ const RV = { ok: false, opts: [], sel: 0 };
 const crits = () => PARTS.filter(p => p.crit);
 function setupRevive() {
   const money = WALLET.money; let mx = -1; for (let X = 100; X >= 0; X--) if (rvCost(X) <= money) { mx = X; break; }
-  const fell = st.fell, tow = !fell && /paliw|pieniędzy/i.test(st.reason || ''), mis = money < MIS_MONEY && st.fuel < MIS_FUEL;
-  RV.ok = true; RV.mis = mis; RV.opts = []; RV.sel = 0;
+  const test = !!RV.force; RV.force = false; /* v80: skrót testowy w Narzędziach adm. */
+  const fell = st.fell, tow = !fell && /paliw|pieniędzy/i.test(st.reason || ''), mis = test || (money < MIS_MONEY && st.fuel < MIS_FUEL);
+  RV.ok = true; RV.mis = mis; RV.test = test; RV.opts = []; RV.sel = 0;
   $('ovTt').textContent = mis ? 'Warsztat ma dla Ciebie zadanie' : fell ? 'Upadek – motocykl uszkodzony' : tow ? 'Pomoc drogowa' : 'Motocykl unieruchomiony';
   $('ovT').classList.toggle('tow', !fell || mis); $('ovT').classList.remove('end');
   $('rvOpts').hidden = $('rvBill').hidden = mis; $('rvOh').hidden = false; $('rvNo').hidden = !mis; $('again').hidden = false;
   $('rvOh').textContent = mis ? 'Misja ratunkowa' : 'Jak naprawić?';
   if (mis) { /* v78: misja ratunkowa – nie stać Cię na paliwo, a bak pusty */
-    glog('MISJA', 'propozycja warsztatu · ' + zl(money) + ', w baku ' + f1(st.fuel) + ' l · stan: ' + partsLine());
+    glog('MISJA', (test ? '(test) ' : '') + 'propozycja warsztatu · ' + zl(money) + ', w baku ' + f1(st.fuel) + ' l · stan: ' + partsLine());
     $('rvNo').innerHTML = '<p><b>„Nie masz za co zapłacić? Rozwieź nam części służbową motorynką, a postawimy ci maszynę na nogi.”</b></p>' +
       '<p>Motorynka jedzie najwyżej 45 km/h, nie psuje się i nie przewraca. Ruch w okolicy zamknięty (festyn). 2 dostawy i powrót do warsztatu – kilka minut.</p>' +
-      '<p>Nagroda: części do jazdy naprawione do ' + MIS_FIX + '%, pełny bak i ' + zl(MIS_PAY) + '.</p>';
+      '<p>Nagroda: części do jazdy naprawione do ' + MIS_FIX + '%, pełny bak i ' + zl(MIS_PAY) + '.</p>' + (test ? '<p>(Test z Narzędzi adm. – na końcu bez ' + zl(MIS_PAY) + ', żeby nie zmieniać salda.)</p>' : '');
     $('rvGoT').textContent = 'Jedź motorynką'; $('rvOpts').innerHTML = ''; rvParts(-1); return;
   }
   const lo = Math.floor(Math.min(...crits().map(p => DMG[p.id]))), bad = crits().filter(p => DMG[p.id] < RV_OK).length, feeL = fell ? 'szpital i holowanie' : 'holowanie';
@@ -4537,7 +4540,7 @@ function misStart() {
   const s0 = nearestStationAbs(st.x, st.z); if (!s0) { RV.mis = false; setupRevive(); return; }
   vehicles.length = 0; used.fill(0); nav.route = nav.target = null;
   placeAtStation(st.x, st.z); $('over').hidden = true;
-  Object.assign(MIS, { on: true, k: s0.k, pts: [...misPoints(s0), ptStation(s0)], i: 0, t: 0, idle: 0, lsh: 0, home: { x: st.x, z: st.z, yaw: st.yaw }, st: { k: s0.k, m: s0.m } });
+  Object.assign(MIS, { on: true, k: s0.k, pts: [...misPoints(s0), ptStation(s0)], i: 0, t: 0, idle: 0, lsh: 0, home: { x: st.x, z: st.z, yaw: st.yaw }, st: { k: s0.k, m: s0.m }, test: !!RV.test });
   st.fuel = FUEL.cap; st.dry = false; st.engine = true; ENG.run = true; misLook(true);
   resetCam(); camInit = false; rebuild(st.x, st.z); misGuide();
   glog('MISJA', 'start · motorynka warsztatu · ' + MIS.pts.map(p => p.name).join(' → ') + ' · stan motocykla: ' + partsLine());
@@ -4547,10 +4550,10 @@ function misStart() {
 function misEnd() {
   const t = MIS.t; MIS.on = false; misLook(false); setTarget(null);
   PARTS.forEach(p => { if (p.crit) DMG[p.id] = Math.max(DMG[p.id], MIS_FIX); });
-  st.fuel = FUEL.cap; WALLET.money += MIS_PAY; JOBS.earned += MIS_PAY;
+  const tst = MIS.test; MIS.test = false; st.fuel = FUEL.cap; if (!tst) { WALLET.money += MIS_PAY; JOBS.earned += MIS_PAY; }
   placeAtStation(st.x, st.z); st.engine = false; ENG.run = false; st.rpm = 0; resetCam(); camInit = false;
-  glog('MISJA', 'zakończona w ' + fmtMS(t) + ' · nagroda: części do jazdy do ' + MIS_FIX + '%, pełny bak, ' + zl(MIS_PAY) + ' · stan: ' + partsLine());
-  note('Warsztat: dzięki! Motocykl gotowy – części do jazdy ' + MIS_FIX + '%, pełny bak i ' + zl(MIS_PAY) + '. Uruchom silnik i w drogę.', 8000);
+  glog('MISJA', (tst ? '(test) ' : '') + 'zakończona w ' + fmtMS(t) + ' · nagroda: części do jazdy do ' + MIS_FIX + '%, pełny bak' + (tst ? ' (test – bez pieniędzy)' : ', ' + zl(MIS_PAY)) + ' · stan: ' + partsLine());
+  note('Warsztat: dzięki! Motocykl gotowy – części do jazdy ' + MIS_FIX + '%, pełny bak' + (tst ? '' : ' i ' + zl(MIS_PAY)) + '. Uruchom silnik i w drogę.', 8000);
   setTimeout(() => say('misEnd', true), 2000); autosave();
 }
 function misTick(dt) {
@@ -4577,10 +4580,10 @@ function misLine(long) {
   const d = nav.route && nav.target && nav.target.mis ? nav.route.len - nav.route.cum[nav.route.i] : Math.hypot(st.x - p.x, st.z - p.z);
   return { text: '📦 ' + (MIS.i === MIS.pts.length - 1 ? 'warsztat' : 'części ' + (MIS.i + 1) + '/' + (MIS.pts.length - 1)) + ' · ' + fmtDist(d) + (long ? ' · misja z warsztatu' : '') };
 }
-function misSnap() { return MIS.on ? { k: MIS.k, pts: MIS.pts, i: MIS.i, t: MIS.t, st: MIS.st } : undefined; }
+function misSnap() { return MIS.on ? { k: MIS.k, pts: MIS.pts, i: MIS.i, t: MIS.t, st: MIS.st, test: MIS.test || undefined } : undefined; }
 function misLoad(d) {
   const ok = d && typeof d === 'object' && Array.isArray(d.pts) && d.pts.length && d.pts.every(p => p && isFinite(+p.x) && isFinite(+p.z));
-  Object.assign(MIS, { on: !!ok, k: ok ? num(d.k, 0) : 0, pts: ok ? d.pts : [], i: ok ? Math.min(num(d.i, 0, 0), d.pts.length - 1) : 0, t: ok ? num(d.t, 0, 0) : 0, idle: 0, lsh: 0, st: ok ? d.st : null });
+  Object.assign(MIS, { on: !!ok, k: ok ? num(d.k, 0) : 0, pts: ok ? d.pts : [], i: ok ? Math.min(num(d.i, 0, 0), d.pts.length - 1) : 0, t: ok ? num(d.t, 0, 0) : 0, idle: 0, lsh: 0, st: ok ? d.st : null, test: !!(ok && d.test) });
   misLook(MIS.on); if (MIS.on) { st.engine = true; ENG.run = true; setTimeout(misGuide, 0); }
 }
 /* tryb awaryjny – wpis w dzienniku, powiadomienie i napis przy zmianie */
@@ -4591,6 +4594,12 @@ function limpTick() {
     if (l) { glog('TRYB AWARYJNY', 'na minimum (' + PMIN + '%): ' + limpParts().join(', ') + ' · maks. 50 km/h do naprawy w serwisie'); note('Tryb awaryjny: ' + limpParts().join(', ') + ' na minimum. Maks. 50 km/h – napraw w serwisie.', 8000); setTimeout(() => say('limp'), 4000); }
     else glog('TRYB AWARYJNY', 'koniec – części naprawione'); }
 }
+
+/* v80: skróty testowe w Narzędziach adm. – sytuacje z testów (A43, A45, A46–A48) bez zmiany konfiguracji */
+function tstOk() { if (!running || START.on) { note('Najpierw uruchom grę.', 2500); return false; } if (st.crashed) { note('Najpierw zamknij okno po wypadku.', 2500); return false; } if (MIS.on) { note('Trwa misja ratunkowa.', 2500); return false; } return true; }
+$('tstFuel').addEventListener('click', () => { if (!tstOk()) return; st.fuel = st.engine ? 1e-4 : 0; if (!st.engine) st.dry = true; glog('TEST', 'skrót: pusty bak'); openMap(false); });
+$('tstCrash').addEventListener('click', () => { if (!tstOk()) return; glog('TEST', 'skrót: mocna stłuczka'); DMG.susp = Math.min(DMG.susp, PMIN); openMap(false); crash('Test: mocna stłuczka (Narzędzia adm.).', true); });
+$('tstMis').addEventListener('click', () => { if (!tstOk()) return; glog('TEST', 'skrót: misja ratunkowa'); RV.force = true; openMap(false); crash('Test: misja ratunkowa (Narzędzia adm.).', false); });
 
 // ===== ZLECENIA =====
 /* ================= zlecenia (zarabianie) =================
@@ -4722,6 +4731,7 @@ function jobsTick(dt, nowMs) {
   if (!running) return;
   JOBS.clock += (CAL.mode === 'server' ? realDt : dt) * gameHps();
   if (st.crashed) return;
+  if (JOBS.reg) { JOBS.reg = false; if (!MIS.on && !nav.target) { const o = JOBS.list.find(q => q.stage === 'drop') || JOBS.list[0]; if (o) guide(o); } }
   for (const j of JOBS.list.slice()) {
     if (j.type === 'trial') {
       if (j.stage === 'wait') {
@@ -4844,7 +4854,7 @@ function jobsLoad(d, off) {
   if (CAL.mode === 'server' && off > 0) JOBS.clock += off * gameHps();
   JOBS.list.forEach(j => { if (j.stage === 'go') j.stage = 'wait'; }); /* przerwana próba czasowa: od nowa ze startu */
   JOBS.fragile = JOBS.list.some(q => q.type === 'fragile' && q.stage === 'drop');
-  JOBS.lastReal = 0;
+  JOBS.lastReal = 0; JOBS.reg = JOBS.list.length > 0; /* v80 (K14): po wczytaniu gry nawigacja sama wraca do aktywnego zlecenia */
 }
 
 // ===== VR =====
