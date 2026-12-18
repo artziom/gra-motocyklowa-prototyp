@@ -114,7 +114,7 @@ body.fpv #dash2d{display:none}
 body.touch #dash2d{top:max(8px,env(safe-area-inset-top));bottom:auto;width:min(50vw,520px)}body.touch.tilt #dash2d{left:max(110px,calc(env(safe-area-inset-left) + 96px))}
 #dash2d{touch-action:none;transform:scale(var(--dsc,1));transform-origin:left bottom}body.touch #dash2d{transform-origin:left top}.mgrow,#world label.mgrow{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;row-gap:2px;margin-top:10px;font-size:15px}.mgrow b{order:1}.mgrow input{order:2;grid-column:1/-1}.gnote{margin:6px 0 0;font-size:14px;opacity:.75}.mgrow input{flex:1;min-width:120px}.mgrow b{min-width:44px;text-align:right}#miniw,#act,#navb,#slipw,#hit{display:none!important}
 #bPass{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 56px);right:max(12px,env(safe-area-inset-right));z-index:3}#bPass b{font:800 14px 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.5px}#bPass.on{color:#4aa3ff}
-#bIgn,#bHorn{position:fixed;top:max(10px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 70px);z-index:3}#bHorn{right:calc(max(12px,env(safe-area-inset-right)) + 140px)}
+#bIgn,#bHorn{position:fixed;top:max(10px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 70px);z-index:3}#bIgn{right:calc(max(12px,env(safe-area-inset-right)) + 210px)}#bIgn.hp{background:conic-gradient(rgba(255,74,50,.75) calc(var(--p,0) * 360deg),rgba(20,24,27,.6) 0)!important}
 #bLights,#bIgn,#bHorn,#bPass{touch-action:none;width:58px;height:48px;min-width:0!important;min-height:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#8a969c}#bLights svg,#bIgn svg,#bHorn svg{width:30px;height:30px}#bIgn .x{display:none}#bIgn.stop .x{display:inline}#bIgn{color:#d8dde0}#bIgn.on{color:#46d27a}#bIgn.stop{color:#ff4a32}#bIgn.crank{color:#f5c542}#bHorn.on{color:#fff}
 #blk{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 126px);display:none;gap:8px;z-index:3}body.touch #blk{display:flex}body.touch.tilt #blk{left:max(110px,calc(env(safe-area-inset-left) + 96px));bottom:max(18px,env(safe-area-inset-bottom))}
 #blk button{touch-action:none;width:60px;height:44px;min-width:0;min-height:0;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#8a969c}#blk svg{width:26px;height:26px}#blk button.on{color:#46d27a}#blk button.hz.on{color:#ff8a2a}
@@ -2450,7 +2450,7 @@ const devRay = new THREE.Raycaster(), devP = new THREE.Vector2(); devRay.layers.
 cvs.addEventListener('pointerdown', e => { tapX = e.clientX; tapY = e.clientY;
   if (!fpv) return; const r = cvs.getBoundingClientRect(); devP.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); devRay.setFromCamera(devP, camera);
   const h = devRay.intersectObjects([dash, mgL, mgR], false)[0];
-  if (h && h.object !== dash) { const m = h.uv ? mgHit(h.object, h.uv) : null; if (m) { e.stopImmediatePropagation(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} if (m.hold) { hold(m.hold, 'ptr', true); MG.ptr = m.hold; } else m.fn(); } return; }
+  if (h && h.object !== dash) { const m = h.uv ? mgHit(h.object, h.uv) : null; if (m) { e.stopImmediatePropagation(); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} if (m.hold) { hold(m.hold, 'ptr', true); MG.ptr = m.hold; } else if (m.kill && riding()) { hold('kill', 'ptr', true); MG.ptr = 'kill'; } else m.fn(); } return; }
   const q = h && h.uv ? dashHit(h.uv.x * 1024, (1 - h.uv.y) * 448) : null;
   if (q) { e.stopImmediatePropagation(); if (q.tank) { fpvTank = true; tankTouch = true; hudT = 1; } } });
 addEventListener('pointerup', () => { if (fpvTank) { fpvTank = false; tankTouch = false; } if (MG.ptr) { hold(MG.ptr, 'ptr', false); MG.ptr = null; } });
@@ -2497,7 +2497,7 @@ for (const b of document.querySelectorAll('#blk button')) b.addEventListener('po
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 // ===== DZIENNIK GRY =====
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v81', GAME_SEMVER = '0.28.3';
+const GAME_VER = 'v82', GAME_SEMVER = '0.28.4';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -3177,7 +3177,10 @@ function drawDash() {
 /* ===== manetki kierownicy (0.24.0): ENGINE STOP, rozrusznik, światła, drogowe, PASS, kierunkowskazy, awaryjne, klakson ===== */
 const ENG = { run: false, crank: 0, need: .8, cranking: false, was: false, chugT: 0 };   /* run = przełącznik ENGINE STOP w pozycji „bieg” */
 const LIGHT = { hi: false, flashT: 0 };
-const HOLD = { crank: {}, pass: {}, horn: {} };
+const HOLD = { crank: {}, pass: {}, horn: {}, kill: {} };
+/* v82 (C40, zgłoszenie Artura 15.12): w jeździe silnik gaśnie z telefonu i z manetki STOP dopiero po przytrzymaniu 1 s (na postoju jak dawniej) */
+const KILL = { ms: 1000, t: 0, was: false };
+const riding = () => st.engine && Math.abs(st.v) > 1.4;
 const held = k => { for (const s in HOLD[k]) if (HOLD[k][s]) return true; return false; };
 const hold = (k, src, on) => { HOLD[k][src] = !!on; };
 let hazard = false;
@@ -3245,7 +3248,11 @@ function ctrlTick(dt, now) {
   hold('pass', 'padU', live && PADB.up);
   hold('horn', 'pad', live && PADB.lb);
   /* telefon (widok zza): zapłon – dotknij: STOP / bieg, przytrzymaj: rozrusznik; światła – dotknij: mignięcie drogowymi, przytrzymaj: tryb */
-  TH('ign', live && PTR.ign, now, 400, ignTap, () => ignHold('ign'), () => hold('crank', 'ign', false));
+  const ignMs = riding() ? KILL.ms : 400;
+  TH('ign', live && PTR.ign, now, ignMs, ignTap, () => ignHold('ign'), () => hold('crank', 'ign', false));
+  { const s = MG.T.ign, b = $('bIgn'), p = s && s.d && !s.h && st.engine ? clamp((now - s.t) / ignMs, 0, 1) : 0; b.classList.toggle('hp', p > 0); b.style.setProperty('--p', p.toFixed(3)); }
+  /* manetka STOP w jeździe – przytrzymaj 1 s */
+  { const k = live && held('kill') && st.engine; if (k) { if (!KILL.was) KILL.t0 = now; KILL.t = now - KILL.t0; if (KILL.t >= KILL.ms) { killToggle(false); hold('kill', 'ptr', false); KILL.t = 0; } } else { if (KILL.was && KILL.t > 0 && st.engine) note('Przytrzymaj STOP 1 s, żeby zgasić silnik w jeździe', 3000); KILL.t = 0; } KILL.was = k; }
   TH('lt', live && PTR.lt, now, 450, lightTap, lightHold, null);
   if (!live) { for (const k in HOLD) for (const s in HOLD[k]) if (s !== 'vr') HOLD[k][s] = false; }
   LIGHT.flashT = Math.max(0, LIGHT.flashT - dt);
@@ -3273,7 +3280,7 @@ function mgRun(g, x, y, r, col, cross) { runSym(g, x, y, r, col, cross); }
 function mgBtn(g, x, y, w, h, fill, r = 10) { g.fillStyle = '#050607'; rrect(g, x - 3, y - 3, w + 6, h + 6, r + 2); g.fill(); g.fillStyle = fill; rrect(g, x, y, w, h, r); g.fill(); }
 function drawMG() {
   const ph = (BLINK.t * 1.5) % 1 < .5, eff = lightEff();
-  const sig = [ENG.run, st.engine, ENG.cranking, lightMode, LIGHT.hi, eff, held('horn'), held('pass'), BLINK.d, hazard, (BLINK.d || hazard) && ph].join();
+  const sig = [ENG.run, st.engine, ENG.cranking, lightMode, LIGHT.hi, eff, held('horn'), held('pass'), BLINK.d, hazard, (BLINK.d || hazard) && ph, Math.round(KILL.t / 50)].join();
   if (sig === MG.sig) return; MG.sig = sig;
   const DIM = 'rgba(255,255,255,.28)', GRN = '#46d27a', BLU = '#4aa3ff', RED = '#ff4a32', ORG = '#ff9a2a';
   /* lewa manetka */
@@ -3308,7 +3315,8 @@ function drawMG() {
     g.fillStyle = '#050607'; g.fillRect(100, 10, 92, 146); g.fillStyle = '#b81d17'; g.fillRect(105, 15, 82, 136);
     g.fillStyle = 'rgba(0,0,0,.38)'; g.fillRect(105, ENG.run ? 83 : 15, 82, 68); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(105, ENG.run ? 15 : 83, 82, 3);
     g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; for (let i = 1; i < 10; i++) { const y = 15 + 136 * i / 10; g.beginPath(); g.moveTo(112, y); g.lineTo(180, y); g.stroke(); }
-    R.push({ x: 16, y: 10, w: 180, h: 73, fn: () => killToggle(false) }, { x: 16, y: 83, w: 180, h: 73, fn: () => killToggle(true) });
+    R.push({ x: 16, y: 10, w: 180, h: 73, fn: () => killToggle(false), kill: true }, { x: 16, y: 83, w: 180, h: 73, fn: () => killToggle(true) });
+    if (KILL.t > 0) { g.strokeStyle = '#ff4a32'; g.lineWidth = 7; g.beginPath(); g.arc(52, 46, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, KILL.t / KILL.ms)); g.stroke(); } /* v82: postęp przytrzymania STOP */
     /* światła wł. / wył. */
     mgBtn(g, 222, 14, 54, 120, '#2b2f33'); g.fillStyle = '#3c4248'; rrect(g, 222, lightMode ? 14 : 74, 54, 60, 10); g.fill();
     mgLamp(g, 316, 44, 40, lightMode ? GRN : DIM, false); g.strokeStyle = lightMode ? DIM : '#d8dde0'; g.lineWidth = 4; g.beginPath(); g.arc(316, 104, 13, 0, Math.PI * 2); g.stroke();
