@@ -450,9 +450,10 @@ body.admin p.adm-only,body.admin span.adm-only{color:#cdb8ff}
 #achSum{display:flex;justify-content:space-between;gap:10px;margin:4px 0 2px;font-size:17px}#achSum b{color:#7ee08f}
 #ach .anote{margin:0 0 8px;font-size:14px;opacity:.75}
 .ach{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.ach i svg{width:26px;height:26px;display:block;opacity:.55}.ach.ok i svg{opacity:1;color:#ffd257}
+.ach i svg{width:26px;height:26px;display:block;opacity:.55}.ach.ok i svg{opacity:1;color:#ffd257}.ach.l1 i svg{color:#d08a4e}.ach.l2 i svg{color:#cfd6de}
 .ach .an{display:block;font-size:18px;font-weight:800}.ach .ad{display:block;font-size:15px;opacity:.85;line-height:1.35}
-.ach .ar{font-size:16px;font-weight:700;white-space:nowrap;opacity:.8}.ach.ok .ar{color:#7ee08f;opacity:1}
+.ach .ar{font-size:16px;font-weight:700;white-space:nowrap;opacity:.8}.ach .ar.dn{color:#7ee08f;opacity:1}
+.ach .at{display:flex;gap:6px;margin:2px 0 3px}.ach .at em{font-style:normal;font-size:12px;font-weight:700;padding:1px 7px;border-radius:9px;border:1px solid rgba(255,255,255,.22);opacity:.55}.ach .at em.on{opacity:1}.ach .at em.t1{color:#d08a4e;border-color:#d08a4e}.ach .at em.t2{color:#cfd6de;border-color:#cfd6de}.ach .at em.t3{color:#ffd257;border-color:#ffd257}
 .ach.lk{opacity:.55}.ach .ap{display:block;height:5px;margin-top:6px;border-radius:3px;background:rgba(255,255,255,.15);max-width:320px}.ach .ap b{display:block;height:5px;border-radius:3px;background:#7ee08f}
 #ach [hidden]{display:none}
 .jh{margin:16px 0 2px;font-size:19px;font-weight:800}
@@ -1822,7 +1823,7 @@ function step(dt, thr, brk, steerIn) {
   st.odo += sp * dt; if (fUsed > 0 && sp > 3 && !st.air) { const inst = fUsed / (sp * dt), w = Math.min(1, sp * dt / RNG.win); st.lpm = (st.lpm || rngDef()) + (inst - (st.lpm || rngDef())) * w; } st.wr += v / .34 * dt; st.driveT += dt; st.maxV = Math.max(st.maxV, sp);
   st.pump = null;
   if (pad) { const [lx, lz] = toLocal(pad.s, st.x, st.z); for (const q of PUMPS) if (Math.abs(lx - q[0]) < 1.3 && Math.abs(lz - q[1]) < 2.2) { st.pump = q; break; } }
-  if (st.pump && !st.engine && st.tankHold && sp < .5 && st.fuel < FUEL.cap) { const a = Math.min(FUEL.rate * dt, FUEL.cap - st.fuel, WALLET.money / FUEL.price); if (a > 1e-4) { st.fuel += a; st.added += a; st.dry = false; WALLET.money -= a * FUEL.price; } else if (!st.broke) { st.broke = true; note('Brak pieniędzy na paliwo.'); } }
+  if (st.pump && !st.engine && st.tankHold && sp < .5 && st.fuel < FUEL.cap) { const a = Math.min(FUEL.rate * dt, FUEL.cap - st.fuel, WALLET.money / FUEL.price); if (a > 1e-4) { st.fuel += a; st.added += a; ACH.c.fuel += a; st.dry = false; WALLET.money -= a * FUEL.price; } else if (!st.broke) { st.broke = true; note('Brak pieniędzy na paliwo.'); } }
   if (!st.tankHold) st.broke = false;
   if (!st.pump) st.added = 0;
   /* v72: pusty bak nie kończy już gry sam – można pchać do stacji albo wezwać pomoc drogową (przycisk na ekranie motocykla) */
@@ -2515,7 +2516,7 @@ for (const b of document.querySelectorAll('#blk button')) b.addEventListener('po
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 // ===== DZIENNIK GRY =====
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v83', GAME_SEMVER = '0.29.0';
+const GAME_VER = 'v84', GAME_SEMVER = '0.29.1';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2678,23 +2679,41 @@ const SAY_L = {
   misEnd: ['Moja maszyna! Tęskniłem. Tym razem będę uważać. Słowo.'],
   leash1: ['Nie czas na zabawę, mam zadanie do wykonania.'],
   leash2: ['Ah, shit. Here we go again.'],
-  /* v83: osiągnięcia – po jednej kwestii, mówione zawsze (force) */
+  /* v83: osiągnięcia – po jednej kwestii, mówione zawsze (force); v84: przy poziomach klucz a_<id><poziom> */
   a_first: ['Pierwsza krew. Spokojnie, to tylko taka metafora.'],
-  a_trans: ['Dziesięć dostaw. Frank Martin byłby dumny. Albo by mnie wyprzedził.'],
+  a_trans1: ['Dziesięć dostaw. Frank Martin byłby dumny. Albo by mnie wyprzedził.'],
+  a_trans2: ['Sto dostaw. Frank Martin zaczyna się mnie bać.'],
+  a_trans3: ['Tysiąc dostaw. Zasada numer jeden: nie zaglądać do paczki. Nadal działa.'],
   a_mi: ['Ani jednej rysy. Ethan Hunt by się nie powstydził.'],
   a_sonic: ['Gotta go fast. Z naciskiem na fast.'],
-  a_mcg: ['Taśma, drut i trochę wiary. MacGyver przybiłby piątkę.'],
+  a_mcg1: ['Taśma, drut i trochę wiary. MacGyver przybiłby piątkę.'],
+  a_mcg2: ['Pięćdziesiąt napraw. Scyzoryk zna mnie już po imieniu.'],
+  a_mcg3: ['Pięćset napraw. MacGyver dzwonił, pyta o radę.'],
+  a_fuel1: ['Sto litrów. Paliwo musi płynąć.'],
+  a_fuel2: ['Tysiąc litrów. Kto kontroluje paliwo, ten kontroluje drogę.'],
+  a_fuel3: ['Dziesięć tysięcy litrów. Na stacji powinni mi postawić pomnik.'],
   a_fumes: ['Witness me! Dojechałem na samych oparach.'],
-  a_push: ['Pół kilometra pchania. Kto potrzebuje siłowni, kiedy ma pusty bak.'],
+  a_push1: ['Pół kilometra pchania. Kto potrzebuje siłowni, kiedy ma pusty bak.'],
+  a_push2: ['Pięć kilometrów pchania. Sam Porter Bridges by mnie zatrudnił.'],
+  a_push3: ['Maraton z motocyklem. Nogi mówią, że wystarczy.'],
   a_mph88: ['Osiemdziesiąt osiem mil na godzinę. Doktorze, gdzie jest ten kondensator strumienia?'],
-  a_speed: ['Autobus by nie wybuchł. Ja też nie.'],
+  a_speed1: ['Autobus by nie wybuchł. Ja też nie.'],
+  a_speed2: ['Dziesięć minut ponad osiemdziesiąt. Autobus by się nudził.'],
+  a_speed3: ['Pół godziny bez zwalniania. Nawet Jack Traven by odpuścił.'],
   a_nfs: ['Średnio ponad setka. Gdzieś tam płacze fotoradar.'],
-  a_daisy: ['Pięćdziesiąt kilometrów bez stłuczki. Pani Daisy byłaby zadowolona.'],
-  a_easy: ['Wiatr we włosach, muchy w zębach. Easy Rider.'],
-  a_lwr: ['Dwieście kilometrów. Długa droga dookoła, a ja dopiero się rozkręcam.'],
+  a_daisy1: ['Pięćdziesiąt kilometrów bez stłuczki. Pani Daisy byłaby zadowolona.'],
+  a_daisy2: ['Dwieście kilometrów bez stłuczki. Pani Daisy poleca mnie znajomym.'],
+  a_daisy3: ['Tysiąc kilometrów bez stłuczki. Pani Daisy chce jeździć tylko ze mną.'],
+  a_km1: ['Dwieście kilometrów. Długa droga dookoła, a ja dopiero się rozkręcam.'],
+  a_km2: ['Dwa tysiące kilometrów. Wiatr we włosach, muchy w zębach.'],
+  a_km3: ['Obwód Ziemi. Phileas Fogg potrzebował osiemdziesięciu dni. Ja miałem motocykl.'],
   a_drive: ['Nocny kurs. Brakuje mi tylko kurtki ze skorpionem.'],
-  a_winter: ['Winter is coming. A właściwie już przyszła i siedzi mi w rękawicach.'],
-  a_coffee: ['Damn fine coffee. Agent Cooper by się zgodził.'],
+  a_winter1: ['Winter is coming. A właściwie już przyszła i siedzi mi w rękawicach.'],
+  a_winter2: ['Pięćdziesiąt kilometrów w śniegu. Nocna Straż by mnie przyjęła.'],
+  a_winter3: ['Pięćset kilometrów w śniegu. Jestem bardziej z północy niż Starkowie.'],
+  a_coffee1: ['Damn fine coffee. Agent Cooper by się zgodził.'],
+  a_coffee2: ['Pięćdziesiąt kaw. Agent Cooper zamówiłby jeszcze placek.'],
+  a_coffee3: ['Pięćset kaw. Serce bije mi w rytmie dwusuwu.'],
   a_again: ['Misja zaliczona. Następnym razem wolałbym jej nie powtarzać.']
 };
 const SAY = { on: true, gap: 120, catGap: 600, last: -1e9, cat: {}, prev: {}, t: 0, ms: 5000,
@@ -3977,7 +3996,7 @@ function repair(id, m) {
   if (!M.ok(DMG[id]) || c > WALLET.money) return false;
   WALLET.money -= c; const c0 = DMG[id];
   DMG[id] = m === 'new' ? 100 : m === 'used' ? 65 + Math.random() * 20 : Math.min(100, DMG[id] + 5 + Math.random() * 15);
-  if (m === 'diy') { ACH.c.rep++; if (ACH.c.rep >= 5) setTimeout(() => achGive('mcg'), 300); }
+  if (m === 'diy') ACH.c.rep++; /* v84: poziomy MacGyvera – achTiers w pętli */
   glog('NAPRAWA', PAB[id] + ' – ' + { new: 'nowa', used: 'używana', diy: 'samemu' }[m] + ': ' + Math.round(c0) + '% → ' + Math.round(DMG[id]) + '% za ' + zl(c));
   return true;
 }
@@ -4059,7 +4078,7 @@ function startRest(mode) {
     const price = mode === 'bed' ? CFG.motel : CFG.coffee;
     if (WALLET.money < price) { note('Za mało pieniędzy (' + zl(price) + ').', 3000); return; }
     if (mode === 'bed' && FAT.v < .02) { note('Jesteś wypoczęty – sen nic nie da.', 3000); return; }
-    WALLET.money -= price; FAT.t = 0; if (mode === 'coffee') { ACH.c.cof++; if (ACH.c.cof >= 5) achGive('coffee'); }
+    WALLET.money -= price; FAT.t = 0; if (mode === 'coffee') ACH.c.cof++;
   }
   glog('ODPOCZYNEK', { nap: 'drzemka', bed: 'motel ' + zl(CFG.motel), coffee: 'kawa ' + zl(CFG.coffee) }[mode] + ' · zmęczenie ' + pct(FAT.v));
   FAT.mode = mode; st.engine = false; st.rpm = 0; FAT.blink = FAT.ms = 0;
@@ -4907,77 +4926,96 @@ function jobsLoad(d, off) {
 
 // ===== OSIĄGNIĘCIA =====
 /* v83 (0.29.0): osiągnięcia z nagrodą w gotówce – liczone od nowa w każdej grze (decyzja Artura 19.12: łatwiej testować).
-   Lista ACH_L: id, n (nazwa), d (opis), pay (zł), hid (ukryte – „???” do zdobycia), goal + prog() (pasek postępu).
-   Zdobycie: achGive(id) → pieniądze, wpis OSIĄGNIĘCIE, powiadomienie, napis kierowcy (SAY_L['a_' + id]), autozapis.
-   Wyzwalacze: zdarzenia (achJob – dostawa, achTrial – meta próby, repair 'diy', startRest 'coffee', misEnd, collideDamage / crash – stłuczka)
-   i achTick(dt) w pętli (prędkość, kilometry, pchanie, śnieg, stacja na oparach). Zapis: pole `ach` w snapshot (achSnap / achLoad). */
-const ACH = { got: {}, c: { rep: 0, cof: 0, push: 0, snow: 0, clean0: 0, spdT: 0 }, seg: null, open: false };
-const KM = 1000;
+   v84 (0.29.1): poziomy brąz / srebro / złoto (pomysł Artura 19.12). Osiągnięcia z polem t (progi) mają 3 poziomy, nagrody ×1 / ×3 / ×10;
+   jednorazowe (bez t) od razu dają złoto. Easy Rider + Long Way Round → jedno „km” (złoto = obwód Ziemi), nowe „fuel” (zatankowane litry).
+   Lista ACH_L: id, n (nazwa; nG – inna nazwa złota), d (opis; przy poziomach d(próg, poziom)), pay (zł lub tablica), hid (ukryte – „???” do brązu),
+   t (progi) + prog() (postęp), unit. Stan: ACH.lv[id] = zdobyty poziom (1–3; jednorazowe = 3).
+   Zdobycie: achGive(id) (jednorazowe) / achTiers() w pętli (poziomy) → achWin: pieniądze, wpis OSIĄGNIĘCIE, powiadomienie, napis kierowcy
+   (SAY_L['a_' + id] albo 'a_' + id + poziom), autozapis. Zapis: pole `ach` w snapshot (achSnap / achLoad; v83 `got` przeliczane). */
+const ACH = { lv: {}, c: { rep: 0, cof: 0, push: 0, snow: 0, clean0: 0, spdT: 0, fuel: 0 }, seg: null, open: false };
+const KM = 1000, ACH_LVN = ['', 'brąz', 'srebro', 'złoto'];
+const achN = v => Math.floor(v).toLocaleString('pl-PL');
 const ACH_L = [
   { id: 'first', n: 'Pierwsza krew', d: 'Wykonaj pierwsze zlecenie', pay: 25 },
-  { id: 'trans', n: 'Transporter', d: 'Wykonaj 10 zleceń', pay: 100, goal: 10, prog: () => JOBS.done },
+  { id: 'trans', n: 'Transporter', d: g => 'Wykonaj ' + achN(g) + ' zleceń', t: [10, 100, 1000], pay: [100, 300, 1000], prog: () => JOBS.done },
   { id: 'mi', n: 'Mission: Impossible', d: 'Dowieź delikatny ładunek w 100%', pay: 50 },
   { id: 'sonic', n: 'Gotta go fast', d: 'Zdobądź złoto w próbie czasowej', pay: 75 },
-  { id: 'mcg', n: 'MacGyver', d: 'Napraw 5 razy samemu', pay: 50, goal: 5, prog: () => ACH.c.rep },
+  { id: 'mcg', n: 'MacGyver', d: g => 'Napraw ' + achN(g) + ' razy samemu', t: [5, 50, 500], pay: [50, 150, 500], prog: () => ACH.c.rep },
+  { id: 'fuel', n: 'Diuna', d: g => 'Zatankuj łącznie ' + achN(g) + ' l paliwa', t: [100, 1000, 10000], pay: [50, 150, 500], unit: 'l', prog: () => ACH.c.fuel },
   { id: 'fumes', n: 'Witness me!', d: 'Dojedź na stację z mniej niż 0,3 l w baku', pay: 30 },
-  { id: 'push', n: 'Death Stranding', d: 'Przepchaj motocykl łącznie 500 m', pay: 40, goal: 500, unit: 'm', prog: () => ACH.c.push }, /* pchanie ~0,9 m/s → ok. 9 min */
+  { id: 'push', n: 'Death Stranding', d: (g, l) => 'Przepchaj motocykl łącznie ' + (l === 1 ? '500 m' : l === 2 ? '5 km' : '42,195 km – maraton'), t: [500, 5000, 42195], pay: [40, 120, 400], unit: 'm', prog: () => ACH.c.push }, /* pchanie ~0,9 m/s → 500 m ≈ 9 min */
   { id: 'mph88', n: '88 mil na godzinę', d: 'Rozpędź się do 142 km/h', pay: 30 },
-  { id: 'speed', n: 'Speed', d: 'Jedź ponad 80 km/h przez 3 minuty bez przerwy', pay: 60, goal: 3, unit: 'min', prog: () => ACH.c.spdT / 60 },
+  { id: 'speed', n: 'Speed', d: g => 'Jedź ponad 80 km/h przez ' + g + (g === 3 ? ' minuty' : ' minut') + ' bez przerwy', t: [3, 10, 30], pay: [60, 180, 600], unit: 'min', prog: () => ACH.c.spdT / 60 },
   { id: 'nfs', n: 'Need for Speed', d: 'Przejedź 10 km ze średnią ponad 100 km/h', pay: 80 },
-  { id: 'daisy', n: 'Wożąc panią Daisy', d: 'Przejedź 50 km bez żadnej stłuczki', pay: 100, goal: 50, unit: 'km', prog: () => Math.max(0, st.odo - ACH.c.clean0) / KM },
-  { id: 'easy', n: 'Easy Rider', d: 'Przejedź łącznie 50 km', pay: 50, goal: 50, unit: 'km', prog: () => st.odo / KM },
-  { id: 'lwr', n: 'Long Way Round', d: 'Przejedź łącznie 200 km', pay: 150, goal: 200, unit: 'km', prog: () => st.odo / KM },
+  { id: 'daisy', n: 'Wożąc panią Daisy', d: g => 'Przejedź ' + achN(g) + ' km bez żadnej stłuczki', t: [50, 200, 1000], pay: [100, 300, 1000], unit: 'km', prog: () => Math.max(0, st.odo - ACH.c.clean0) / KM },
+  { id: 'km', n: 'Long Way Round', nG: 'W 80 dni dookoła świata', d: (g, l) => 'Przejedź łącznie ' + achN(g) + ' km' + (l === 3 ? ' – obwód Ziemi' : ''), t: [200, 2000, 40075], pay: [150, 450, 1500], unit: 'km', prog: () => st.odo / KM },
   { id: 'drive', n: 'Drive', d: 'Wykonaj zlecenie nocą (22:00–5:00)', pay: 40 },
-  { id: 'winter', n: 'Winter is coming', d: 'Przejedź 5 km w śniegu', pay: 40, goal: 5, unit: 'km', prog: () => ACH.c.snow / KM },
-  { id: 'coffee', n: 'Damn fine coffee', d: 'Wypij 5 kaw w jednej grze', pay: 20, hid: true, goal: 5, prog: () => ACH.c.cof },
+  { id: 'winter', n: 'Winter is coming', d: g => 'Przejedź ' + g + ' km w śniegu', t: [5, 50, 500], pay: [40, 120, 400], unit: 'km', prog: () => ACH.c.snow / KM },
+  { id: 'coffee', n: 'Damn fine coffee', d: g => 'Wypij ' + g + ' kaw w jednej grze', t: [5, 50, 500], pay: [20, 60, 200], hid: true, prog: () => ACH.c.cof },
   { id: 'again', n: 'Ah, shit, here we go again', d: 'Ukończ misję ratunkową', pay: 20, hid: true }
 ];
-function achGive(id) {
-  const a = ACH_L.find(q => q.id === id); if (!a || ACH.got[id] || !running) return;
-  ACH.got[id] = Date.now(); WALLET.money += a.pay;
-  glog('OSIĄGNIĘCIE', a.n + ' – ' + a.d.toLowerCase() + ' · +' + zl(a.pay));
-  setTimeout(() => note('Osiągnięcie: ' + a.n + ' · +' + zl(a.pay), 5000), 600);
-  { const now = performance.now(), t = Math.max(now + 4500, (ACH.sayAt || 0) + 6500); ACH.sayAt = t; setTimeout(() => say('a_' + id, true), t - now); } /* kilka naraz – kwestie po kolei */
-  if (navigator.vibrate) try { navigator.vibrate([40, 60, 40]); } catch (_) {}
+const ACH_T = ACH_L.filter(a => a.t), ACH_MAX = ACH_L.reduce((s, a) => s + (a.t ? 3 : 1), 0);
+const achPay = (a, l) => a.t ? a.pay[l - 1] : a.pay;
+const achDesc = (a, l) => typeof a.d === 'function' ? a.d(a.t[l - 1], l) : a.d;
+const achName = (a, l) => l === 3 && a.nG ? a.nG : a.n;
+function achWin(a, l) {
+  if ((ACH.lv[a.id] || 0) >= l || !running) return;
+  ACH.lv[a.id] = l; const pay = achPay(a, l), nm = achName(a, l), lv = a.t ? ' (' + ACH_LVN[l] + ')' : '';
+  WALLET.money += pay;
+  glog('OSIĄGNIĘCIE', nm + lv + ' – ' + achDesc(a, l).toLowerCase() + ' · +' + zl(pay));
+  setTimeout(() => note('Osiągnięcie: ' + nm + lv + ' · +' + zl(pay), 5000), 600);
+  { const k = 'a_' + a.id + (a.t ? l : ''), now = performance.now(), t = Math.max(now + 4500, (ACH.sayAt || 0) + 6500); ACH.sayAt = t; setTimeout(() => say(k, true), t - now); } /* kilka naraz – kwestie po kolei */
+  if (navigator.vibrate) try { navigator.vibrate(l === 3 && a.t ? [40, 60, 40, 60, 80] : [40, 60, 40]); } catch (_) {}
   if (ACH.open) renderAch(); autosave();
 }
-function achJob(j, late) { /* po dostawie (doJobHere) – JOBS.done już zwiększone */
-  if (JOBS.done >= 1) achGive('first'); if (JOBS.done >= 10) achGive('trans');
+function achGive(id) { const a = ACH_L.find(q => q.id === id); if (a && !a.t) achWin(a, 3); } /* jednorazowe = złoto */
+function achTiers() { for (const a of ACH_T) { const l = ACH.lv[a.id] || 0; if (l < 3 && a.prog() >= a.t[l]) { achWin(a, l + 1); return; } } } /* najwyżej jeden poziom na klatkę */
+function achJob(j, late) { /* po dostawie (doJobHere) – JOBS.done już zwiększone; Transporter liczy achTiers */
+  if (JOBS.done >= 1) achGive('first');
   if (j.type === 'fragile' && j.cond >= 99.5) achGive('mi');
   if (W.time >= 22 || W.time < 5) achGive('drive');
 }
-function achTrial(gold) { if (JOBS.done >= 1) achGive('first'); if (JOBS.done >= 10) achGive('trans'); if (gold) achGive('sonic'); if (W.time >= 22 || W.time < 5) achGive('drive'); }
+function achTrial(gold) { if (JOBS.done >= 1) achGive('first'); if (gold) achGive('sonic'); if (W.time >= 22 || W.time < 5) achGive('drive'); }
 function achBump() { ACH.c.clean0 = st.odo; } /* stłuczka / upadek – „Wożąc panią Daisy” od nowa */
 function achTick(dt) {
   if (!running || st.crashed || dt <= 0 || MIS.on) { ACH.c.spdT = 0; return; }
   const sp = Math.abs(st.v), kmh = sp * 3.6, c = ACH.c;
   if (kmh >= 142) achGive('mph88');
-  c.spdT = kmh > 80 ? c.spdT + dt : 0; if (c.spdT >= 180) achGive('speed');
+  c.spdT = kmh > 80 ? c.spdT + dt : 0;
   if (!ACH.seg || st.odo - ACH.seg.last > 200) ACH.seg = { o: st.odo, t: st.driveT }; ACH.seg.last = st.odo; /* skok licznika (teleport, wczytanie) – odcinek od nowa */
   if (st.odo - ACH.seg.o >= 10 * KM) { const t = Math.max(1, st.driveT - ACH.seg.t); if ((st.odo - ACH.seg.o) / t * 3.6 > 100) achGive('nfs'); ACH.seg = { o: st.odo, t: st.driveT, last: st.odo }; }
-  if (st.odo >= 50 * KM) achGive('easy'); if (st.odo >= 200 * KM) achGive('lwr');
-  if (st.odo - c.clean0 >= 50 * KM) achGive('daisy');
-  if (!st.engine && sp > .5 && sp < PUSH.fwd + .3) { c.push += sp * dt; if (c.push >= 500) achGive('push'); }
-  if (W.cur.snow > .3 && sp > 1) { c.snow += sp * dt; if (c.snow >= 5 * KM) achGive('winter'); }
+  if (!st.engine && sp > .5 && sp < PUSH.fwd + .3) c.push += sp * dt;
+  if (W.cur.snow > .3 && sp > 1) c.snow += sp * dt;
   if (st.fuel > 0 && st.fuel < .3 && sp < .5 && stationPad(st.x, st.z)) achGive('fumes');
+  achTiers();
 }
-function achSnap() { return { got: ACH.got, c: { rep: ACH.c.rep, cof: ACH.c.cof, push: Math.round(ACH.c.push), snow: Math.round(ACH.c.snow), clean0: Math.round(ACH.c.clean0) } }; }
+function achSnap() { return { lv: ACH.lv, c: { rep: ACH.c.rep, cof: ACH.c.cof, push: Math.round(ACH.c.push), snow: Math.round(ACH.c.snow), clean0: Math.round(ACH.c.clean0), fuel: Math.round(ACH.c.fuel * 10) / 10 } }; }
 function achLoad(d) {
-  ACH.got = {}; ACH.seg = null; Object.assign(ACH.c, { rep: 0, cof: 0, push: 0, snow: 0, clean0: 0, spdT: 0 });
+  ACH.lv = {}; ACH.seg = null; Object.assign(ACH.c, { rep: 0, cof: 0, push: 0, snow: 0, clean0: 0, spdT: 0, fuel: 0 });
   if (!d || typeof d !== 'object') { ACH.c.clean0 = st.odo || 0; return; }
-  if (d.got && typeof d.got === 'object') for (const a of ACH_L) if (d.got[a.id]) ACH.got[a.id] = num(d.got[a.id], 1, 0);
-  const c = d.c || {}; ACH.c.rep = num(c.rep, 0, 0); ACH.c.cof = num(c.cof, 0, 0); ACH.c.push = num(c.push, 0, 0); ACH.c.snow = num(c.snow, 0, 0); ACH.c.clean0 = num(c.clean0, st.odo || 0, 0);
+  if (d.lv && typeof d.lv === 'object') { for (const a of ACH_L) { const l = num(d.lv[a.id], 0, 0, 3) | 0; if (l) ACH.lv[a.id] = a.t ? l : 3; } }
+  else if (d.got && typeof d.got === 'object') { /* zapis v83: zdobyte jednorazowe → złoto, z celem → brąz; Easy Rider (50 km) przepada, Long Way Round → km brąz */
+    for (const a of ACH_L) if (d.got[a.id]) ACH.lv[a.id] = a.t ? 1 : 3;
+    if (d.got.lwr) ACH.lv.km = 1;
+  }
+  const c = d.c || {}; ACH.c.rep = num(c.rep, 0, 0); ACH.c.cof = num(c.cof, 0, 0); ACH.c.push = num(c.push, 0, 0); ACH.c.snow = num(c.snow, 0, 0); ACH.c.clean0 = num(c.clean0, st.odo || 0, 0); ACH.c.fuel = num(c.fuel, 0, 0);
 }
 function renderAch() {
-  const n = ACH_L.filter(a => ACH.got[a.id]).length, sum = ACH_L.reduce((s, a) => s + (ACH.got[a.id] ? a.pay : 0), 0);
-  $('achSum').innerHTML = '<span>Zdobyte <b>' + n + ' / ' + ACH_L.length + '</b></span><span>nagrody: <b>' + zl(sum) + '</b></span>';
-  const f = v => v >= 10 || Number.isInteger(v) ? String(Math.floor(v)) : f1(v);
+  let n = 0, sum = 0;
+  for (const a of ACH_L) { const l = ACH.lv[a.id] || 0; if (!l) continue; if (a.t) { n += l; for (let i = 1; i <= l; i++) sum += a.pay[i - 1]; } else { n++; sum += a.pay; } }
+  $('achSum').innerHTML = '<span>Zdobyte <b>' + n + ' / ' + ACH_MAX + '</b></span><span>nagrody: <b>' + zl(sum) + '</b></span>';
+  const f = v => v >= 10 || Number.isInteger(v) ? achN(v) : f1(v);
   $('achList').innerHTML = ACH_L.map(a => {
-    const got = !!ACH.got[a.id];
-    if (a.hid && !got) return '<div class="ach lk"><i>' + svgI('lock') + '</i><div><b class="an">???</b><span class="ad">Osiągnięcie ukryte</span></div><span class="ar">?</span></div>';
-    let pr = '';
-    if (!got && a.goal) { const v = clamp(a.prog(), 0, a.goal); pr = ' · ' + f(v) + ' / ' + a.goal + (a.unit ? ' ' + a.unit : '') + '<span class="ap"><b style="width:' + Math.round(v / a.goal * 100) + '%"></b></span>'; }
-    return '<div class="ach' + (got ? ' ok' : '') + '"><i>' + svgI('trophy') + '</i><div><b class="an">' + a.n + '</b><span class="ad">' + a.d + pr + '</span></div><span class="ar">+' + zl(a.pay) + (got ? ' ✓' : '') + '</span></div>';
+    const l = ACH.lv[a.id] || 0, done = l >= (a.t ? 3 : 1) && l > 0, cls = l ? ' ok l' + (a.t ? l : 3) : '';
+    if (a.hid && !l) return '<div class="ach lk"><i>' + svgI('lock') + '</i><div><b class="an">???</b><span class="ad">Osiągnięcie ukryte</span></div><span class="ar">?</span></div>';
+    let pr = '', tg = '';
+    const nl = done ? 3 : (a.t ? l + 1 : 3), ds = achDesc(a, nl);
+    if (a.t) {
+      tg = '<span class="at">' + [1, 2, 3].map(i => '<em class="' + (i <= l ? 'on t' + i : '') + '">' + ACH_LVN[i] + (i <= l ? ' ✓' : '') + '</em>').join('') + '</span>';
+      if (!done) { const g = a.t[l], v = clamp(a.prog(), 0, g); pr = ' · ' + f(v) + ' / ' + achN(g) + (a.unit ? ' ' + a.unit : '') + '<span class="ap"><b style="width:' + Math.round(v / g * 100) + '%"></b></span>'; }
+    }
+    const pay = done ? (a.t ? a.pay.reduce((s, x) => s + x, 0) : a.pay) : achPay(a, nl);
+    return '<div class="ach' + cls + '"><i>' + svgI('trophy') + '</i><div><b class="an">' + achName(a, nl) + '</b>' + tg + '<span class="ad">' + ds + pr + '</span></div><span class="ar' + (done ? ' dn' : '') + '">+' + zl(pay) + (done ? ' ✓' : '') + '</span></div>';
   }).join('');
 }
 $('aClose').addEventListener('click', () => openMap(false));
