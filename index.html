@@ -214,7 +214,7 @@ body.touch #spd{font-size:40px}
       <div class="seg"><button id="gpsColor" class="on">Kolorowa</button><button id="gpsDark">Przezroczysta – tylko drogi</button></div>
       <label>Widok</label>
       <div class="seg"><button id="vEyes">Z oczu</button><button id="vBack">Zza motocykla</button></div>
-      <label class="chk"><input type="checkbox" id="afcChk"> Na postoju patrz na ekran motocykla (autofocus, widok z oczu)</label></div>
+      <label class="chk"><input type="checkbox" id="afcChk"> Na postoju patrz na ekran motocykla (widok z oczu; na jezdni dopiero po zgaszeniu silnika)</label></div>
       <div class="grp"><label>Powiadomienia na ekranie motocykla</label>
       <label class="mgrow">Zwykłe <input type="range" id="noteN" min="1" max="20" step="1"> <b id="noteNV"></b></label>
       <label class="mgrow">Ważne (czerwone) <input type="range" id="noteR" min="1" max="20" step="1"> <b id="noteRV"></b></label>
@@ -355,15 +355,17 @@ body.touch #touch{display:block}
 #knob{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none}
 #pedals{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:14px;align-items:flex-end}
 .pcol{display:flex;flex-direction:column;gap:10px;align-items:center}
-.full{width:80px;height:50px;border-radius:14px;border:2px solid rgba(255,255,255,.35);font-size:18px;font-weight:800;touch-action:none;transition:transform .08s,filter .08s}
-.full.brake{background:rgba(227,65,42,.78)}.full.gas{background:rgba(43,157,85,.82)}
+.slider.brake{height:calc(min(240px,100vh - 90px) - 80px)}
+.slider::after{content:"";position:absolute;left:8px;right:8px;top:26px;border-top:2px dashed rgba(255,255,255,.5);pointer-events:none}.slider em{position:absolute;left:0;right:0;top:4px;text-align:center;font:700 15px/1.2 inherit;font-style:normal;pointer-events:none;z-index:1}
+.full{width:80px;height:70px;border-radius:16px;border:2px solid rgba(255,255,255,.35);font-size:20px;font-weight:800;touch-action:none;transition:transform .08s,filter .08s}
+.full.rear{background:rgba(184,90,10,.88);border-color:rgba(255,217,168,.8)}
 .full.on{transform:scale(.94);filter:brightness(1.3)}
-.slider{position:relative;width:80px;height:min(180px,calc(100vh - 150px));border-radius:18px;overflow:hidden;touch-action:none}
+.slider{position:relative;width:80px;height:min(240px,calc(100vh - 90px));border-radius:18px;overflow:hidden;touch-action:none}
 .slider .fill{position:absolute;left:0;right:0;bottom:0;height:0;pointer-events:none}
 .slider.brake .fill{background:rgba(227,65,42,.85)}
-body.absOn .slider.brake,body.absOn .full.brake{box-shadow:0 0 0 3px #f5c542}.slider.gas .fill{background:rgba(43,157,85,.88)}
+body.absOn .slider.brake{box-shadow:0 0 0 3px #f5c542}.slider.gas .fill{background:rgba(43,157,85,.88)}
 .slider span,.slider b{position:absolute;left:0;right:0;text-align:center;pointer-events:none}
-.slider span{top:8px;font-size:16px;font-weight:700}.slider b{bottom:6px;font-size:20px;font-variant-numeric:tabular-nums}
+.slider span{top:32px;font-size:16px;font-weight:700}.slider b{bottom:6px;font-size:20px;font-variant-numeric:tabular-nums}
 </style>
 <!-- ===== HTML STEROWANIE DOTYKOWE ===== -->
 <div id="touch">
@@ -371,8 +373,8 @@ body.absOn .slider.brake,body.absOn .full.brake{box-shadow:0 0 0 3px #f5c542}.sl
   <div id="blk"><button class="glass" data-b="-1" aria-label="Kierunkowskaz w lewo"><svg viewBox="0 0 24 24"><path d="M3 12l9-7v14z" fill="currentColor"/></svg></button><button class="glass hz" data-b="0" aria-label="Światła awaryjne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 3.5L21.5 20h-19z"/><path d="M12 9.5L16 17H8z"/></svg></button><button class="glass" data-b="1" aria-label="Kierunkowskaz w prawo"><svg viewBox="0 0 24 24"><path d="M21 12l-9-7v14z" fill="currentColor"/></svg></button></div>
   <div id="tiltInd" class="glass" aria-hidden="true"><i id="tiltKnob"></i></div>
   <div id="pedals">
-    <div class="pcol bc"><button class="full brake" data-k="brake">Max</button><div class="slider brake glass" data-k="brake"><div class="fill"></div><span>Hamulec</span><b>0%</b></div></div>
-    <div class="pcol"><button class="full gas" data-k="gas">Max</button><div class="slider gas glass" data-k="gas"><div class="fill"></div><span>Gaz</span><b>0%</b></div></div>
+    <div class="pcol bc"><div class="slider brake glass" data-k="brake"><div class="fill"></div><em>100</em><span>Hamulec</span><b>0%</b></div><button class="full rear" data-k="rear" aria-label="Tylny hamulec">Tył</button></div>
+    <div class="pcol"><div class="slider gas glass" data-k="gas"><div class="fill"></div><em>100</em><span>Gaz</span><b>0%</b></div></div>
   </div>
 </div>
 
@@ -560,11 +562,11 @@ body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #na
     </div>
     <div id="infoCtl" hidden>
       <h2 class="ih">Klawiatura i mysz</h2>
-      <p>W / ↑ – gaz, S / ↓ – hamulec (na postoju przytrzymaj – cofanie, wolno jak pchanie nogami), spacja – pełny hamulec<br>Przy zgaszonym silniku W / ↑ pcha motocykl (np. z pustym bakiem do stacji)<br>Shift – szybka jazda (bez Shift maks. 90 km/h; tryb w Ustawieniach)<br>A / D / ← / → – skręt, Z / X – kierunkowskazy<br>E (przytrzymaj) – rozrusznik, K – wyłącznik STOP, T – tankowanie (przy zgaszonym silniku)<br>L – światła wł./wył., B – drogowe / mijania, Q (przytrzymaj) – mignięcie drogowymi (PASS)<br>C – światła awaryjne, H – klakson, V – widok, Home – reset kamery<br>1–9 – przyciski na ekranie motocykla na postoju (tankowanie: przytrzymaj)<br>M – mapa, J – zlecenia, P – ustawienia, <span class="adm-only">R – na drogę (narzędzia administracyjne), </span>F – pełny ekran, Esc – zamknij<br>Mysz: przeciągnij – rozglądanie, kółko – zoom<br>Duża mapa: kliknij stację lub drogę – zaznaczysz, kliknij ją drugi raz – prowadzi GPS; W A S D / strzałki – przesuwanie (krzyżyk), Enter – zaznacz / prowadź, N – najbliższa stacja, H – moja pozycja, + / − – zoom, Backspace – wyczyść trasę, Esc – odznacz / zamknij</p>
+      <p>W / ↑ – gaz, S / ↓ – hamulec (na postoju przytrzymaj – cofanie, wolno jak pchanie nogami), spacja – pełny hamulec, G (przytrzymaj) – tylny hamulec: ciaśniejszy zakręt z lekkim uślizgiem<br>Przy zgaszonym silniku W / ↑ pcha motocykl (np. z pustym bakiem do stacji)<br>Shift – szybka jazda (bez Shift maks. 90 km/h; tryb w Ustawieniach)<br>A / D / ← / → – skręt, Z / X – kierunkowskazy<br>E (przytrzymaj) – rozrusznik, K – wyłącznik STOP, T – tankowanie (przy zgaszonym silniku)<br>L – światła wł./wył., B – drogowe / mijania, Q (przytrzymaj) – mignięcie drogowymi (PASS)<br>C – światła awaryjne, H – klakson, V – widok, Home – reset kamery<br>1–9 – przyciski na ekranie motocykla na postoju (tankowanie: przytrzymaj)<br>M – mapa, J – zlecenia, P – ustawienia, <span class="adm-only">R – na drogę (narzędzia administracyjne), </span>F – pełny ekran, Esc – zamknij<br>Mysz: przeciągnij – rozglądanie, kółko – zoom<br>Duża mapa: kliknij stację lub drogę – zaznaczysz, kliknij ją drugi raz – prowadzi GPS; W A S D / strzałki – przesuwanie (krzyżyk), Enter – zaznacz / prowadź, N – najbliższa stacja, H – moja pozycja, + / − – zoom, Backspace – wyczyść trasę, Esc – odznacz / zamknij</p>
       <h2 class="ih">Pad (Xbox)</h2>
-      <p>RT – gaz, LT – hamulec, lewa gałka – skręt, prawa gałka – rozglądanie<br>Y – zapłon: kliknij – ON / OFF, przytrzymaj przy ON – rozrusznik (przy OFF nic), przytrzymaj przy pracującym silniku – OFF<br>X – kliknij: światła wł./wył. (z drogowych – mijania), przytrzymaj: mijania → drogowe, drogowe → wył.<br>Krzyżak ▲ – mignięcie drogowymi (PASS), ▼ – awaryjne, ◀ ▶ – kierunkowskazy, LB – klakson<br>View – mapa, Menu – zlecenia, A – przyciski na postoju (tankowanie: przytrzymaj A)<br>RS – widok, LS – reset kamery, RB – szybka jazda (gdy włączona opcja)<br>W menu: krzyżak – wybór, A – naciśnij, B – wróć, LB / RB – zakładki<br>Duża mapa: gałki – przesuwanie (krzyżyk przyciąga się do stacji i celów), A – zaznacz, A drugi raz – prowadź, Y – najbliższa stacja, X – moja pozycja, ◀ ▶ – następny obiekt, ▼ – wyczyść trasę, LT / RT – zoom, B – odznacz / zamknij<br>Pola z wartością (suwak, lista, liczba): A – edycja (zielona ramka), ◀ ▶ – zmiana, A albo B – koniec edycji</p>
+      <p>RT – gaz, LT – hamulec, B (przytrzymaj) – tylny hamulec: ciaśniejszy zakręt z lekkim uślizgiem, lewa gałka – skręt, prawa gałka – rozglądanie<br>Y – zapłon: kliknij – ON / OFF, przytrzymaj przy ON – rozrusznik (przy OFF nic), przytrzymaj przy pracującym silniku – OFF<br>X – kliknij: światła wł./wył. (z drogowych – mijania), przytrzymaj: mijania → drogowe, drogowe → wył.<br>Krzyżak ▲ – mignięcie drogowymi (PASS), ▼ – awaryjne, ◀ ▶ – kierunkowskazy, LB – klakson<br>View – mapa, Menu – zlecenia, A – przyciski na postoju (tankowanie: przytrzymaj A)<br>RS – widok, LS – reset kamery, RB – szybka jazda (gdy włączona opcja)<br>W menu: krzyżak – wybór, A – naciśnij, B – wróć, LB / RB – zakładki<br>Duża mapa: gałki – przesuwanie (krzyżyk przyciąga się do stacji i celów), A – zaznacz, A drugi raz – prowadź, Y – najbliższa stacja, X – moja pozycja, ◀ ▶ – następny obiekt, ▼ – wyczyść trasę, LT / RT – zoom, B – odznacz / zamknij<br>Pola z wartością (suwak, lista, liczba): A – edycja (zielona ramka), ◀ ▶ – zmiana, A albo B – koniec edycji</p>
       <h2 class="ih">Telefon (poziomo)</h2>
-      <p>Lewy kciuk – pad skrętu, prawy – suwaki Gaz i Hamulec (Max – 100%)<br>Przeciągnij po ekranie – rozglądanie<br>Ustawienia – sterowanie przechylaniem telefonu (hamulec przechodzi na lewo)<br>Dotknij mapy na ekranie motocykla – pełna mapa i trasa (dotknij stacji lub drogi – zaznaczysz, drugi raz – prowadzi GPS), etykiety zlecenia – Zlecenia<br>Na postoju pod mapą / przyciskami rząd skrótów: duża mapa, zlecenia, ustawienia (w jeździe chowa się w dół); przycisk ze strzałką z kwadratu – powrót z przycisków do mapy<br>Widok z oczu: manetki na kierownicy – lewa: PASS, drogowe / mijania, kierunkowskazy, awaryjne, klakson; prawa: wyłącznik STOP, światła wł./wył., rozrusznik (przytrzymaj)<br>Widok zza (prawy górny róg): zapłon – jak Y na padzie (dotknij: ON / OFF, przytrzymaj: rozrusznik albo wyłączenie pracującego silnika); światła – jak X (dotknij: wł./wył., przytrzymaj przy mijania: drogowe); PASS – mignięcie drogowymi; klakson<br>Nad padem skrętu (przy przechylaniu – obok hamulca): ◀ ⚠ ▶ – kierunkowskazy i awaryjne<br>Na stacji i po zatrzymaniu przyciski pojawiają się na ekranie motocykla zamiast mapy</p>
+      <p>Lewy kciuk – pad skrętu, prawy – suwaki Gaz i Hamulec (góra nad kreską – 100%), „Tył” (przytrzymaj) – tylny hamulec: ciaśniejszy zakręt z lekkim uślizgiem<br>Przeciągnij po ekranie – rozglądanie<br>Ustawienia – sterowanie przechylaniem telefonu (hamulec przechodzi na lewo)<br>Dotknij mapy na ekranie motocykla – pełna mapa i trasa (dotknij stacji lub drogi – zaznaczysz, drugi raz – prowadzi GPS), etykiety zlecenia – Zlecenia<br>Na postoju pod mapą / przyciskami rząd skrótów: duża mapa, zlecenia, ustawienia (w jeździe chowa się w dół); przycisk ze strzałką z kwadratu – powrót z przycisków do mapy<br>Widok z oczu: manetki na kierownicy – lewa: PASS, drogowe / mijania, kierunkowskazy, awaryjne, klakson; prawa: wyłącznik STOP, światła wł./wył., rozrusznik (przytrzymaj)<br>Widok zza (prawy górny róg): zapłon – jak Y na padzie (dotknij: ON / OFF, przytrzymaj: rozrusznik albo wyłączenie pracującego silnika); światła – jak X (dotknij: wł./wył., przytrzymaj przy mijania: drogowe); PASS – mignięcie drogowymi; klakson<br>Nad padem skrętu (przy przechylaniu – obok hamulca): ◀ ⚠ ▶ – kierunkowskazy i awaryjne<br>Na stacji i po zatrzymaniu przyciski pojawiają się na ekranie motocykla zamiast mapy</p>
       <h2 class="ih">VR (Quest)</h2>
       <p id="vrHelp" class="vrh">Quest 3: przytrzymaj grip prawego kontrolera – to chwyt manetki; obróć nadgarstek do siebie – gaz (albo prawa gałka w przód). Prawy spust – hamulec, lewy spust – tylny hamulec, lewa gałka – skręt. A – światła, B – przechył kamery z motocyklem, X – na drogę / jedź jeszcze raz, Y – wyłącznik STOP (przytrzymaj – rozrusznik), lewy grip – tankowanie przy dystrybutorze. Głowa: rozglądasz się naturalnie; przytrzymaj przycisk Meta, żeby wycentrować widok.</p>
     </div>
@@ -1126,6 +1128,7 @@ const CFG_UI = [
   ['startMoney', 'Pieniądze na start', 'zł', 0, 1000000, 50],
   ['startFuel', 'Paliwo na start', '% baku', 0, 100, 10],
   ['abs', 'Motocykl z ABS', '1 = tak, 0 = nie', 0, 1, 1],
+  ['brake', 'Siła hamulców', '× (1 = jak do v84)', .3, 3, .05],
   ['traffic', 'Ruch drogowy', '1 = tak, 0 = brak', 0, 1, 1],
   ['fatMin', 'Pełne zmęczenie po', 'min jazdy', 1, 1440, 5],
   ['sleepH', 'Pełny sen', 'h gry', .1, 24, .5],
@@ -1133,7 +1136,7 @@ const CFG_UI = [
   ['coffee', 'Kawa', 'zł', 0, 10000, 1],
   ['motel', 'Motel (noc)', 'zł', 0, 100000, 5]
 ];
-const CFG_DEF = { v: 1, dayMin: 30, seasonDays: 7, fuel: 8, wear: .4, hit: .5, revWear: .5, income: 0, jobRate: 8, trialRate: 10, jobFee: 20, jobMax: 3, fuelPrice: 6.39, parts: 1, hospital: 100, startMoney: 500, startFuel: 100, abs: 1, traffic: 1, fatMin: 90, sleepH: 6, napMin: 5, coffee: 8, motel: 60 };
+const CFG_DEF = { v: 1, dayMin: 30, seasonDays: 7, fuel: 8, wear: .4, hit: .5, revWear: .5, income: 0, jobRate: 8, trialRate: 10, jobFee: 20, jobMax: 3, fuelPrice: 6.39, parts: 1, hospital: 100, startMoney: 500, startFuel: 100, abs: 1, brake: 1.25, traffic: 1, fatMin: 90, sleepH: 6, napMin: 5, coffee: 8, motel: 60 };
 const CFG = { ...CFG_DEF };
 function cfgClean(o) { const r = {}; if (o && typeof o === 'object') for (const [k, , , lo, hi] of CFG_UI) { const v = +o[k]; if (o[k] !== undefined && o[k] !== null && o[k] !== '' && isFinite(v)) r[k] = Math.min(hi, Math.max(lo, v)); } return r; }
 try { Object.assign(CFG, cfgClean(JSON.parse(localStorage.getItem('mg_cfg') || '{}'))); } catch (_) {}
@@ -1179,7 +1182,7 @@ function collideDamage(imp) {
   const d0 = dmgSnap(), b = imp * 1.8 * CFG.hit, r = Math.random; achBump();
   hurt('body', b * (.8 + r() * .6)); hurt('lights', b * r() * 1.2); hurt('frame', b * .35 * r()); hurt('susp', b * .5 * r()); hurt('tires', b * .15 * r()); hurt('brakes', b * .2 * r()); hurt('abs', b * .15 * r());
   if (imp > 8) hurt('engine', (imp - 8) * 2 * r() * CFG.hit);
-  glog('ZDERZENIE', 'siła ' + Math.round(imp * 3.6) + ' km/h (przy ' + Math.round(Math.abs(st.v) * 3.6) + ' km/h) · ' + dmgDiff(d0));
+  glog('ZDERZENIE', 'siła ' + Math.round(imp * 3.6) + ' km/h (przy ' + Math.round(Math.abs(st.v) * 3.6) + ' km/h)' + (REAR.on ? ' · tylny hamulec wciśnięty' : '') + ' · ' + dmgDiff(d0));
   if (imp <= 14) { const top = PARTS.map(p => [p, d0[p.id] - DMG[p.id]]).filter(q => q[1] >= .5).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p, d]) => PAB[p.id] + ' −' + Math.round(d) + '%'); LOG.lastN = 'Zderzenie'; LOG.lastNT = performance.now(); note('💥 Zderzenie!' + (top.length ? ' ' + top.join(', ') : ''), 3000); setTimeout(() => say('bump'), 1800); try { navigator.vibrate && navigator.vibrate([90, 50, 160]); } catch (_) {} }
   cargoHit(imp * 5);
 }
@@ -1716,15 +1719,16 @@ function crash(reason, fall = true) {
   st.fallSide = fall ? (Math.sign(st.lean) || -Math.sign(st.slip) || 1) : 0; st.fell = fall;
   if (fall) jobsLost();
   if (fall) { const b = (6 + Math.abs(st.v) * 1.3) * CFG.hit, r = Math.random; hurt('body', b * (1.2 + r())); hurt('lights', b * (.4 + r())); hurt('frame', b * .35 * r()); hurt('susp', b * .5 * r()); hurt('brakes', b * .25 * r()); hurt('tires', b * .2 * r()); hurt('abs', b * .3 * r()); }
-  glog(fall ? 'UPADEK' : 'KONIEC JAZDY', st.reason + ' · prędkość ' + Math.round(v0 * 3.6) + ' km/h' + (fall ? ' · ' + dmgDiff(d0) : '') + ' · stan: ' + partsLine()); logSave();
+  glog(fall ? 'UPADEK' : 'KONIEC JAZDY', st.reason + ' · prędkość ' + Math.round(v0 * 3.6) + ' km/h' + (REAR.on ? ' · tylny hamulec wciśnięty' : '') + (fall ? ' · ' + dmgDiff(d0) : '') + ' · stan: ' + partsLine()); logSave();
   if (navigator.vibrate) try { navigator.vibrate([120, 60, 200]); } catch (_) {}
 }
 const ground = () => {
   const fx = Math.sin(st.yaw) * .7, fz = Math.cos(st.yaw) * .7, gF = H(st.x + fx, st.z + fz), gR = H(st.x - fx, st.z - fz);
   return { g: (gF + gR) / 2, slope: Math.atan2(gF - gR, 1.4) };
 };
+const REAR_P = { dec: 4, yaw: 1.15, turn: .22, max: .3 }; /* v85: tylny hamulec – opóźnienie [m/s²], prędkość uślizgu [rad/s], dodatkowe skręcanie toru (część zwykłego), granica uślizgu [rad] (upadek od .62) */
 const PUSH = { fwd: 1, back: -.55, f: 1.6 }; /* v72: pchanie motocykla – prędkość do przodu / do tyłu [m/s], siła [m/s²] (pod stromą górkę nie da rady) */
-function step(dt, thr, brk, steerIn) {
+function step(dt, thr, brk, steerIn, rb = 0) {
   const G = ground();
   const P = roadAt(st.x, st.z); st.road = P; const pad = stationPad(st.x, st.z); st.pad = pad; st.off = !P.on && !pad;
   let v = st.v;
@@ -1747,7 +1751,7 @@ function step(dt, thr, brk, steerIn) {
     /* v72: pchanie – przy zgaszonym silniku gaz pcha do przodu (~3,6 km/h), wsteczny zawsze jak pchanie nogami (~2 km/h; trzyma też przed staczaniem się) */
     if (!st.engine && thr > .02 && v > -.3 && v < PUSH.fwd) eng = Math.min(PUSH.f, (PUSH.fwd - v) * 3) * Math.min(1, thr * 2);
     if (reverse) eng = clamp((PUSH.back - v) * 3, -PUSH.f, PUSH.f);
-    if (!reverse) brD = brk * 12 * eff(DMG.brakes, .3, 50);
+    if (!reverse) brD = brk * 12 * eff(DMG.brakes, .3, 50); /* v85: brD w skali v84 (udział w kole tarcia); faktyczne opóźnienie = brD × CFG.brake */
     if (v < -.05 && thr > .001) brD += thr * 10; // gaz przy cofaniu najpierw zatrzymuje motocykl, potem rusza do przodu
     if (eng > 0 && st.engine) eng *= eff(DMG.engine, .35) * eff(DMG.drive, .5);
     /* v78: ogranicznik – tryb awaryjny (50 km/h) albo motorynka w misji ratunkowej (45 km/h) */
@@ -1770,20 +1774,24 @@ function step(dt, thr, brk, steerIn) {
   st.absT = absA ? .25 : Math.max(0, (st.absT || 0) - dt);
   const lonR = Math.abs(eng) + brD, tot = Math.hypot(latR, lonR);
   const sc = tot > cap ? cap / tot : 1, over = st.air ? 0 : Math.max(0, tot / cap - 1); st.over = over;
+  /* v85: tylny hamulec – słabsze zwalnianie na prostej, w przechyle kontrolowany uślizg tyłu i ciaśniejszy zakręt; nie wchodzi do koła tarcia (samo trzymanie nie przewraca) */
+  const rbk = st.air || reverse || MIS.on ? 0 : rb * eff(DMG.brakes, .3, 50), rbD = rbk * REAR_P.dec * (1 - .4 * Math.min(1, Math.abs(st.lean) / .78)) * Math.min(1, mu / 1.05) * CFG.brake;
+  const rbT = rbk * sstep(4, 9, v) * clamp(st.lean / .78, -1, 1);
   const pkw = 250 * Math.max(0, eng * sc) * Math.max(0, v) / 1000;
   st.lph = st.engine ? .35 + thr * 1.2 + .49 * pkw : 0;
   const fUsed = st.engine && !MIS.on ? st.lph / 3600 * dt * FUEL.scale : 0;
   if (st.engine) { st.fuel -= fUsed; if (st.fuel <= 0) { st.fuel = 0; st.engine = false; st.dry = true; note('Silnik zgasł – skończyło się paliwo! Dopchaj motocykl do stacji albo wezwij pomoc drogową.', 8000); } }
   if (!st.air) { let drive = eng * sc; if (thr > .02 || brk > .02 || sp > 1) drive -= 9.81 * Math.sin(G.slope); v += drive * dt; }
   const rel = v - wAlong; if (sp > .4 || thr > .02) v -= .0012 * rel * Math.abs(rel) * dt;
-  const fric = st.air ? 0 : (st.off ? 1.4 : .15) + (v > 0 && st.engine ? .6 * (1 - thr) : 0) + (!st.engine && sp < 1.5 && thr < .02 && !reverse ? .6 : 0) /* v72: po puszczeniu pchania motocykl szybko staje */ + (v < 0 && !reverse ? 2.5 : 0) + brD * sc;
+  const fric = st.air ? 0 : (st.off ? 1.4 : .15) + (v > 0 && st.engine ? .6 * (1 - thr) : 0) + (!st.engine && sp < 1.5 && thr < .02 && !reverse ? .6 : 0) /* v72: po puszczeniu pchania motocykl szybko staje */ + (v < 0 && !reverse ? 2.5 : 0) + brD * sc * CFG.brake + rbD;
   const dv = fric * dt; v = Math.abs(v) <= dv ? 0 : v - Math.sign(v) * dv; st.v = v;
   st.yaw -= om * dt; st.velYaw -= om * sc * dt;
+  if (rbT) { const left = 1 - clamp(-st.slip * Math.sign(rbT) / REAR_P.max, 0, 1), e = Math.abs(om) * REAR_P.turn * rbT * dt; st.yaw -= rbT * REAR_P.yaw * left * dt + e; st.velYaw -= e; }
   if (over > 0 && Math.abs(st.slip) < .03) st.slipDir = Math.sign(st.steer) || (Math.random() < .5 ? -1 : 1);
   if (over > 0 && sp > 3) { const ov = Math.min(over, 1); st.yaw += (st.slipDir * ov * ((brD + .2 * Math.abs(eng)) / tot) * 1.3 + (Math.random() - .5) * ov * .6) * dt; }
   if (sp < 2.5) st.velYaw = st.yaw;
   const spare = Math.max(0, 1 - tot / cap);
-  st.velYaw += wrapA(st.yaw - st.velYaw) * Math.min(1, dt * (.7 + spare * 4.5));
+  st.velYaw += wrapA(st.yaw - st.velYaw) * Math.min(1, dt * (.7 + spare * 4.5 + (rb < .05 && st.rbS > 0 ? 3 : 0))); st.rbS = rb > .05 ? .6 : Math.max(0, (st.rbS || 0) - dt); /* po puszczeniu tylnego hamulca przyczepność szybko wraca */
   st.slip = wrapA(st.yaw - st.velYaw);
   if (Math.abs(st.slip) > .62 && sp > 4) { crash('Poślizg i upadek z motocykla.'); return; }
   const wk = st.air ? 1 : sstep(.5, 6, sp); // na postoju kierowca trzyma motocykl – wiatr nie spycha
@@ -1821,6 +1829,7 @@ function step(dt, thr, brk, steerIn) {
     hurt('tires', st.over * sp * dt * .002 * CFG.wear); hurt('brakes', brD * sp * dt * .0006 * CFG.wear);
     /* v78: część do jazdy nie spada poniżej PMIN – zamiast unieruchomienia tryb awaryjny (limpTick) */ }
   st.odo += sp * dt; if (fUsed > 0 && sp > 3 && !st.air) { const inst = fUsed / (sp * dt), w = Math.min(1, sp * dt / RNG.win); st.lpm = (st.lpm || rngDef()) + (inst - (st.lpm || rngDef())) * w; } st.wr += v / .34 * dt; st.driveT += dt; st.maxV = Math.max(st.maxV, sp);
+  if (rbk && sp > 1) hurt('brakes', rbk * 2 * sp * dt * .0006 * CFG.wear);
   st.pump = null;
   if (pad) { const [lx, lz] = toLocal(pad.s, st.x, st.z); for (const q of PUMPS) if (Math.abs(lx - q[0]) < 1.3 && Math.abs(lz - q[1]) < 2.2) { st.pump = q; break; } }
   if (st.pump && !st.engine && st.tankHold && sp < .5 && st.fuel < FUEL.cap) { const a = Math.min(FUEL.rate * dt, FUEL.cap - st.fuel, WALLET.money / FUEL.price); if (a > 1e-4) { st.fuel += a; st.added += a; ACH.c.fuel += a; st.dry = false; WALLET.money -= a * FUEL.price; } else if (!st.broke) { st.broke = true; note('Brak pieniędzy na paliwo.'); } }
@@ -2067,6 +2076,17 @@ const triM = (() => { const sh = new THREE.Shape(); sh.moveTo(-.36, 0); sh.lineT
   const g = new THREE.ShapeGeometry(sh); g.translate(0, .06, 0);
   const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xff2a14, side: THREE.DoubleSide, toneMapped: false }), 16); m.frustumCulled = false; m.count = 0; scene.add(m); return m; })();
 const shLat = (I, dir) => -dir * ((I.n + I.ex) * LW + .6 + I.sh * .5);
+/* v85: skręcające auto patrzy ~10 m przed siebie po łuku i zatrzymuje się przed graczem; zwraca dopuszczalną prędkość */
+function turnSee(a) {
+  const T = a.turn, d = VT[a.t], w = d.W / 2 + .9; if (st.air || Math.hypot(st.x - T.p1[0], st.z - T.p1[1]) > 45) return 99;
+  for (let q = d.L / 4; q <= d.L / 2 + 10; q += .6) {
+    const t = T.t + q / T.len, u = 1 - t; let x, z;
+    if (t <= 1) { x = u * u * T.p0[0] + 2 * u * t * T.p1[0] + t * t * T.p2[0]; z = u * u * T.p0[1] + 2 * u * t * T.p1[1] + t * t * T.p2[1]; }
+    else { const ex = T.p2[0] - T.p1[0], ez = T.p2[1] - T.p1[1], l = Math.hypot(ex, ez) || 1, o = (t - 1) * T.len; x = T.p2[0] + ex / l * o; z = T.p2[1] + ez / l * o; }
+    if (Math.hypot(x - st.x, z - st.z) < w) { const g = q - d.L / 2 - 1.2; return g < .15 ? 0 : Math.sqrt(10 * g); }
+  }
+  return 99;
+}
 let madT = 40;
 function updateTraffic(dt) {
   hitCool -= dt;
@@ -2078,19 +2098,21 @@ function updateTraffic(dt) {
   for (let i = vehicles.length - 1; i >= 0; i--) { const a = vehicles[i]; if (CFG.traffic < .5 || MIS.on || !act.has(a.rt + ':' + a.ri) || Math.abs(a.s - (a.rt ? px : pz)) > 720) { used[a.t]--; vehicles.splice(i, 1); } }
   const groups = new Map(), gk = (rt, ri, dir, lane) => rt + ':' + ri + ':' + dir + ':' + lane;
   for (const a of vehicles) if (a.turn) {
-    const T = a.turn; a.v = Math.min(Math.max(a.v, 3) + 1.5 * dt, 8.5); T.t += a.v * dt / T.len; a.acc = 0; a.blinkT -= dt; a.haz -= dt;
+    const T = a.turn, lim = a.stun > 0 ? 0 : turnSee(a); a.stun -= dt; a.v = lim < 8.5 ? Math.max(Math.min(lim, a.v + 1.5 * dt), a.v - 9 * dt, 0) : Math.min(Math.max(a.v, 3) + 1.5 * dt, 8.5); T.t += a.v * dt / T.len; a.acc = 0; a.blinkT -= dt; a.haz -= dt;
     if (T.t >= 1) { Object.assign(a, { rt: T.rt2, ri: T.ri2, dir: T.dir2, lane: T.lane2, s: T.s2, latCur: T.lat2, turn: null, turnDir: 0, blinkT: 0 }); }
   }
   for (const a of vehicles) { if (a.turn || a.park) continue; const key = gk(a.rt, a.ri, a.dir, a.mad ? 'M' : a.lane); let g = groups.get(key); if (!g) groups.set(key, g = []); g.push(a); }
   for (const g of groups.values()) g.sort((p, q) => (p.s - q.s) * p.dir);
   const PR = st.road || roadAt(px, pz), pvx = Math.sin(st.velYaw) * st.v, pvz = Math.cos(st.velYaw) * st.v;
   const occ = new Set();
+  /* v85: gracz względem obu dróg – prędkość w poprzek (rate) i wzdłuż (lon) */
+  const PU = [PR.a, PR.b].map((I, t) => { const dd = t ? dCZ(I.i, px) : dSX(I.i, pz), kf = Math.sqrt(1 + dd * dd); return t ? { rate: (pvz - dd * pvx) / kf, lon: (pvx + dd * pvz) / kf } : { rate: (pvx - dd * pvz) / kf, lon: (pvz + dd * pvx) / kf }; });
   for (const a of vehicles) { if (a.turn) { occ.add(a.planKey); continue; } if (a.rt === 1) { const c = cw(crossing(Math.round(a.s / SPX), a.ri)); if (Math.abs(a.s - c.x) < c.shw + 3) occ.add(c.k + ':' + c.j); } }
   const safeIn = (a, lane, kf) => {
     const g = groups.get(gk(a.rt, a.ri, a.dir, lane)) || [];
     for (const b of g) { const ds = (b.s - a.s) * a.dir * kf; if ((ds >= 0 && ds < 10 + a.v * .8) || (ds < 0 && -ds < 10 + b.v * 1.2)) return false; }
     const I = a.rt ? PR.b : PR.a;
-    if (I.i === a.ri && Math.abs(I.lat - lanePos(a.rt, a.dir, lane)) < 2.2 && Math.abs((a.rt ? px : pz) - a.s) * kf < 25) return false;
+    if (I.i === a.ri && Math.abs(I.lat - lanePos(a.rt, a.dir, lane)) < 2.2) { const ds = ((a.rt ? px : pz) - a.s) * a.dir * kf; if (Math.abs(ds) < 25 || (ds < 0 && -ds < 10 + PU[a.rt].lon * a.dir * 1.5)) return false; } /* v85: także gracz nadjeżdżający z tyłu */
     return true;
   };
   for (const g of groups.values()) for (let i = 0; i < g.length; i++) {
@@ -2104,15 +2126,29 @@ function updateTraffic(dt) {
     }
     const cc = a.rt ? cw(crossing(Math.round(a.s / SPX), a.ri)) : cw(crossing(a.ri, Math.round(a.s / SPZ))), ckey = cc.k + ':' + cc.j, dcc = ((a.rt ? cc.x : cc.z) - a.s) * a.dir;
     if (!a.mad && dcc > 40 && dcc < 170 && a.planKey !== ckey) { a.planKey = ckey; const r = Math.random(); a.turnDir = a.t === 1 ? (r < .12 ? 1 : 0) : (r < .2 ? 1 : r < .36 ? -1 : 0); if (a.turnDir) { a.blink = a.turnDir; a.blinkT = 16; } }
-    if (a.turnDir && a.planKey === ckey && dcc > 0) { if (dcc < 90) v0 = Math.min(v0, 6 + dcc * .15); if (dcc <= (a.rt ? cc.shw : cc.chw) + 3) { startTurn(a, cc); continue; } }
+    let hold = 1e9;
+    if (a.turnDir && a.planKey === ckey && dcc > 0) { if (dcc < 90) v0 = Math.min(v0, 6 + dcc * .15); 
+      const dT = dcc - ((a.rt ? cc.shw : cc.chw) + 3);
+      /* v85: skręcający w lewo ustępuje nadjeżdżającemu graczowi */
+      if (a.turnDir < 0 && dT < 40 && (a.rt ? PR.b : PR.a).i === a.ri) { const vo = -PU[a.rt].lon * a.dir, dp = ((a.rt ? px - cc.x : pz - cc.z)) * a.dir; if (vo > 2 && dp > -8 && dp < 12 + vo * 5) hold = Math.max(.1, dT); }
+      if (dT <= 0 && hold > 1e8) { startTurn(a, cc); continue; } }
     let gap = 1e9, vl = a.v; const b = g[i + 1];
     if (b) { gap = (b.s * a.dir - p) * kf - (VT[b.t].L + d.L) / 2; vl = b.v; }
     const I = a.rt ? PR.b : PR.a;
-    if (!st.air && I.i === a.ri && Math.abs(I.lat - (a.mad ? a.mLat : lanePos(a.rt, a.dir, a.lane))) < 1.9) {
-      const ps = a.rt ? px : pz;
-      if (ps * a.dir > p) { const gp = (ps * a.dir - p) * kf - (1.1 + d.L / 2); if (gp < gap) { gap = gp; const tx = a.rt ? 1 : dSX(a.ri, a.s), tz = a.rt ? dCZ(a.ri, a.s) : 1; vl = Math.max(0, (pvx * tx + pvz * tz) / Math.hypot(tx, tz) * a.dir); } }
+    /* v85: auto widzi gracza na swoim torze, wjeżdżającego na niego z boku i jadącego z naprzeciwka; przy wjeździe spoza jezdni zwalnia wcześniej */
+    if (!st.air && I.i === a.ri) {
+      const ps = a.rt ? px : pz, U = PU[a.rt], ah = (ps * a.dir - p) * kf, gp = ah - (1.1 + d.L / 2);
+      if (ah > 0 && gp < 200) {
+        const off = I.lat - a.latCur, ao = Math.abs(off), half = d.W / 2 + .75, tw = -Math.sign(off) * U.rate, dist = ao - half, vp = U.lon * a.dir;
+        let see = gp > 0 ? ao < half || Math.abs(I.lat - (a.mad ? a.mLat : lanePos(a.rt, a.dir, a.lane))) < 1.9 : ao < d.W / 2 + .5;
+        if (!see && gp > 0 && tw > .7) {
+          if (dist < tw * tw / 8 + tw * .8 + 1 && gp + (vp - a.v) * dist / tw > -d.L - 2) see = true;
+          else if (dist < 14 && gp < 90 && Math.abs(I.lat) > (I.n + I.ex) * LW + .3) v0 = Math.min(v0, Math.max(5, v0 * .45));
+        }
+        if (see && gp < gap) { gap = gp; vl = Math.max(-8, vp); }
+      }
     }
-    let obs = 1e9;
+    let obs = hold;
     const redStop = (c, rt, dS) => { if (dS > -1 && dS < 150) { const ph = sigPhase(c, rt); if (ph === 'R' || (ph === 'Y' && dS > a.v * a.v / 6)) obs = Math.min(obs, Math.max(.1, dS)); } };
     if (a.rt === 1) {
       const c = cw(crossing(Math.round(a.s / SPX), a.ri)), key = c.k + ':' + c.j, dc = (c.x - a.s) * a.dir, dStop = dc - (c.shw + 3);
@@ -2134,7 +2170,8 @@ function updateTraffic(dt) {
     const free = a.v <= v0 ? d.a * (1 - (a.v / v0) ** 4) : -Math.min(3, (a.v - v0) * .5);
     const ss = 2.5 + Math.max(0, a.v * 1.3 + a.v * (a.v - vl) / (2 * Math.sqrt(d.a * 3)));
     const acc = Math.max(-9, free - d.a * (ss / Math.max(gap, .3)) ** 2);
-    a.v = Math.max(0, a.v + acc * dt); a.s += a.dir * a.v * dt / kf;
+    if (a.stun > 0) { a.stun -= dt; a.v = Math.max(0, a.v - 12 * dt); } /* v85: po stłuczce auto staje, nie pcha */
+    a.v = Math.max(0, a.v + (a.stun > 0 ? Math.min(0, acc) : acc) * dt); a.s += a.dir * a.v * dt / kf;
     a.acc = acc; if (acc < -4.5 && a.v > 4) a.haz = 5; a.haz -= dt; a.blinkT -= dt; a.lcT -= dt;
     if (a.lcT <= 0 && !a.mad) {
       a.lcT = 1 + Math.random();
@@ -2208,7 +2245,7 @@ function updateTraffic(dt) {
         if (exx < ezz) { const s = Math.sign(lx) || 1; nx = -cy * s; nz = sy * s; st.x += nx * exx; st.z += nz * exx; }
         else { const s = Math.sign(lz) || 1; nx = sy * s; nz = cy * s; st.x += nx * ezz; st.z += nz * ezz; }
         const impact = -((pvx - sy * a.v) * nx + (pvz - cy * a.v) * nz);
-        if (hitCool <= 0) { hitCool = .8; if (impact > 2.8) collideDamage(impact); if (impact > 14) crash('Bardzo silne zderzenie z pojazdem.'); else { st.v *= impact > 7 ? .1 : .2; st.suspV -= 1.5; a.v *= .6; hitFlash(); } }
+        if (hitCool <= 0) { hitCool = .8; if (impact > 2.8) collideDamage(impact); if (impact > 14) crash('Bardzo silne zderzenie z pojazdem.'); else { st.v *= impact > 7 ? .1 : .2; st.suspV -= 1.5; if (lz > 0) { a.v = Math.min(a.v * .3, 2); a.stun = 1.5; } else a.v *= .6; hitFlash(); } }
       }
     }
   }
@@ -2226,7 +2263,9 @@ function updateTraffic(dt) {
 // ===== STEROWANIE – STAN =====
 /* ================= sterowanie ================= */
 const keys = {};
-const touch = { gasB: false, brakeB: false, gasS: 0, brakeS: 0, steer: 0 };
+const touch = { rearB: false, gasS: 0, brakeS: 0, steer: 0 };
+/* v85: tylny hamulec – pad B, klawisz G, przycisk „Tył” na telefonie, lewy spust w VR; v – siła 0–1, n / t – użycia i czas do dziennika */
+const REAR = { v: 0, on: false, n: 0, t: 0 };
 const START = { on: true, a: 0 }; /* v73: ekran startowy na tle świata */
 let running = false, soundOn = true, kThr = 0, kBrk = 0;
 const MOD = { mode: 'unlock', spd: 90, brk: 60, pad: false, slow: false, act: false };
@@ -2349,14 +2388,14 @@ function padTick(now) {
   const rdt = clamp((now - (PADB.last || now)) / 1000, 0, .1); PADB.last = now;
   const gp = renderer.xr.isPresenting ? null : getPad();
   padOnSet(isTouch && !!gp);
-  if (!gp) { PADB.prev = []; PADB.tank = false; PADB.y = PADB.x = PADB.lb = PADB.up = false; return; }
+  if (!gp) { PADB.prev = []; PADB.tank = false; PADB.y = PADB.x = PADB.lb = PADB.up = PADB.rb = false; return; }
   const cur = []; for (let i = 0; i < 17; i++) { const b = gp.buttons[i]; cur[i] = !!(b && (b.pressed || b.value > .5)); }
   const ax = i => { const v = gp.axes[i] || 0; return Math.abs(v) > .18 ? (v - Math.sign(v) * .18) / .82 : 0; };
   const lx = ax(0), ly = ax(1), rx = ax(2), ry = ax(3), lt = gp.buttons[6] ? gp.buttons[6].value : 0, rt = gp.buttons[7] ? gp.buttons[7].value : 0;
   if (cur.some(Boolean) || Math.abs(lx) + Math.abs(ly) + Math.abs(rx) + Math.abs(ry) > 0) document.body.classList.add('padUI');
   const old = PADB.prev, pr = i => cur[i] && !old[i]; PADB.prev = cur;
   const L = padLayer();
-  { const drv = !L || L.k === 'act'; PADB.y = drv && cur[3]; PADB.x = drv && cur[2]; PADB.lb = drv && cur[4]; PADB.up = !L && cur[12]; if (!L) { if (pr(12)) LIGHT.flashT = .3; if (pr(13)) toggleHazard(); } }
+  { const drv = !L || L.k === 'act'; PADB.y = drv && cur[3]; PADB.x = drv && cur[2]; PADB.lb = drv && cur[4]; PADB.up = !L && cur[12]; if (L) PADB.rbL = true; else if (!cur[1]) PADB.rbL = false; PADB.rb = !L && cur[1] && !PADB.rbL; if (!L) { if (pr(12)) LIGHT.flashT = .3; if (pr(13)) toggleHazard(); } }
   if (L) {
     PADB.tank = false;
     if (L.k === 'act') { padAct(cur, pr, lx, ly); return; }
@@ -2461,7 +2500,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape' && MAP.open) openMap(false);
 });
 addEventListener('keyup', e => { keys[e.code] = false; if (e.code === ACT.kt) ACT.kt = ''; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; touch.gasB = touch.brakeB = false; touch.gasS = touch.brakeS = 0; touch.steer = 0; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; touch.rearB = false; touch.gasS = touch.brakeS = 0; touch.steer = 0; });
 // ===== DOTYK I MYSZ =====
 const cvs = renderer.domElement;
 /* widok z oczu: dotknięcie mapy na ekranie kierownicy = pełna mapa, przycisk świateł na kierownicy */
@@ -2498,8 +2537,8 @@ for (const b of document.querySelectorAll('.full')) {
 }
 for (const sl of document.querySelectorAll('.slider')) {
   const k = sl.dataset.k + 'S', fill = sl.querySelector('.fill'), lab = sl.querySelector('b'); let id = null;
-  const show = v => { fill.style.height = (v * 100) + '%'; lab.textContent = Math.round(v * 100) + '%'; };
-  const set = e => { const r = sl.getBoundingClientRect(); touch[k] = clamp((r.bottom - e.clientY - 8) / (r.height - 16), 0, 1); show(touch[k]); };
+  const show = v => { fill.style.height = v >= 1 ? '100%' : 'calc((100% - 26px) * ' + v.toFixed(3) + ')'; lab.textContent = Math.round(v * 100) + '%'; };
+  const set = e => { const r = sl.getBoundingClientRect(); touch[k] = clamp((r.bottom - e.clientY - 8) / (r.height - 34), 0, 1); /* v85: górne 26 px = 100% */ show(touch[k]); };
   sl.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; try { sl.setPointerCapture(e.pointerId); } catch (_) {} set(e); });
   sl.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); });
   const end = e => { if (e.pointerId !== id) return; id = null; touch[k] = 0; show(0); };
@@ -2516,7 +2555,7 @@ for (const b of document.querySelectorAll('#blk button')) b.addEventListener('po
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 // ===== DZIENNIK GRY =====
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v84', GAME_SEMVER = '0.29.1';
+const GAME_VER = 'v85', GAME_SEMVER = '0.30.0';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2542,7 +2581,7 @@ function logTick() {
   if (st.added === 0) LOG.tank = 0;
   if (st.odo - LOG.km >= 2000) {
     const dt = Math.max(1, st.driveT - LOG.dt0), km = (st.odo - LOG.km) / 1000;
-    glog('CO 2 KM', 'średnio ' + Math.round(km / dt * 3600) + ' km/h · spalanie ' + f1((st.lpm || rngDef()) * 1e5) + ' l/100 km · zasięg ' + fmtRng(rangeM()) + ' · zmęczenie ' + pct(FAT.v) + ' · ' + partsLine() + ' · pogoda ' + W.target + (W.wet > .3 ? ', mokro' : '') + (W.snowCover > .4 ? ', śnieg' : '') + ' · zlecenia ' + JOBS.list.length + perfSeg());
+    glog('CO 2 KM', 'średnio ' + Math.round(km / dt * 3600) + ' km/h · spalanie ' + f1((st.lpm || rngDef()) * 1e5) + ' l/100 km · zasięg ' + fmtRng(rangeM()) + ' · zmęczenie ' + pct(FAT.v) + ' · ' + partsLine() + ' · pogoda ' + W.target + (W.wet > .3 ? ', mokro' : '') + (W.snowCover > .4 ? ', śnieg' : '') + ' · zlecenia ' + JOBS.list.length + (REAR.n ? ' · tylny hamulec ' + REAR.n + '× (' + f1(REAR.t) + ' s)' : '') + perfSeg()); REAR.n = 0; REAR.t = 0;
     LOG.km = st.odo; LOG.dt0 = st.driveT;
   }
   const c = cfgDiff(); if (c !== LOG.cfg) { if (LOG.cfg) glog('KONFIGURACJA', c); LOG.cfg = c; }
@@ -2770,10 +2809,10 @@ function tutText(i, d) {
     : '<p>' + k('K') + ' – wyłącznik <b>STOP ↔ bieg</b>.</p><p>' + k('E') + ' <b>przytrzymaj</b> – rozrusznik. Trzymaj, aż silnik zaskoczy (czerwona kontrolka silnika zgaśnie).</p><p><b>Wyłączenie:</b> ' + k('K') + ' przy pracującym silniku. W widoku z oczu możesz też klikać przełączniki na prawej manetce.</p>')
     + '<p style="opacity:.75">Zniszczony silnik i mróz – silnik odpala gorzej, trzymaj rozrusznik dłużej. Tankować można tylko przy zgaszonym silniku. Przy zgaszonym silniku gaz i wsteczny <b>pchają motocykl</b> (powoli, np. gdy skończy się paliwo).</p>';
   if (i === 2) return '<h2>Jazda</h2>' + (d === 'tel'
-    ? '<p>Prawy kciuk – suwaki <b>Gaz</b> i <b>Hamulec</b> (Max = 100%). Lewy kciuk – <b>pad skrętu</b> (albo przechylanie telefonu – Ustawienia).</p><p>Nad padem skrętu <b>◀ ⚠ ▶</b> – kierunkowskazy i awaryjne. W prawym górnym rogu: klakson, zapłon, <b>światła</b> (dotknij – wł./wył., przytrzymaj – drogowe) i mignięcie drogowymi.</p>'
+    ? '<p>Prawy kciuk – suwaki <b>Gaz</b> i <b>Hamulec</b> (góra nad kreską = 100%), <b>Tył</b> – tylny hamulec do ciasnych zakrętów. Lewy kciuk – <b>pad skrętu</b> (albo przechylanie telefonu – Ustawienia).</p><p>Nad padem skrętu <b>◀ ⚠ ▶</b> – kierunkowskazy i awaryjne. W prawym górnym rogu: klakson, zapłon, <b>światła</b> (dotknij – wł./wył., przytrzymaj – drogowe) i mignięcie drogowymi.</p>'
     : d === 'pad'
-    ? '<p>' + k('RT') + ' gaz, ' + k('LT') + ' hamulec, lewa gałka – skręt, prawa gałka – rozglądanie (wciśnij – zmiana widoku).</p><p>Krzyżak ◀ ▶ – kierunkowskazy, ▼ – awaryjne, ▲ – mignięcie drogowymi. ' + k('X') + ' światła (przytrzymaj – drogowe), ' + k('LB') + ' klakson.</p>'
-    : '<p>' + k('W') + ' / ' + k('S') + ' gaz i hamulec, ' + k('A') + ' / ' + k('D') + ' skręt, ' + k('Spacja') + ' pełny hamulec. Mysz z wciśniętym przyciskiem – rozglądanie, ' + k('V') + ' – widok.</p>' + (MOD.mode === 'unlock' ? '<p>Bez ' + k('Shift') + ' jedziesz spokojnie (do ' + MOD.spd + ' km/h, hamulec do ' + MOD.brk + '%), z ' + k('Shift') + ' – bez ograniczeń.</p>' : '') + '<p>' + k('Z') + ' / ' + k('X') + ' kierunkowskazy, ' + k('C') + ' awaryjne, ' + k('L') + ' światła, ' + k('B') + ' drogowe, ' + k('H') + ' klakson.</p>')
+    ? '<p>' + k('RT') + ' gaz, ' + k('LT') + ' hamulec, ' + k('B') + ' tylny hamulec (ciasne zakręty), lewa gałka – skręt, prawa gałka – rozglądanie (wciśnij – zmiana widoku).</p><p>Krzyżak ◀ ▶ – kierunkowskazy, ▼ – awaryjne, ▲ – mignięcie drogowymi. ' + k('X') + ' światła (przytrzymaj – drogowe), ' + k('LB') + ' klakson.</p>'
+    : '<p>' + k('W') + ' / ' + k('S') + ' gaz i hamulec, ' + k('A') + ' / ' + k('D') + ' skręt, ' + k('Spacja') + ' pełny hamulec, ' + k('G') + ' tylny hamulec (ciasne zakręty). Mysz z wciśniętym przyciskiem – rozglądanie, ' + k('V') + ' – widok.</p>' + (MOD.mode === 'unlock' ? '<p>Bez ' + k('Shift') + ' jedziesz spokojnie (do ' + MOD.spd + ' km/h, hamulec do ' + MOD.brk + '%), z ' + k('Shift') + ' – bez ograniczeń.</p>' : '') + '<p>' + k('Z') + ' / ' + k('X') + ' kierunkowskazy, ' + k('C') + ' awaryjne, ' + k('L') + ' światła, ' + k('B') + ' drogowe, ' + k('H') + ' klakson.</p>')
     + '<p style="opacity:.75">Hamuj z wyczuciem na mokrym i na śniegu. Zbyt mocne zderzenie albo poślizg = upadek.</p>';
   if (i === 3) return '<h2>Ekran motocykla</h2><p>Wszystko ważne masz na ekranie: prędkość, bieg, <b>paliwo i zasięg</b>, kontrolki, mapę z nawigacją i powiadomienia.</p><p>' + I('zoom') + ' <b>Skup wzrok na ekranie</b>: ' + (d === 'tel' ? '<b>przeciągnij palcem w dół</b>' : d === 'pad' ? '<b>prawą gałką w dół</b>' : '<b>przeciągnij myszą w dół</b>') + ' – spojrzysz na kierownicę, a kamera przybliży się do ekranu (w widoku z oczu). Łatwiej wtedy czytać i trafiać w przyciski. Po chwili wzrok sam wraca na drogę.</p><p>' + I('map') + ' ' + (d === 'pad' ? k('View') + ' otwiera dużą mapę. Gałką najedź krzyżykiem na stację, ' + k('A') + ' ją zaznaczy, a drugie ' + k('A') + ' włączy prowadzenie GPS (' + k('Y') + ' – najbliższa stacja).' : d === 'tel' ? 'Dotknij mapy na ekranie – otworzy się duża mapa. Dotknij stacji lub drogi – zaznaczysz ją, dotknij drugi raz – GPS poprowadzi.' : 'Kliknij mapę na ekranie albo naciśnij ' + k('M') + ' – otworzy się duża mapa. Kliknij stację lub drogę – zaznaczysz ją, kliknij drugi raz – GPS poprowadzi (' + k('N') + ' – najbliższa stacja). Podpowiedzi klawiszy są na dole mapy.') + '</p>';
   if (i === 4) return '<h2>Na postoju</h2><p>Gdy staniesz, w miejscu mapy pojawiają się przyciski: przy dystrybutorze ' + I('pump') + ' <b>tankowanie</b> (najpierw wyłącz silnik, potem przytrzymaj) i ' + I('wrench') + ' <b>serwis</b>, na placu stacji ' + I('cup') + ' <b>kawa</b> i ' + I('bed') + ' <b>motel</b>, poza stacją ' + I('moon') + ' <b>drzemka</b>. ' + I('exit') + ' wraca do mapy.</p><p>Pod nimi skróty: ' + I('map') + ' duża mapa, ' + I('list') + ' zlecenia, ' + I('gear') + ' ustawienia.</p><p>' + (d === 'tel' ? 'Dotknij przycisku.' : d === 'pad' ? k('A') + ' – wybór przycisków, krzyżak – przejście, ' + k('A') + ' – naciśnij, ' + k('B') + ' – wyjście.' : 'Kliknij przycisk albo naciśnij ' + k('1') + '–' + k('9') + '; skróty: ' + k('M') + ' mapa, ' + k('J') + ' zlecenia, ' + k('P') + ' ustawienia.') + '</p>';
@@ -3507,8 +3546,13 @@ function perfSeg() { const t = PERF.segT > 0 ? ' · FPS śr. ' + f0(PERF.segN * 
 // ===== KAMERA =====
 /* v72: autofocus – na postoju (widok z oczu) wzrok sam przechodzi na ekran motocykla po ~1,2 s; po rozglądaniu wraca na ekran, przy ruszeniu od razu na drogę */
 const AFC = { on: true, t: 0, p: .26, fp: .8 }, AFV = new THREE.Vector3();
+/* v85: na jezdni z pracującym silnikiem (światła, STOP, korek) wzrok zostaje na drodze – chyba że to stacja albo punkt zlecenia */
+function onLanes() {
+  const P = st.road; if (!st.engine || !P || st.pad || !$('bJob').hidden) return false;
+  return [P.a, P.b].some(I => Math.abs(I.lat) < (I.n + I.ex) * LW + .3);
+}
 function afcTick(dt) {
-  const sp = Math.abs(st.v), ok = AFC.on && fpv && running && !st.crashed && !FAT.mode;
+  const sp = Math.abs(st.v), ok = AFC.on && fpv && running && !st.crashed && !FAT.mode && !onLanes();
   if (ok && sp < .3) AFC.t += dt; else if (!ok || sp > .45) AFC.t = 0;
   if (ok) { dash.getWorldPosition(AFV); const dx = AFV.x - camera.position.x, dz = AFV.z - camera.position.z, rx = Math.atan2(AFV.y - camera.position.y, Math.hypot(dx, dz));
     AFC.fp = clamp(.26 + (st.pitch * .8 - .17 - rx) / .8, .5, 1.1); }
@@ -5075,7 +5119,7 @@ function readVR(dt) {
     }
   } else vr.grab = false;
   thr = Math.max(thr, Math.max(0, -ax(RC_, 3)));
-  const brk = Math.max(val(RC_, 0), val(LC_, 0));
+  const brk = val(RC_, 0), rear = val(LC_, 0) > .3;
   const steer = clamp(LC_ ? ax(LC_, 2) : ax(RC_, 2), -1, 1);
   const A = edge('A', val(RC_, 4) > .5), B = edge('B', val(RC_, 5) > .5), X = edge('X', val(LC_, 4) > .5);
   if (st.crashed) { if ((A || X) && st.crashT > 1.6) restart(); }
@@ -5086,7 +5130,7 @@ function readVR(dt) {
   vr.hapT -= dt;
   if (st.crashed) { if (!vr.crashBuzz) { vr.crashBuzz = true; buzz(RC_, 1, 350); buzz(LC_, 1, 350); } }
   else { vr.crashBuzz = false; if (vr.hapT <= 0 && (st.rumble || st.over > .05)) { vr.hapT = .12; const a = st.rumble ? .35 : Math.min(.6, st.over * 2); buzz(RC_, a, 60); buzz(LC_, a, 60); } }
-  return { thr, brk, steer };
+  return { thr, brk, steer, rear };
 }
 function updateVRCam() {
   if (!st.crashed) { /* po upadku kamera zostaje w miejscu – mniej mdłości */
@@ -5138,10 +5182,11 @@ function frame(now) {
   MOD.slow = MOD.mode === 'unlock' ? !shift : MOD.mode === 'lock' ? shift : false;
   const tc = MOD.slow ? clamp((MOD.spd / 3.6 + .4 - st.v) / 1.5, 0, 1) : 1, bc = MOD.slow ? MOD.brk / 100 : 1, tp = MOD.pad ? tc : 1, bp = MOD.pad ? bc : 1;
   MOD.act = MOD.slow && kThr > tc + .02 && st.v > 1;
-  let thr = live ? Math.max(Math.min(kThr, tc), Math.min(touch.gasS, tp), touch.gasB ? tp : 0, gp ? Math.min(gp.thr, tp) : 0) : 0;
-  let brk = live ? Math.max(Math.min(kBrk, bc), keys.Space ? 1 : 0, Math.min(touch.brakeS, bp), touch.brakeB ? 1 : 0, gp ? Math.min(gp.brk, bp) : 0) : 0;
+  let thr = live ? Math.max(Math.min(kThr, tc), Math.min(touch.gasS, tp), gp ? Math.min(gp.thr, tp) : 0) : 0;
+  let brk = live ? Math.max(Math.min(kBrk, bc), keys.Space ? 1 : 0, touch.brakeS >= 1 ? 1 : Math.min(touch.brakeS, bp), gp ? Math.min(gp.brk, bp) : 0) : 0;
   const ks = ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0);
   let sIn = live ? clamp(ks + (tilt.on && !PADB.on ? tiltSteer(dt) : touch.steer) + (gp ? gp.steer : 0), -1, 1) : 0;
+  { const on = live && !(FAT.ms > 0) && !!(keys.KeyG || touch.rearB || PADB.rb || (gp && gp.rear)), mv = Math.abs(st.v) > 3; if (on && !REAR.on && mv) REAR.n++; if (on && mv) REAR.t += dt; REAR.on = on; REAR.v = clamp(REAR.v + (on ? 6 : -8) * dt, 0, 1); }
   fatigueTick(dt, live);
   /* zmęczenie: wolniejsza reakcja na gaz i hamulec; mikrosen – ręce bez czucia (skręt do zera, gaz zostaje) */
   if (FAT.ms > 0) { sIn = 0; thr = FAT.msThr; brk = 0; } else FAT.msThr = thr;
@@ -5156,7 +5201,7 @@ function frame(now) {
   if (thr < .1) pushHint = false;
   if (running && !st.engine && !st.crashed && thr > .3 && hintT <= 0 && !pushHint && !st.pump) { hintT = 4; pushHint = true; note(st.fuel > 0 ? 'Silnik wyłączony – pchasz motocykl' : 'Bak jest pusty – pchasz motocykl'); }
   updateWeather(dt);
-  acc += dt; while (acc >= 1 / 120) { step(1 / 120, thr, brk, sIn); acc -= 1 / 120; }
+  acc += dt; while (acc >= 1 / 120) { step(1 / 120, thr, brk, sIn, REAR.v); acc -= 1 / 120; }
   { const n = Math.max(1, Math.ceil(dt / (1 / 30) - 1e-6)); for (let i = 0; i < n; i++) updateTraffic(dt / n); } /* ruch drogowy w krokach ≤ 1/30 s */ updateSignals(); checkRules();
   rebuildTick(); /* przebudowa świata w tle (v64) */
 
@@ -5166,7 +5211,7 @@ function frame(now) {
   fork.rotation.y = -st.steer * (.45 - .35 * sstep(3, 20, Math.abs(st.v)));
   wheelR.rotation.x = wheelF.rotation.x = st.wr;
   { const lf = DMG.lights <= 0 ? 0 : clamp(DMG.lights / 50, .25, 1) * (DMG.lights < 30 && Math.random() < .08 ? .2 : 1); const le = lightEff(); headL.intensity = HEAD_I[le][0] * lf; headH.intensity = HEAD_I[le][1] * lf; mLamp.emissiveIntensity = le ? 3 : .3; }
-  mTail.emissiveIntensity = .6 + nightF * 1.5 + brk * 3;
+  mTail.emissiveIntensity = .6 + nightF * 1.5 + Math.max(brk, REAR.v) * 3;
   sun.position.copy(bike.position).addScaledVector(sunL, 150); sun.target.position.copy(bike.position);
   blinkTick(dt); ctrlTick(dt, performance.now()); logTick(); jobBeams(); fatigueVisual(); applySky(); updateCamera(dt); camera.getWorldPosition(camW); updateDeco(dt); updatePrecip(dt); updateHud(dt); updateAudio(thr);
   const tL = performance.now();
