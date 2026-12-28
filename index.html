@@ -214,7 +214,9 @@ body.touch #spd{font-size:40px}
       <div class="seg"><button id="gpsColor" class="on">Kolorowa</button><button id="gpsDark">Przezroczysta – tylko drogi</button></div>
       <label>Widok</label>
       <div class="seg"><button id="vEyes">Z oczu</button><button id="vBack">Zza motocykla</button></div>
-      <label class="chk"><input type="checkbox" id="afcChk"> Na postoju patrz na ekran motocykla (widok z oczu; na jezdni dopiero po zgaszeniu silnika)</label></div>
+      <label class="chk"><input type="checkbox" id="afcChk"> Na postoju patrz na ekran motocykla (widok z oczu; na jezdni dopiero po zgaszeniu silnika)</label>
+      <label class="chk"><input type="checkbox" id="sigChk"> Na światłach patrz na sygnalizację (widok z oczu, włączony silnik)</label>
+      <label class="mgrow">Przybliżenie sygnalizacji <input type="range" id="sigZ" min="0" max="50" step="5"> <b id="sigZV"></b></label></div>
       <div class="grp"><label>Powiadomienia na ekranie motocykla</label>
       <label class="mgrow">Zwykłe <input type="range" id="noteN" min="1" max="20" step="1"> <b id="noteNV"></b></label>
       <label class="mgrow">Ważne (czerwone) <input type="range" id="noteR" min="1" max="20" step="1"> <b id="noteRV"></b></label>
@@ -239,6 +241,9 @@ body.touch #spd{font-size:40px}
       <div class="grp"><label>Pomoc</label>
       <label class="chk"><input type="checkbox" id="tutChk"> Samouczek na początku nowej gry</label>
       <div class="row hrow"><button id="wAbout">O grze</button><button id="wCtl">Sterowanie</button><button id="wTut">Samouczek</button></div></div>
+      <div class="grp"><label>Ustawienia domyślne</label>
+      <p class="gnote">Przywraca sterowanie, widok, nawigację, powiadomienia, grafikę i głośność na tym urządzeniu. Zapisane gry i narzędzia administracyjne zostają bez zmian.</p>
+      <div class="row"><button id="setDef">Przywróć domyślne</button></div></div>
       </div>
     </div>
     <div id="paneSave" class="pane" hidden>
@@ -1141,6 +1146,7 @@ const CFG_UI = [
   ['startFuel', 'Paliwo na start', '% baku', 0, 100, 10],
   ['abs', 'Motocykl z ABS', '1 = tak, 0 = nie', 0, 1, 1],
   ['brake', 'Siła hamulców', '× (1 = jak do v84)', .3, 3, .05],
+  ['fall', 'Próg upadku przy zderzeniu', 'km/h (50 = jak do v86)', 10, 300, 5],
   ['traffic', 'Ruch drogowy', '1 = tak, 0 = brak', 0, 1, 1],
   ['fatMin', 'Pełne zmęczenie po', 'min jazdy', 1, 1440, 5],
   ['sleepH', 'Pełny sen', 'h gry', .1, 24, .5],
@@ -1148,8 +1154,9 @@ const CFG_UI = [
   ['coffee', 'Kawa', 'zł', 0, 10000, 1],
   ['motel', 'Motel (noc)', 'zł', 0, 100000, 5]
 ];
-const CFG_DEF = { v: 1, dayMin: 30, seasonDays: 7, fuel: 8, wear: .4, hit: .5, revWear: .5, income: 0, jobRate: 8, trialRate: 10, jobFee: 20, jobMax: 3, fuelPrice: 6.39, parts: 1, hospital: 100, startMoney: 500, startFuel: 100, abs: 1, brake: 1.25, traffic: 1, fatMin: 90, sleepH: 6, napMin: 5, coffee: 8, motel: 60 };
+const CFG_DEF = { v: 1, dayMin: 30, seasonDays: 7, fuel: 8, wear: .4, hit: .5, revWear: .5, income: 0, jobRate: 8, trialRate: 10, jobFee: 20, jobMax: 3, fuelPrice: 6.39, parts: 1, hospital: 100, startMoney: 500, startFuel: 100, abs: 1, brake: 1.25, fall: 60, traffic: 1, fatMin: 90, sleepH: 6, napMin: 5, coffee: 8, motel: 60 };
 const CFG = { ...CFG_DEF };
+const fallV = () => CFG.fall / 3.6; /* v87: od tej prędkości zbliżania zderzenie kończy się upadkiem */
 function cfgClean(o) { const r = {}; if (o && typeof o === 'object') for (const [k, , , lo, hi] of CFG_UI) { const v = +o[k]; if (o[k] !== undefined && o[k] !== null && o[k] !== '' && isFinite(v)) r[k] = Math.min(hi, Math.max(lo, v)); } return r; }
 try { Object.assign(CFG, cfgClean(JSON.parse(localStorage.getItem('mg_cfg') || '{}'))); } catch (_) {}
 const FUEL = { cap: 15, rate: 1.2, scale: CFG.fuel, price: CFG.fuelPrice, get start() { return this.cap * clamp(CFG.startFuel, 0, 100) / 100; } };
@@ -1195,7 +1202,7 @@ function collideDamage(imp) {
   hurt('body', b * (.8 + r() * .6)); hurt('lights', b * r() * 1.2); hurt('frame', b * .35 * r()); hurt('susp', b * .5 * r()); hurt('tires', b * .15 * r()); hurt('brakes', b * .2 * r()); hurt('abs', b * .15 * r());
   if (imp > 8) hurt('engine', (imp - 8) * 2 * r() * CFG.hit);
   glog('ZDERZENIE', 'siła ' + Math.round(imp * 3.6) + ' km/h (przy ' + Math.round(Math.abs(st.v) * 3.6) + ' km/h)' + (REAR.on ? ' · tylny hamulec wciśnięty' : '') + ' · ' + dmgDiff(d0));
-  if (imp <= 14) { const top = PARTS.map(p => [p, d0[p.id] - DMG[p.id]]).filter(q => q[1] >= .5).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p, d]) => PAB[p.id] + ' −' + Math.round(d) + '%'); LOG.lastN = 'Zderzenie'; LOG.lastNT = performance.now(); note('💥 Zderzenie!' + (top.length ? ' ' + top.join(', ') : ''), 3000); setTimeout(() => say('bump'), 1800); try { navigator.vibrate && navigator.vibrate([90, 50, 160]); } catch (_) {} }
+  if (imp <= fallV()) { const top = PARTS.map(p => [p, d0[p.id] - DMG[p.id]]).filter(q => q[1] >= .5).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p, d]) => PAB[p.id] + ' −' + Math.round(d) + '%'); LOG.lastN = 'Zderzenie'; LOG.lastNT = performance.now(); note('💥 Zderzenie!' + (top.length ? ' ' + top.join(', ') : ''), 3000); setTimeout(() => say('bump'), 1800); try { navigator.vibrate && navigator.vibrate([90, 50, 160]); } catch (_) {} }
   cargoHit(imp * 5);
 }
 function dmgLevel() { if (MIS.on) return 0; let w = 100; for (const p of PARTS) if (p.crit) w = Math.min(w, DMG[p.id]); return w < 30 ? 2 : (w < 60 || DMG.lights < 25 || (hasABS() && DMG.abs <= 20)) ? 1 : 0; }
@@ -1352,6 +1359,11 @@ function buildJunctions() {
         sv = c.z - dir * (c.chw + 3.5); I = spineInfo(SX(c.k, sv), sv); lat = -dir * (I.hw + 1.4);
         sigHeads.push({ c, rt: 0, x: SX(c.k, sv) + lat * I.kf, z: sv, yaw: Math.atan(dSX(c.k, sv)) + (dir > 0 ? Math.PI : 0) });
         sv = c.x - dir * (c.shw + 3.5); I = crossInfo(sv, CZ(c.j, sv)); lat = dir * (I.hw + 1.4);
+        sigHeads.push({ c, rt: 1, x: sv, z: CZ(c.j, sv) + lat * I.kf, yaw: Math.atan2(1, dCZ(c.j, sv)) + (dir > 0 ? Math.PI : 0) });
+        /* v87: powtórzone sygnalizatory za skrzyżowaniem – widać je, stojąc przy samej linii */
+        sv = c.z + dir * (c.chw + 3.5); I = spineInfo(SX(c.k, sv), sv); lat = -dir * (I.hw + 1.4);
+        sigHeads.push({ c, rt: 0, x: SX(c.k, sv) + lat * I.kf, z: sv, yaw: Math.atan(dSX(c.k, sv)) + (dir > 0 ? Math.PI : 0) });
+        sv = c.x + dir * (c.shw + 3.5); I = crossInfo(sv, CZ(c.j, sv)); lat = dir * (I.hw + 1.4);
         sigHeads.push({ c, rt: 1, x: sv, z: CZ(c.j, sv) + lat * I.kf, yaw: Math.atan2(1, dCZ(c.j, sv)) + (dir > 0 ? Math.PI : 0) });
       }
     }
@@ -1805,7 +1817,7 @@ function step(dt, thr, brk, steerIn, rb = 0) {
   const spare = Math.max(0, 1 - tot / cap);
   st.velYaw += wrapA(st.yaw - st.velYaw) * Math.min(1, dt * (.7 + spare * 4.5 + (rb < .05 && st.rbS > 0 ? 3 : 0))); st.rbS = rb > .05 ? .6 : Math.max(0, (st.rbS || 0) - dt); /* po puszczeniu tylnego hamulca przyczepność szybko wraca */
   st.slip = wrapA(st.yaw - st.velYaw);
-  if (Math.abs(st.slip) > .62 && sp > 4) { crash('Poślizg i upadek z motocykla.'); return; }
+  if (Math.abs(st.slip) > .62 && sp > 4) { cargoHit(8 + sp); crash('Poślizg i upadek z motocykla.'); return; }
   const wk = st.air ? 1 : sstep(.5, 6, sp); // na postoju kierowca trzyma motocykl – wiatr nie spycha
   st.latV += (wSide * Math.abs(wSide) * .0045 * wk - st.latV * (1.5 + 6 * (1 - wk))) * dt;
   st.wLean += (clamp(-wSide * .01, -.14, .14) * wk - st.wLean) * Math.min(1, dt * 2);
@@ -1816,7 +1828,7 @@ function step(dt, thr, brk, steerIn, rb = 0) {
     if (ex > 0 && ez > 0) {
       const c = Math.cos(pad.s.yaw), n = Math.sin(pad.s.yaw);
       if (ex < ez) { const d = Math.sign(lx - bx) * ex; st.x += d * c; st.z -= d * n; } else { const d = Math.sign(lz - bz) * ez; st.x += d * n; st.z += d * c; }
-      if (hitCool <= 0 && sp > 1.5) { hitCool = .8; if (sp > 2.8) collideDamage(sp); if (sp > 14) crash('Uderzenie w zabudowę stacji.'); else { st.v *= .3; hitFlash(); } }
+      if (hitCool <= 0 && sp > 1.5) { hitCool = .8; if (sp > 2.8) collideDamage(sp); if (sp > fallV()) crash('Uderzenie w zabudowę stacji.'); else { st.v *= .3; hitFlash(); } }
     }
   }
 
@@ -2257,7 +2269,7 @@ function updateTraffic(dt) {
         if (exx < ezz) { const s = Math.sign(lx) || 1; nx = -cy * s; nz = sy * s; st.x += nx * exx; st.z += nz * exx; }
         else { const s = Math.sign(lz) || 1; nx = sy * s; nz = cy * s; st.x += nx * ezz; st.z += nz * ezz; }
         const impact = -((pvx - sy * a.v) * nx + (pvz - cy * a.v) * nz);
-        if (hitCool <= 0) { hitCool = .8; if (impact > 2.8) collideDamage(impact); if (impact > 14) crash('Bardzo silne zderzenie z pojazdem.'); else { st.v *= impact > 7 ? .1 : .2; st.suspV -= 1.5; if (lz > 0) { a.v = Math.min(a.v * .3, 2); a.stun = 1.5; } else a.v *= .6; hitFlash(); } }
+        if (hitCool <= 0) { hitCool = .8; if (impact > 2.8) collideDamage(impact); if (impact > fallV()) crash('Bardzo silne zderzenie z pojazdem.'); else { st.v *= impact > 7 ? .1 : .2; st.suspV -= 1.5; if (lz > 0) { a.v = Math.min(a.v * .3, 2); a.stun = 1.5; } else a.v *= .6; hitFlash(); } }
       }
     }
   }
@@ -2453,7 +2465,7 @@ function padTick(now) {
     const tp = fpv ? clamp(.26 + ry * .6, -.35, .9) : clamp(.26 + ry * .5, .04, 1.05); camPitch += (tp - camPitch) * k;
     lastCamT = now; PADB.look = true; PADB.back = false;
   } else if (PADB.look) { PADB.look = false; PADB.back = true; lastCamT = now - 1800; }
-  if (PADB.back) { const k = Math.min(1, rdt * 6), tp = typeof AFC === 'object' ? AFC.p : .26; camPitch += (tp - camPitch) * k; camOff *= 1 - k; if (Math.abs(camPitch - tp) < .005 && Math.abs(camOff) < .005) PADB.back = false; }
+  if (PADB.back) { const k = Math.min(1, rdt * 6), tp = SIG.act ? SIG.p : AFC.p, so = SIG.act ? SIG.o : 0; camPitch += (tp - camPitch) * k; camOff += (so - camOff) * k; if (Math.abs(camPitch - tp) < .005 && Math.abs(camOff - so) < .005) PADB.back = false; }
 }
 // ===== KIERUNKOWSKAZY I ODCZYT PADA =====
 /* kierunkowskazy: Z / X albo krzyżak ◀ ▶; drugi raz – wyłącz; gasną same po skręcie */
@@ -2532,7 +2544,7 @@ cvs.addEventListener('click', e => {
   const h = devRay.intersectObjects([dash, mgL, mgR], false)[0]; if (!h || h.object !== dash) return;
   if (h.uv) dashTap(h.uv.x * 1024, (1 - h.uv.y) * 448);
 });cvs.addEventListener('pointerdown', e => { if (dragId !== null) return; dragId = e.pointerId; dragX = e.clientX; dragY = e.clientY; try { cvs.setPointerCapture(e.pointerId); } catch (_) {} });
-cvs.addEventListener('pointermove', e => { if (e.pointerId !== dragId) return; camOff -= (e.clientX - dragX) * .006; camPitch = clamp(camPitch + (e.clientY - dragY) * .004, .04, 1.1); dragX = e.clientX; dragY = e.clientY; lastCamT = performance.now(); });
+cvs.addEventListener('pointermove', e => { if (e.pointerId !== dragId) return; camOff -= (e.clientX - dragX) * .006; camPitch = clamp(camPitch + (e.clientY - dragY) * .004, Math.min(.04, camPitch), 1.1); dragX = e.clientX; dragY = e.clientY; lastCamT = performance.now(); });
 const endDrag = e => { if (e.pointerId === dragId) { dragId = null; lastCamT = performance.now(); } };
 cvs.addEventListener('pointerup', endDrag); cvs.addEventListener('pointercancel', endDrag);
 cvs.addEventListener('wheel', e => { e.preventDefault(); camDist = clamp(camDist * (1 + Math.sign(e.deltaY) * .1), 3.2, 14); }, { passive: false });
@@ -2567,7 +2579,7 @@ for (const b of document.querySelectorAll('#blk button')) b.addEventListener('po
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 // ===== DZIENNIK GRY =====
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v86', GAME_SEMVER = '0.30.1';
+const GAME_VER = 'v87', GAME_SEMVER = '0.31.0';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -3584,6 +3596,27 @@ function afcTick(dt) {
     AFC.fp = clamp(.26 + (st.pitch * .8 - .17 - rx) / .8, .5, 1.1); }
   AFC.p = ok && AFC.t > 1.2 ? AFC.fp : .26;
 }
+/* v87: na skrzyżowaniu z sygnalizacją (postój, silnik pracuje) wzrok przechodzi na sygnalizator; na zielonym po chwili wraca na drogę */
+const SIG = { on: true, zoom: .25, t: 0, g: 0, act: false, back: 0, o: 0, p: .26 };
+function sigSee() {
+  const P = st.road; if (!P || st.pad) return null;
+  for (const I of [P.a, P.b]) {
+    const c = cw(I.c), h = I.t ? Math.sin(st.yaw) : Math.cos(st.yaw); if (!c.sig || Math.abs(I.lat) > I.hw || Math.abs(h) < .75) continue;
+    const dir = Math.sign(h), s = I.t ? c.x - dir * (c.shw + 3.5) : c.z - dir * (c.chw + 3.5), ah = (s - I.s) * dir; if (ah < -3 || ah > 45) continue; /* przy samej linii – sygnalizator powtórzony za skrzyżowaniem */
+    const q = ah > 12 ? s : I.t ? c.x + dir * (c.shw + 3.5) : c.z + dir * (c.chw + 3.5);
+    const J = I.t ? crossInfo(q, CZ(I.i, q)) : spineInfo(SX(I.i, q), q), [x, z] = roadPoint(I.t, I.i, q, (I.t ? 1 : -1) * dir * (J.hw + 1.4)), ph = sigPhase(c, I.t);
+    return { x, z, y: H(x, z) + (ph === 'R' ? 4.3 : ph === 'Y' ? 3.9 : 3.5), ph };
+  }
+  return null;
+}
+function sigTick(dt) {
+  const sp = Math.abs(st.v), ok = SIG.on && fpv && running && !st.crashed && !FAT.mode && st.engine && $('bJob').hidden && sp < .45, S = ok ? sigSee() : null, was = SIG.act;
+  SIG.t = S ? SIG.t + (sp < .3 ? dt : 0) : 0; SIG.g = S && S.ph === 'G' ? SIG.g + dt : 0;
+  SIG.act = !!S && SIG.t > .8 && (S.ph !== 'G' || (was && SIG.g < .7));
+  if (SIG.act) { const dx = S.x - camera.position.x, dz = S.z - camera.position.z, rx = Math.atan2(S.y - camera.position.y, Math.hypot(dx, dz));
+    SIG.o = clamp(wrapA(Math.atan2(dx, dz) - st.yaw) * .8, -.8, .8); SIG.p = clamp(.26 + (st.pitch * .8 - .17 - rx) / .8, -.8, .26); SIG.back = 1.2; }
+  else SIG.back = Math.max(0, SIG.back - dt);
+}
 function updateCamera(dt) {
   if (renderer.xr.isPresenting) { updateVRCam(); return; }
   if (START.on) { /* v73: ekran startowy – kamera powoli krąży wokół motocykla, motocykl po prawej stronie kadru (panel menu z lewej) */
@@ -3595,8 +3628,8 @@ function updateCamera(dt) {
     if (Math.abs(camera.fov - 52) > .05) { camera.fov = 52; camera.updateProjectionMatrix(); }
     sky.position.copy(camera.position); return;
   }
-  afcTick(dt);
-  if (dragId === null && performance.now() - lastCamT > 1800) { const fo = AFC.p > .26, k = Math.exp(-dt * (fo ? 3.5 : camPitch > .45 && Math.abs(st.v) > .45 ? 4 : 1.8)); camOff *= k; if (!PADB.look) camPitch = AFC.p + (camPitch - AFC.p) * k; }
+  afcTick(dt); sigTick(dt);
+  if (dragId === null && performance.now() - lastCamT > 1800) { const fo = AFC.p > .26, so = SIG.act ? SIG.o : 0, tp = SIG.act ? SIG.p : AFC.p, k = Math.exp(-dt * (SIG.act || SIG.back > 0 ? 4 : fo ? 3.5 : camPitch > .45 && Math.abs(st.v) > .45 ? 4 : 1.8)); camOff = so + (camOff - so) * k; if (!PADB.look) camPitch = tp + (camPitch - tp) * k; }
   const sp = Math.abs(st.v), shake = st.rumble ? .006 : st.off && !st.air ? Math.min(.05, sp * .002) : 0;
   if (fpv && !st.crashed) {
     bike.updateMatrixWorld(true);
@@ -3605,7 +3638,7 @@ function updateCamera(dt) {
     camera.position.copy(body.localToWorld(V.set(0, 1.56 - zm * .22, .1 + zm * .32)));
     camera.position.x += (Math.random() - .5) * shake; camera.position.y += (Math.random() - .5) * shake;
     camera.rotation.set(st.pitch * .8 - .17 - (camPitch - .26) * .8, st.yaw + Math.PI + camOff, -(st.lean + st.wLean) * .75, 'YXZ');
-    const f = 72 + Math.min(sp, 50) * .3; if (Math.abs(camera.fov - f) > .05) { camera.fov += (f - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); }
+    const f = (72 + Math.min(sp, 50) * .3) * (SIG.act ? 1 - SIG.zoom : 1); if (Math.abs(camera.fov - f) > .05) { camera.fov += (f - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); }
     sky.position.copy(camera.position); return;
   }
   const a = st.yaw + Math.PI + camOff + (st.crashed ? st.crashT * .25 : 0), dist = st.crashed ? Math.max(camDist, 7) : camDist, hz = dist * Math.cos(camPitch);
@@ -3636,7 +3669,7 @@ function updateHud(dt) {
     $('bCoffee').textContent = 'Kawa ' + zl(CFG.coffee); $('bMotel').textContent = 'Motel ' + zl(CFG.motel);
     $('bTank').hidden = !atPump;
     $('bJob').hidden = !jh.length;
-    if (jh.length) { const np = jh.filter(a => a.act === 'pick').length, nd = jh.length - np; $('bJob').textContent = np && nd ? 'Odbierz i dostarcz' : np ? 'Odbierz ładunek' + (np > 1 ? ' (' + np + ')' : '') : 'Dostarcz' + (nd > 1 ? ' (' + nd + ')' : ''); }
+    if (jh.length) { const np = jh.filter(a => a.act === 'pick').length, nd = jh.length - np; const nl = jh.filter(a => a.act === 'lost').length; $('bJob').textContent = nl ? 'Podnieś ładunek' + (nl > 1 ? ' (' + nl + ')' : '') : np && nd ? 'Odbierz i dostarcz' : np ? 'Odbierz ładunek' + (np > 1 ? ' (' + np + ')' : '') : 'Dostarcz' + (nd > 1 ? ' (' + nd + ')' : ''); }
     $('bEngine').textContent = st.engine ? 'Wyłącz silnik' : 'Uruchom silnik'; $('bEngine').classList.toggle('off', st.engine);
   }
   { const sh = showAct && Math.abs(st.v) < .5; if (sh && !ACT.show) { ACT.sel = 0; hudT = 1; } ACT.show = sh; if (!sh) ACT.peek = false; ACT.msg = $('actMsg').textContent; }
@@ -3948,8 +3981,8 @@ function mapObjs(x0, x1, z0, z1) {
   const L = [];
   if (MIS.on && MIS.pts[MIS.i]) { const p = MIS.pts[MIS.i]; L.push({ k: 'mis' + MIS.i, x: p.x, z: p.z, name: (MIS.i === MIS.pts.length - 1 ? 'Powrót do warsztatu' : 'Części ' + (MIS.i + 1) + '/' + (MIS.pts.length - 1)) + ': ' + p.name, go: misGuide }); }
   for (const j of JOBS.list) {
-    const p = j.type === 'trial' ? (j.stage === 'go' ? j.cps[j.cp] : j.from) : j.stage === 'pick' ? j.from : j.to; if (!p) continue;
-    L.push({ k: 'job' + j.id + j.stage + (j.cp || 0), x: p.x, z: p.z, name: (j.type === 'trial' ? (j.stage === 'go' ? 'Punkt próby' : 'Start próby') : (j.stage === 'pick' ? 'Odbiór' : 'Dostawa')) + ': ' + p.name, go: () => guide(j) });
+    const p = j.type === 'trial' ? (j.stage === 'go' ? j.cps[j.cp] : j.from) : jobPt(j); if (!p) continue;
+    L.push({ k: 'job' + j.id + j.stage + (j.cp || 0), x: p.x, z: p.z, name: (j.type === 'trial' ? (j.stage === 'go' ? 'Punkt próby' : 'Start próby') : (j.stage === 'lost' ? 'Zostawiony ładunek' : j.stage === 'pick' ? 'Odbiór' : 'Dostawa')) + ': ' + p.name, go: () => guide(j) });
   }
   forStations(x0, x1, z0, z1, s => L.push(mapStObj(s)));
   return L;
@@ -4648,9 +4681,10 @@ $('rvGo').addEventListener('click', () => {
   vehicles.length = 0; used.fill(0); nav.route = nav.target = null;
   if (!placeAtStation(st.x, st.z)) { st.crashed = false; resetNear(); }
   st.dry = false; st.dryT = 0; st.rpm = 0; st.engine = false; ENG.run = false; /* v72: start przy dystrybutorze – silnik zgaszony, wyłącznik na STOP */
+  JOBS.reg = JOBS.list.length > 0; /* v87: nawigacja po zostawiony ładunek */
   resetCam(); camInit = false; $('over').hidden = true; rebuild(st.x, st.z);
   glog('KONTYNUACJA', (st.fell ? 'szpital i holowanie ' : 'holowanie ') + zl(fee) + ' · naprawa części do jazdy do ' + X + '% za ' + zl(rep) + ' · razem ' + zl(cost) + ' · stan: ' + partsLine());
-  autosave(); setTimeout(() => say(limp() ? 'limp' : 'tow'), 3000); note((cost > 0 ? 'Zapłacono ' + zl(cost) + '.' : 'Holowanie za darmo.') + (limp() ? ' Tryb awaryjny – maks. 50 km/h, napraw w serwisie.' : '') + (rp ? ' Części potrzebne do jazdy naprawione do co najmniej ' + X + '%.' : ' Bez naprawy.') + (PARTS.some(p => !p.crit && hasPart(p) && DMG[p.id] < 60) ? ' Owiewki, światła' + (hasABS() ? ' i ABS' : '') + ' – w serwisie na stacji.' : '') + ' Ruszasz ze stacji.' + (st.engine ? '' : ' Zatankuj i uruchom silnik.'), 4000);
+  autosave(); setTimeout(() => say(limp() ? 'limp' : 'tow'), 3000); note((cost > 0 ? 'Zapłacono ' + zl(cost) + '.' : 'Holowanie za darmo.') + (JOBS.list.some(j => j.stage === 'lost') ? ' Nawigacja prowadzi po zostawiony ładunek.' : '') + (limp() ? ' Tryb awaryjny – maks. 50 km/h, napraw w serwisie.' : '') + (rp ? ' Części potrzebne do jazdy naprawione do co najmniej ' + X + '%.' : ' Bez naprawy.') + (PARTS.some(p => !p.crit && hasPart(p) && DMG[p.id] < 60) ? ' Owiewki, światła' + (hasABS() ? ' i ABS' : '') + ' – w serwisie na stacji.' : '') + ' Ruszasz ze stacji.' + (st.engine ? '' : ' Zatankuj i uruchom silnik.'), 4000);
 });
 
 // ===== MISJA RATUNKOWA =====
@@ -4685,7 +4719,7 @@ function misStart() {
   setTimeout(() => say('misStart', true), 2500); autosave();
 }
 function misEnd() {
-  const t = MIS.t; MIS.on = false; misLook(false); setTarget(null);
+  const t = MIS.t; MIS.on = false; misLook(false); setTarget(null); JOBS.reg = JOBS.list.length > 0;
   PARTS.forEach(p => { if (p.crit) DMG[p.id] = Math.max(DMG[p.id], MIS_FIX); });
   const tst = MIS.test; MIS.test = false; st.fuel = FUEL.cap; if (!tst) { WALLET.money += MIS_PAY; JOBS.earned += MIS_PAY; }
   placeAtStation(st.x, st.z); st.engine = false; ENG.run = false; st.rpm = 0; resetCam(); camInit = false;
@@ -4756,7 +4790,18 @@ function ptHouse(k, m) {
   return { kind: 'house', k, m, x, z: h.z, hx: h.x, hz: h.z, name: 'Dom przy ' + roadName(0, k) + ', ' + kmTxt(h.z) };
 }
 const ptCross = (k, j) => { const c = crossing(k, j); return { kind: 'x', k, j, x: c.x, z: c.z, name: roadName(0, k) + ' / ' + roadName(1, j) }; };
-const navRef = (p, jid) => ({ rt: 0, ri: p.k, s: p.z, x: p.x, z: p.z, name: p.name, jid });
+const navRef = (p, jid) => ({ rt: p.rt || 0, ri: p.k, s: p.s ?? p.z, x: p.x, z: p.z, name: p.name, jid });
+/* v87: ładunek po upadku leży na poboczu przy miejscu wypadku (poza pasami i skrzyżowaniem) – można po niego wrócić; termin stoi, dopóki leży */
+function lostPoint(x, z) {
+  const P = roadAt(x, z), B = P.best, rt = B.t, k = B.i; let s = B.s, px = x, pz = z;
+  if (!stationPad(x, z) && Math.abs(B.lat) < B.hw + 1.3) {
+    const c = cw(B.c), c0 = rt ? c.x : c.z, lim = (rt ? c.shw : c.chw) + 8; if (Math.abs(s - c0) < lim) s = c0 + (s < c0 ? -1 : 1) * lim;
+    const I = rt ? crossInfo(s, CZ(k, s)) : spineInfo(SX(k, s), s); [px, pz] = roadPoint(rt, k, s, (B.lat < 0 ? -1 : 1) * (I.hw + 1.3));
+  }
+  return { kind: 'lost', rt, k, s, x: px, z: pz, name: 'miejsce wypadku, ' + roadName(rt, k) + ', ' + kmTxt(s) };
+}
+const jobPt = j => j.stage === 'lost' ? j.lost : j.stage === 'pick' ? j.from : j.to; /* dokąd teraz jechać (dostawy) */
+const jobNext = () => JOBS.list.find(q => q.stage === 'drop') || JOBS.list.find(q => q.stage === 'lost') || JOBS.list[0];
 const routeLen = (a, b) => { const r = makeRoute(navRef(a), navRef(b)); return r ? r.len : null; };
 const rndOf = a => a[Math.floor(Math.random() * a.length)];
 const plural = (n, a, b, c) => n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c;
@@ -4803,8 +4848,8 @@ function genOffers() {
 function offersStale() { const g = JOBS.genAt; return !g || !JOBS.offers.length || Math.hypot(st.x - g.x, st.z - g.z) > 2500 || JOBS.clock - g.c > 3; }
 function guide(j) {
   if (!j) return;
-  const p = j.type === 'trial' ? (j.stage === 'go' ? j.cps[j.cp] : j.from) : j.stage === 'pick' ? j.from : j.to;
-  setTarget(navRef(p, j.id)); if (nav.target) nav.target.name = (j.type === 'trial' ? (j.stage === 'go' ? 'punkt ' + (j.cp + 1) + '/' + j.cps.length : 'start próby') : (j.stage === 'pick' ? 'odbiór' : 'dostawa')) + ': ' + p.name;
+  const p = j.type === 'trial' ? (j.stage === 'go' ? j.cps[j.cp] : j.from) : jobPt(j);
+  setTarget(navRef(p, j.id)); if (nav.target) nav.target.name = (j.type === 'trial' ? (j.stage === 'go' ? 'punkt ' + (j.cp + 1) + '/' + j.cps.length : 'start próby') : (j.stage === 'lost' ? 'zostawiony ładunek' : j.stage === 'pick' ? 'odbiór' : 'dostawa')) + ': ' + p.name;
 }
 function dropJob(j) { JOBS.list = JOBS.list.filter(q => q !== j); if (nav.target && nav.target.jid === j.id) setTarget(null); JOBS.fragile = JOBS.list.some(q => q.type === 'fragile' && q.stage === 'drop'); }
 function acceptJob(id) {
@@ -4821,13 +4866,13 @@ function acceptJob(id) {
 }
 function abandonJob(id) {
   const j = JOBS.list.find(q => q.id === id); if (!j) return;
-  const fee = Math.round(j.pay * CFG.jobFee / 100); WALLET.money = Math.max(0, WALLET.money - fee); dropJob(j); glog('ZLECENIE PORZUCONE', '#' + j.id + ' ' + JT[j.type].n + ' (' + j.stage + ') · kara ' + zl(fee));
+  const fee = j.stage === 'lost' ? 0 : Math.round(j.pay * CFG.jobFee / 100); WALLET.money = Math.max(0, WALLET.money - fee); dropJob(j); glog('ZLECENIE PORZUCONE', '#' + j.id + ' ' + JT[j.type].n + ' (' + j.stage + ') · kara ' + zl(fee));
   note('Zrezygnowano ze zlecenia' + (fee ? ' – kara ' + zl(fee) + '.' : '.'), 3000); autosave();
 }
 function jobHere() {
   if (Math.abs(st.v) > .5) return [];
   const r = [];
-  for (const j of JOBS.list) { if (j.type === 'trial') continue; if (j.stage === 'pick' && atPoint(j.from)) r.push({ j, act: 'pick' }); else if (j.stage === 'drop' && atPoint(j.to)) r.push({ j, act: 'drop' }); }
+  for (const j of JOBS.list) { if (j.type === 'trial') continue; if (j.stage === 'pick' && atPoint(j.from)) r.push({ j, act: 'pick' }); else if (j.stage === 'lost' && atPoint(j.lost)) r.push({ j, act: 'lost' }); else if (j.stage === 'drop' && atPoint(j.to)) r.push({ j, act: 'drop' }); }
   return r;
 }
 function doJobHere() {
@@ -4835,6 +4880,8 @@ function doJobHere() {
   const msgs = []; let next = null;
   for (const { j, act } of acts) {
     if (act === 'pick') { j.stage = 'drop'; j.cond = 100; glog('ODBIÓR', '#' + j.id + ' ' + JT[j.type].n + ' · zostało ' + fmtGH(j.deadline - JOBS.clock) + ' gry'); msgs.push('Odebrano: ' + JT[j.type].n.toLowerCase() + ' → ' + j.to.name + (j.type === 'fragile' ? ' (ostrożnie z wstrząsami!)' : '')); next = next || j; }
+    else if (act === 'lost') { const d = Math.max(0, JOBS.clock - j.lostC); j.stage = 'drop'; j.deadline += d; j.acc += d; delete j.lost; delete j.lostC; next = next || j;
+      glog('ŁADUNEK PODNIESIONY', '#' + j.id + ' ' + JT[j.type].n + ' · leżał ' + fmtGH(d) + ' gry · zostało ' + fmtGH(j.deadline - JOBS.clock) + ' gry' + (j.type === 'fragile' ? ' · ładunek ' + Math.round(j.cond) + '%' : '')); msgs.push('Ładunek podniesiony → ' + j.to.name + (j.type === 'fragile' ? ' · stan ' + Math.round(j.cond) + '%' : '')); }
     else {
       const late = JOBS.clock > j.deadline, f = (late ? .5 : 1) * (j.type === 'fragile' ? j.cond / 100 : 1), pay = Math.round(j.pay * f);
       WALLET.money += pay; JOBS.earned += pay; JOBS.done++; dropJob(j); setTimeout(() => say('deliver'), 2500); achJob(j, late);
@@ -4843,7 +4890,7 @@ function doJobHere() {
     }
   }
   JOBS.fragile = JOBS.list.some(q => q.type === 'fragile' && q.stage === 'drop');
-  if (next) guide(next); else if (!nav.target) { const o = JOBS.list.find(q => q.stage === 'drop') || JOBS.list[0]; if (o) guide(o); }
+  if (next) guide(next); else if (!nav.target) { const o = jobNext(); if (o) guide(o); }
   note(msgs.join(' · '), 5000); autosave();
 }
 $('bJob').addEventListener('click', doJobHere);
@@ -4852,23 +4899,25 @@ function cargoHit(a) {
   for (const j of JOBS.list.slice()) {
     if (j.type !== 'fragile' || j.stage !== 'drop') continue;
     const c0 = j.cond; j.cond = Math.max(0, j.cond - a);
-    if (j.cond <= 0) { dropJob(j); note('Delikatny ładunek rozbity – zlecenie przepadło.', 4000); continue; }
+    if (j.cond <= 0) { dropJob(j); JOBS.broke = performance.now(); glog('ŁADUNEK STRACONY', '#' + j.id + ' ' + JT[j.type].n + ' · rozbity'); note('Delikatny ładunek rozbity – zlecenie przepadło.', 4000); continue; }
     for (const th of [75, 50, 25]) if (c0 >= th && j.cond < th) note('Ładunek ucierpiał – stan ' + Math.round(j.cond) + '%. Jedź łagodniej.', 3000);
   }
 }
 function jobsLost() {
-  const lost = JOBS.list.filter(j => j.stage === 'drop' || j.stage === 'go'); if (!lost.length) return;
-  glog('ŁADUNEK STRACONY', lost.map(j => '#' + j.id + ' ' + JT[j.type].n).join(', '));
-  lost.forEach(dropJob);
-  const tr = lost.some(j => j.type === 'trial'), n = lost.length - (tr ? 1 : 0);
-  st.reason += (n ? ' Ładunek przepadł (' + n + ' ' + plural(n, 'zlecenie', 'zlecenia', 'zleceń') + ').' : '') + (tr ? ' Próba czasowa przerwana.' : '');
+  if (JOBS.broke && performance.now() - JOBS.broke < 1000) st.reason += ' Delikatny ładunek się rozbił.';
+  const tr = JOBS.list.filter(j => j.stage === 'go'), left = JOBS.list.filter(j => j.stage === 'drop'), n = left.length;
+  if (tr.length) { glog('PRÓBA PRZERWANA', tr.map(j => '#' + j.id).join(', ')); tr.forEach(dropJob); st.reason += ' Próba czasowa przerwana.'; }
+  if (!n) return;
+  const p = lostPoint(st.x, st.z); for (const j of left) { j.stage = 'lost'; j.lost = { ...p }; j.lostC = JOBS.clock; }
+  JOBS.fragile = false; glog('ŁADUNEK ZOSTAŁ', left.map(j => '#' + j.id + ' ' + JT[j.type].n + (j.type === 'fragile' ? ' ' + Math.round(j.cond) + '%' : '')).join(', ') + ' · ' + p.name);
+  st.reason += ' Ładunek leży na miejscu wypadku' + (n > 1 ? ' (' + n + ' ' + plural(n, 'zlecenie', 'zlecenia', 'zleceń') + ')' : '') + ' – wróć po niego. Termin czeka.';
 }
 function jobsTick(dt, nowMs) {
   const realDt = JOBS.lastReal ? Math.max(0, (nowMs - JOBS.lastReal) / 1000) : 0; JOBS.lastReal = nowMs;
   if (!running) return;
   JOBS.clock += (CAL.mode === 'server' ? realDt : dt) * gameHps();
   if (st.crashed) return;
-  if (JOBS.reg) { JOBS.reg = false; if (!MIS.on && !nav.target) { const o = JOBS.list.find(q => q.stage === 'drop') || JOBS.list[0]; if (o) guide(o); } }
+  if (JOBS.reg) { JOBS.reg = false; if (!MIS.on && !nav.target) { const o = jobNext(); if (o) guide(o); } }
   for (const j of JOBS.list.slice()) {
     if (j.type === 'trial') {
       if (j.stage === 'wait') {
@@ -4886,7 +4935,7 @@ function jobsTick(dt, nowMs) {
           } else { note('Punkt ' + j.cp + '/' + j.cps.length + ' · ' + fmtMS(j.t), 1800); guide(j); }
         }
       }
-    } else {
+    } else if (j.stage !== 'lost') {
       if (JOBS.clock > j.deadline * 2 - j.acc) { dropJob(j); note('Zlecenie przepadło – za duże spóźnienie (' + j.to.name + ').', 4500); continue; }
       if (JOBS.clock > j.deadline && !j.lateN) { j.lateN = true; note('Spóźnienie! Zapłata za ' + JT[j.type].n.toLowerCase() + ' spada o połowę.', 4000); setTimeout(() => say('late'), 2000); }
     }
@@ -4902,8 +4951,9 @@ function jobLine(long) {
     if (j.stage === 'wait') return { text: pre + '⏱️ start za ' + fmtDist(Math.hypot(st.x - j.from.x, st.z - j.from.z)) + (long ? ' · zostało ' + fmtGH(j.deadline - JOBS.clock) : '') };
     return { text: pre + '⏱️ ' + fmtMS(j.t) + ' · punkt ' + (j.cp + 1) + '/' + j.cps.length + (long ? ' · złoto ' + fmtMS(j.gold) : ''), alert: j.t > j.silver };
   }
-  const p = j.stage === 'pick' ? j.from : j.to, routed = nav.route && nav.target && nav.target.jid === j.id;
+  const p = jobPt(j), routed = nav.route && nav.target && nav.target.jid === j.id;
   const d = routed ? nav.route.len - nav.route.cum[nav.route.i] : Math.hypot(st.x - p.x, st.z - p.z), left = j.deadline - JOBS.clock;
+  if (j.stage === 'lost') return { text: pre + JT[j.type].i + ' wróć po ładunek · ' + fmtDist(d) };
   return { text: pre + JT[j.type].i + ' ' + (j.stage === 'pick' ? 'odbiór ' : 'cel ') + fmtDist(d) + ' · ' + (left >= 0 ? fmtGH(left) : 'spóźnienie') + (j.type === 'fragile' && j.stage === 'drop' ? ' · ' + Math.round(j.cond) + '%' : ''), alert: left < 0 };
 }
 function renderJobs() {
@@ -4923,11 +4973,11 @@ function renderJobs() {
     } else {
       const left = j.deadline - JOBS.clock;
       d = '<div class="jd">' + pts(j.from, j.to) + ' · ' + (j.len / 1000).toFixed(1).replace('.', ',') + ' km</div>' +
-        '<div class="jd">' + (j.stage === 'pick' ? 'Do odbioru' : 'Ładunek odebrany – dowieź') + (j.type === 'fragile' && j.stage === 'drop' ? ' · stan ładunku <b>' + Math.round(j.cond) + '%</b>' : '') + '</div>' +
-        (left >= 0 ? '<div class="jd">Termin: ' + clockAt(left) + ' (za ' + fmtGH(left) + ' gry ≈ ' + fmtReal(realOf(left)) + ')</div>'
+        '<div class="jd">' + (j.stage === 'lost' ? '<b>Ładunek leży: ' + j.lost.name + '</b> – ' + fmtDist(Math.hypot(st.x - j.lost.x, st.z - j.lost.z)) + ' w linii prostej' : j.stage === 'pick' ? 'Do odbioru' : 'Ładunek odebrany – dowieź') + (j.type === 'fragile' && j.stage !== 'pick' ? ' · stan ładunku <b>' + Math.round(j.cond) + '%</b>' : '') + '</div>' +
+        (j.stage === 'lost' ? '<div class="jd">Termin stoi, dopóki nie podniesiesz ładunku (zostanie ' + fmtGH(j.deadline - j.lostC) + ' gry)</div>' : left >= 0 ? '<div class="jd">Termin: ' + clockAt(left) + ' (za ' + fmtGH(left) + ' gry ≈ ' + fmtReal(realOf(left)) + ')</div>'
           : '<div class="jd warn">Spóźnienie – zapłata −50%; przepadnie o ' + clockAt(j.deadline * 2 - j.acc - JOBS.clock) + '</div>');
     }
-    const fee = Math.round(j.pay * CFG.jobFee / 100);
+    const fee = j.stage === 'lost' ? 0 : Math.round(j.pay * CFG.jobFee / 100);
     h += '<div class="job"><div class="jt"><span>' + JT[j.type].i + ' ' + JT[j.type].n + '</span><b>' + zl(j.pay) + '</b></div>' + d +
       '<div class="jbtn"><button class="go" data-g="' + j.id + '">Prowadź</button><button data-x="' + j.id + '">Zrezygnuj' + (fee ? ' (−' + zl(fee) + ')' : '') + '</button></div></div>';
   }
@@ -4965,27 +5015,30 @@ function drawJobMarks(g, P, rot, s) {
   if (MIS.on) MIS.pts.forEach((p, i) => { if (i >= MIS.i) mark(p, i === MIS.i ? '#f2b21b' : 'rgba(242,178,27,.5)', i === MIS.pts.length - 1 ? 'W' : String(i + 1), 9 * s); });
   for (const j of JOBS.list) {
     if (j.type === 'trial') { if (j.stage === 'wait') mark(j.from, '#2f7df6', 'S', 9 * s); j.cps.forEach((p, i) => { if (j.stage === 'wait' || i >= j.cp) mark(p, i === j.cp && j.stage === 'go' ? '#2f7df6' : 'rgba(47,125,246,.55)', i === j.cps.length - 1 ? 'M' : String(i + 1), 8 * s); }); }
-    else { if (j.stage === 'pick') mark(j.from, '#f0952a', '↑', 9 * s); mark(j.to, j.stage === 'drop' ? '#2b9d55' : 'rgba(43,157,85,.55)', '↓', 9 * s); }
+    else { if (j.stage === 'pick') mark(j.from, '#f0952a', '↑', 9 * s); if (j.stage === 'lost') mark(j.lost, '#e0503c', '!', 9 * s); mark(j.to, j.stage === 'drop' ? '#2b9d55' : 'rgba(43,157,85,.55)', '↓', 9 * s); }
   }
 }
 /* słupy światła nad celami zleceń (widać z daleka) */
 const beamMat = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .3, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false, side: THREE.DoubleSide });
 const beamGeo = new THREE.CylinderGeometry(1.4, 1.4, 90, 12, 1, true); beamGeo.translate(0, 45, 0);
-const BEAMC = { pick: beamMat(0xff9a2a), drop: beamMat(0x46e07a), cp: beamMat(0x4a9cff) };
+const BEAMC = { pick: beamMat(0xff9a2a), drop: beamMat(0x46e07a), cp: beamMat(0x4a9cff), lost: beamMat(0xff5a3c) };
+/* v87: paczka leżąca przy miejscu wypadku */
+const crates = Array.from({ length: 6 }, () => { const g = new THREE.Group(), a = new THREE.Mesh(new THREE.BoxGeometry(.8, .55, .6), new THREE.MeshLambertMaterial({ color: 0xb98a55 })), b = new THREE.Mesh(new THREE.BoxGeometry(.14, .56, .61), new THREE.MeshLambertMaterial({ color: 0xe9d9b0 })); a.castShadow = true; g.add(a, b); g.visible = false; scene.add(g); return g; });
 const beams = Array.from({ length: 6 }, () => { const m = new THREE.Mesh(beamGeo, BEAMC.pick); m.visible = false; m.frustumCulled = false; scene.add(m); return m; });
 function jobBeams() {
   const T = [];
   if (MIS.on && MIS.pts[MIS.i]) T.push([MIS.pts[MIS.i], 'drop']);
   for (const j of JOBS.list) {
     if (j.type === 'trial') { if (j.stage === 'wait') T.push([j.from, 'cp']); else for (let i = j.cp; i < Math.min(j.cps.length, j.cp + 2); i++) T.push([j.cps[i], 'cp']); }
-    else T.push([j.stage === 'pick' ? j.from : j.to, j.stage]);
+    else T.push([jobPt(j), j.stage]);
   }
   beams.forEach((b, i) => { const t = T[i]; b.visible = !!t && running; if (!t) return; const p = t[0]; b.material = BEAMC[t[1]]; b.position.set(p.x, R(p.x, p.z), p.z); });
+  const L = JOBS.list.filter(j => j.stage === 'lost'); crates.forEach((g, i) => { const j = L[i]; g.visible = !!j && running; if (!j) return; const p = j.lost, x = p.x + (i % 3) * .95 - (i ? .4 : 0), z = p.z + (i > 2 ? .9 : 0); g.position.set(x, H(x, z) + .27, z); g.rotation.y = j.id * 1.7; });
 }
 function jobsSnap() { return { list: JOBS.list, offers: JOBS.offers, clock: JOBS.clock, earned: JOBS.earned, done: JOBS.done, seq: JOBS.seq, genAt: JOBS.genAt }; }
 function jobsLoad(d, off) {
   const ok = d && typeof d === 'object';
-  JOBS.list = ok && Array.isArray(d.list) ? d.list.filter(j => j && JT[j.type] && j.from && j.to) : [];
+  JOBS.list = ok && Array.isArray(d.list) ? d.list.filter(j => j && JT[j.type] && j.from && j.to && (j.stage !== 'lost' || j.lost)) : [];
   JOBS.offers = ok && Array.isArray(d.offers) ? d.offers.filter(j => j && JT[j.type] && j.from && j.to) : [];
   JOBS.clock = ok ? num(d.clock, 0) : 0; JOBS.earned = ok ? num(d.earned, 0, 0) : 0; JOBS.done = ok ? num(d.done, 0, 0) : 0; JOBS.seq = ok ? num(d.seq, 1, 1) : 1; JOBS.genAt = ok && d.genAt ? d.genAt : null;
   if (CAL.mode === 'server' && off > 0) JOBS.clock += off * gameHps();
@@ -5328,6 +5381,28 @@ setTimeMode(pref('time', 'server') === 'manual' ? 'manual' : 'server'); applyCfg
 if (pref('view', 'eyes') === 'eyes') toggleView(); /* domyślnie widok z oczu; wybór zapamiętywany */
 SAY.on = pref('say', '1') === '1'; $('sayChk').checked = SAY.on; $('sayChk').addEventListener('change', e => { SAY.on = e.target.checked; setPref('say', SAY.on ? '1' : '0'); if (!SAY.on) { $('say').hidden = true; SAY.t = 0; } }); /* v78: napisy kierowcy */
 AFC.on = pref('afc', '1') === '1'; $('afcChk').checked = AFC.on; $('afcChk').addEventListener('change', e => { AFC.on = e.target.checked; setPref('afc', AFC.on ? '1' : '0'); }); /* v72: autofocus */
+SIG.on = pref('sig', '1') === '1'; $('sigChk').checked = SIG.on; $('sigChk').addEventListener('change', e => { SIG.on = e.target.checked; setPref('sig', SIG.on ? '1' : '0'); }); /* v87: patrzenie na sygnalizację */
+{ const f = v => { SIG.zoom = clamp(v, 0, 50) / 100; $('sigZV').textContent = Math.round(SIG.zoom * 100) + '%'; }, v0 = +pref('sigZ', '25'); $('sigZ').value = isFinite(v0) ? v0 : 25; f(+$('sigZ').value); $('sigZ').addEventListener('input', e => { f(+e.target.value); setPref('sigZ', e.target.value); }); }
+/* v87: domyślne wszystkie ustawienia gracza (bez zapisanych gier, samouczka i narzędzi administracyjnych) */
+$('setDef').addEventListener('click', e => { const b = e.currentTarget; twoStep(b, () => {
+  delete b.dataset.armed; b.textContent = 'Przywróć domyślne';
+  const chk = (id, v) => { if ($(id).checked !== v) { $(id).checked = v; $(id).dispatchEvent(new Event('change')); } }, rng = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('input')); };
+  setTilt(false); chk('tInv', false);
+  Object.assign(MOD, { mode: 'unlock', spd: 90, brk: 60, pad: false }); setPref('modMode', 'unlock'); setPref('modSpd', 90); setPref('modBrk', 60); setPref('modPad', '0'); applyMod();
+  setGps(false); if (!fpv) toggleView(); chk('afcChk', true); chk('sigChk', true); rng('sigZ', 25);
+  rng('noteN', 5); rng('noteR', 8); chk('sayChk', true); setVol(100); chk('fpvBtnChk', true); chk('fpsChk', false); setVrLean(false);
+  const pn = GFX.panel; gfxDefaults(); GFX.panel = pn; gfxSave(); gfxUI(); gfxLog();
+  glog('USTAWIENIA', 'przywrócone domyślne'); note('Przywrócono domyślne ustawienia gry.', 3000); }); });
+/* v87: suwaki na dotyku – ruch w pionie przewija, dopiero ruch w poziomie zmienia wartość (względem miejsca dotknięcia, bez skoków) */
+if (isTouch) for (const inp of document.querySelectorAll('input[type=range]')) {
+  const lab = inp.closest('label'); if (!lab) continue; inp.style.pointerEvents = 'none'; lab.style.touchAction = 'pan-y'; let D = null;
+  lab.addEventListener('pointerdown', e => { const q = inp.getBoundingClientRect(); if (e.clientY < q.top - 6 || e.clientY > q.bottom + 6 || e.clientX < q.left - 14 || e.clientX > q.right + 14) return; D = { id: e.pointerId, x: e.clientX, y: e.clientY, v: +inp.value, w: Math.max(40, q.width - 16), on: false }; });
+  lab.addEventListener('pointermove', e => { if (!D || e.pointerId !== D.id) return; const dx = e.clientX - D.x, dy = e.clientY - D.y;
+    if (!D.on) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { D = null; return; } if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.5) return; D.on = true; D.x = e.clientX; try { lab.setPointerCapture(e.pointerId); } catch (_) {} return; }
+    const v0 = inp.value; inp.value = D.v + dx / D.w * (inp.max - inp.min); if (inp.value !== v0) inp.dispatchEvent(new Event('input', { bubbles: true })); });
+  const end = e => { if (!D || e.pointerId !== D.id) return; const on = D.on; D = null; if (on) inp.dispatchEvent(new Event('change', { bubbles: true })); };
+  lab.addEventListener('pointerup', end); lab.addEventListener('pointercancel', end); lab.addEventListener('click', e => { if (e.target !== inp) e.preventDefault(); });
+}
 $('vEyes').classList.toggle('on', fpv); $('vBack').classList.toggle('on', !fpv); /* v72: przełącznik zgodny z faktycznym widokiem (wcześniej „Z oczu” zaznaczone także przy widoku zza) */
 }
 </script>
