@@ -466,9 +466,9 @@ body.admin p.adm-only,body.admin span.adm-only{color:#cdb8ff}
 .jh{margin:16px 0 2px;font-size:19px;font-weight:800}
 .job{padding:10px 0;border-top:1px solid var(--line)}.job:first-child{border-top:0}
 .job .jt{display:flex;justify-content:space-between;gap:10px;font-size:19px;font-weight:800}.job .jt b{color:#7ee08f;white-space:nowrap}
-.job .jd{font-size:15px;opacity:.9;line-height:1.35}.job .jd.warn{color:#ffb4a6;opacity:1}
+.job .jd{font-size:15px;opacity:.9;line-height:1.35}.job .jd.warn{color:#ffb4a6;opacity:1}.job .sl0{color:#7ee08f}.job .sl1{color:#f5c542}.job .sl2{color:#ff9a8a}.job .dn{width:15px;height:15px;vertical-align:-2px;color:#ffe9a8}
 .job{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}.job>*{grid-column:1}
-.job .jbtn{grid-column:2;grid-row:1 / span 5;align-self:center;display:flex;flex-direction:column;gap:6px;width:128px}.job .jbtn button{min-height:42px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.1);font-size:16px;font-weight:700}
+.job .jbtn{grid-column:2;grid-row:1 / span 7;align-self:center;display:flex;flex-direction:column;gap:6px;width:128px}.job .jbtn button{min-height:42px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.1);font-size:16px;font-weight:700}
 .job .jbtn button.go{background:rgba(43,157,85,.6)}.job .jbtn button:disabled{opacity:.4;cursor:not-allowed}
 .jempty{font-size:15px;opacity:.7;padding:6px 0}
 #bJob{background:rgba(43,157,85,.9)}
@@ -1159,6 +1159,11 @@ const CFG = { ...CFG_DEF };
 const fallV = () => CFG.fall / 3.6; /* v87: od tej prędkości zbliżania zderzenie kończy się upadkiem */
 function cfgClean(o) { const r = {}; if (o && typeof o === 'object') for (const [k, , , lo, hi] of CFG_UI) { const v = +o[k]; if (o[k] !== undefined && o[k] !== null && o[k] !== '' && isFinite(v)) r[k] = Math.min(hi, Math.max(lo, v)); } return r; }
 try { Object.assign(CFG, cfgClean(JSON.parse(localStorage.getItem('mg_cfg') || '{}'))); } catch (_) {}
+/* v88: średnie tempo z ostatniego ~kilometra (czas dojazdu w zleceniach); postój z pracującym silnikiem liczy się najwyżej 30 s, z wyłączonym wcale */
+const PACE0 = 60 / 3.6, PACE = { d: 1000, t: 60, s: 0 };
+const pace = () => clamp(PACE.d / PACE.t, 20 / 3.6, 200 / 3.6);
+const paceSet = v => { PACE.d = 1000; PACE.t = 1000 / v; PACE.s = 0; };
+function paceStep(sp, dt) { if (MIS.on || !st.engine) return; if (sp < .5) { PACE.s += dt; if (PACE.s > 30) return; } else PACE.s = 0; const k = Math.exp(-sp * dt / 1000); PACE.d = PACE.d * k + sp * dt; PACE.t = PACE.t * k + dt; }
 const FUEL = { cap: 15, rate: 1.2, scale: CFG.fuel, price: CFG.fuelPrice, get start() { return this.cap * clamp(CFG.startFuel, 0, 100) / 100; } };
 /* uszkodzenia: stan 0–100% każdej części; krytyczne przy 0% unieruchamiają motocykl */
 const PARTS = [
@@ -1852,7 +1857,7 @@ function step(dt, thr, brk, steerIn, rb = 0) {
     if (km > 0) { const wk = km * CFG.wear; for (const pp of PARTS) hurt(pp.id, pp.wear * wk); if (st.rpm > 9000 && thr > .8) hurt('engine', wk * CFG.revWear); if (st.off) hurt('susp', wk * .8); }
     hurt('tires', st.over * sp * dt * .002 * CFG.wear); hurt('brakes', brD * sp * dt * .0006 * CFG.wear);
     /* v78: część do jazdy nie spada poniżej PMIN – zamiast unieruchomienia tryb awaryjny (limpTick) */ }
-  st.odo += sp * dt; if (fUsed > 0 && sp > 3 && !st.air) { const inst = fUsed / (sp * dt), w = Math.min(1, sp * dt / RNG.win); st.lpm = (st.lpm || rngDef()) + (inst - (st.lpm || rngDef())) * w; } st.wr += v / .34 * dt; st.driveT += dt; st.maxV = Math.max(st.maxV, sp);
+  paceStep(sp, dt); st.odo += sp * dt; if (fUsed > 0 && sp > 3 && !st.air) { const inst = fUsed / (sp * dt), w = Math.min(1, sp * dt / RNG.win); st.lpm = (st.lpm || rngDef()) + (inst - (st.lpm || rngDef())) * w; } st.wr += v / .34 * dt; st.driveT += dt; st.maxV = Math.max(st.maxV, sp);
   if (rbk && sp > 1) hurt('brakes', rbk * 2 * sp * dt * .0006 * CFG.wear);
   st.pump = null;
   if (pad) { const [lx, lz] = toLocal(pad.s, st.x, st.z); for (const q of PUMPS) if (Math.abs(lx - q[0]) < 1.3 && Math.abs(lz - q[1]) < 2.2) { st.pump = q; break; } }
@@ -2579,7 +2584,7 @@ for (const b of document.querySelectorAll('#blk button')) b.addEventListener('po
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 // ===== DZIENNIK GRY =====
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v87', GAME_SEMVER = '0.31.0';
+const GAME_VER = 'v88', GAME_SEMVER = '0.31.1';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -3123,7 +3128,8 @@ const ICO_S = {
   plus: 'M12 5v14M5 12h14',
   tow: 'M2 16V8h11v8M13 10.5h4.5L21 14v2h-8M4 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M15 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M8 16h7',
   trophy: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3',
-  lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4'
+  lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+  sun: 'M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4'
 };
 const ICO = Object.fromEntries(Object.entries(ICO_S).map(([k, v]) => [k, new Path2D(v)]));
 /* ikonki w HTML (v69): <svg> z tych samych ścieżek co na ekranie motocykla */
@@ -3261,8 +3267,14 @@ function drawDash() {
     if (ACT.show) { const it0 = ACT.items[0]; if (it0) { it0.cx = mw - 39; it0.cy = navH + 36; } g.fillStyle = 'rgba(16,22,20,.88)'; rrect(g, mw - 70, navH + 8, 62, 56, 10); g.fill(); g.strokeStyle = padSel(0) ? '#fff' : 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.stroke(); icon(g, mw - 39, navH + 36, 34, '#eaf2f5', 'grid'); reg(mw - 70, navH + 8, 62, 56, () => { ACT.peek = false; }); }
     /* zlecenie (dotknięcie – aplikacja Zlecenia), stacja i nazwa drogi */
     { const jl = jobLine(false), E = { '📦': 'pkg', '🏠': 'house', '🥚': 'egg', '⏱': 'watch' }, em = (jl.text.match(/\p{Extended_Pictographic}/u) || [])[0];
+      if (jl.two) { const Q = jl.two, lh = 78, ly = ah - 58 - lh, lw = mw - 16, cx2 = 8 + 48 + (lw - 48) * .52; g.fillStyle = ['rgba(30,104,58,.94)', 'rgba(122,86,10,.95)', 'rgba(170,40,28,.94)'][jl.lvl]; rrect(g, 8, ly, lw, lh, 10); g.fill(); icon(g, 34, ly + lh / 2, 32, '#fff', Q.ic, 2);
+        g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+        const cell = (x, y, w, q, end) => { const [a, b] = Array.isArray(q) ? q : ['', q], t = a ? a + ' ' : ''; let f = 28, wa = 0; for (; f > 17; f--) { g.font = F('500 ' + Math.round(f * .82) + 'px'); wa = t ? g.measureText(t).width : 0; g.font = F('700 ' + f + 'px'); if (wa + g.measureText(b).width + (end ? 28 : 0) <= w) break; }
+          if (t) { g.font = F('500 ' + Math.round(f * .82) + 'px'); g.fillStyle = 'rgba(255,255,255,.82)'; g.fillText(t, x, y); } g.font = F('700 ' + f + 'px'); g.fillStyle = '#fff'; g.fillText(b, x + wa, y); if (end) icon(g, x + wa + g.measureText(b).width + 17, y - 9, 24, '#ffe9a8', end, 2.2); };
+        cell(56, ly + 32, cx2 - 64, Q.a); cell(cx2, ly + 32, 8 + lw - cx2 - 8, Q.b); cell(56, ly + 66, cx2 - 64, Q.c); cell(cx2, ly + 66, 8 + lw - cx2 - 8, Q.d, Q.n);
+        reg(8, ly, lw, lh, () => openMap(true, 'jobs')); } else {
       const t = jl.text.replace(/\p{Extended_Pictographic}\uFE0F?\s?/gu, '').trim(), [x0, w] = chip(g, F, 8, ah - 100, 44, E[em] || 'pkg', t, jl.alert ? 'rgba(170,40,28,.92)' : JOBS.list.length ? 'rgba(30,104,58,.92)' : 'rgba(16,22,20,.85)', '#fff', false, mw - 16);
-      reg(x0, ah - 100, w, 44, () => openMap(true, 'jobs')); }
+      reg(x0, ah - 100, w, 44, () => openMap(true, 'jobs')); } }
     { const rn = curRoad(), [rx] = chip(g, F, mw - 8, ah - 50, 42, null, rn, 'rgba(16,22,20,.85)', '#fff', true, mw / 2);
       const sd = nextStation(); if (sd != null) chip(g, F, 8, ah - 50, 42, 'pump', sd < 950 ? Math.max(0, Math.round(sd / 10) * 10) + ' m' : (sd / 1000).toFixed(1) + ' km', 'rgba(16,22,20,.85)', '#eaf2f5', false, rx - 16); }
   }
@@ -4226,7 +4238,7 @@ const readSlot = i => { try { const t = localStorage.getItem(SKEY(i)); return t 
 const SAVE = { slot: 1, t: 0, fail: false, hiddenAt: 0 };
 { let a = +pref('active', '0'); if (!(a >= 1 && a <= SLOTS)) { a = 1; let best = -1; for (let i = 1; i <= SLOTS; i++) { const d = readSlot(i); if (d && num(d.ts, 0) > best) { best = num(d.ts, 0); a = i; } } } SAVE.slot = a; }
 function snapshot() {
-  return { v: 3, ts: Date.now(), jobs: jobsSnap(), x: st.x, z: st.z, yaw: st.yaw, fuel: st.fuel, lpm: st.lpm || 0, odo: st.odo, driveT: st.driveT, maxV: st.maxV, money: WALLET.money,
+  return { v: 3, ts: Date.now(), jobs: jobsSnap(), x: st.x, z: st.z, yaw: st.yaw, fuel: st.fuel, lpm: st.lpm || 0, pace: Math.round(pace() * 100) / 100, odo: st.odo, driveT: st.driveT, maxV: st.maxV, money: WALLET.money,
     dmg: Object.fromEntries(PARTS.map(p => [p.id, DMG[p.id]])), time: W.time, speed: W.speed, wmode: W.mode, wtarget: W.target, wcur: { ...W.cur }, wet: W.wet, snow: W.snowCover, lights: lightMode,
     fat: FAT.v, rest: FAT.mode === 'bed' || FAT.mode === 'nap' ? FAT.mode : null, nfloor: FAT.floor, coffees: FAT.coffees,
     over: st.crashed ? { reason: st.reason, fell: !!st.fell } : null, nick: NICK.v || undefined, mis: misSnap(), ach: achSnap() };
@@ -4259,7 +4271,7 @@ function applySnap(d) {
   const yaw = num(d.yaw, 0);
   Object.assign(st, { x: num(d.x, 0), z: num(d.z, START_Z), yaw, velYaw: yaw, v: 0, vy: 0, lean: 0, steer: 0, air: false, susp: 0, suspV: 0, slip: 0, over: 0, latV: 0, crashed: false, crashT: 0,
     odo: num(d.odo, 0, 0), driveT: num(d.driveT, 0, 0), maxV: num(d.maxV, 0, 0), fuel: num(d.fuel, FUEL.start, 0, FUEL.cap), lpm: num(d.lpm, 0, 0, 1) || 0, engine: false, dry: false, dryT: 0, added: 0, rpm: 0, revT: 0, warned: false });
-  st.y = st.lastG = H(st.x, st.z); ENG.run = false; /* v72: wznowienie – wyłącznik na STOP */
+  paceSet(num(d.pace, PACE0, 20 / 3.6, 200 / 3.6)); st.y = st.lastG = H(st.x, st.z); ENG.run = false; /* v72: wznowienie – wyłącznik na STOP */
   for (const p of PARTS) DMG[p.id] = num(d.dmg && d.dmg[p.id], 100, p.crit ? PMIN : 0, 100); /* v78: części do jazdy co najmniej PMIN (starsze zapisy z 0% – tryb awaryjny zamiast końca gry) */
   WALLET.money = num(d.money, WALLET.start, 0); WALLET.acc = 0;
   if (CAL.mode !== 'server') W.time = num(d.time, 16.9, 0, 24) % 24;
@@ -4370,7 +4382,7 @@ startInfo();
 function restart() {
   vehicles.length = 0; used.fill(0); nav.route = nav.target = null;
   if (!placeAtStation(0, START_Z)) placeOnRoad(0, 0, START_Z, 1);
-  st.odo = 0; st.driveT = 0; st.maxV = 0; st.fuel = FUEL.start; st.lpm = 0; st.engine = false; ENG.run = false; NICK.v = ''; /* v72: nowa gra – silnik wyłączony i wyłącznik na STOP */ st.dry = false; st.dryT = 0; st.added = 0; st.rpm = 0; PARTS.forEach(p => { DMG[p.id] = 100; }); WALLET.money = WALLET.start; WALLET.acc = 0;
+  paceSet(PACE0); st.odo = 0; st.driveT = 0; st.maxV = 0; st.fuel = FUEL.start; st.lpm = 0; st.engine = false; ENG.run = false; NICK.v = ''; /* v72: nowa gra – silnik wyłączony i wyłącznik na STOP */ st.dry = false; st.dryT = 0; st.added = 0; st.rpm = 0; PARTS.forEach(p => { DMG[p.id] = 100; }); WALLET.money = WALLET.start; WALLET.acc = 0;
   Object.assign(FAT, { v: 0, pre: null, mode: null, coffees: 0, warn: 0, blink: 0, ms: 0 }); $('rest').hidden = true; st.crashed = false;
   jobsLoad(null, 0); misLoad(null); achLoad(null);
   resetCam(); camInit = false; $('over').hidden = true;
@@ -4860,7 +4872,7 @@ function acceptJob(id) {
   const j = { ...o, acc: JOBS.clock, deadline: JOBS.clock + o.durS * gameHps(), stage: o.type === 'trial' ? 'wait' : 'pick', cond: 100, t: 0, cp: 0 };
   glog('OFERTY DO WYBORU', JOBS.offers.map(q => (q === o ? '[wybrana] ' : '') + '#' + q.id + ' ' + JT[q.type].n + ' ' + f1(q.len / 1000) + ' km + dojazd ' + f1(Math.hypot(st.x - q.from.x, st.z - q.from.z) / 1000) + ' km · ' + zl(q.pay)).join(' | '));
   JOBS.offers = JOBS.offers.filter(q => q !== o); JOBS.list.push(j); guide(j);
-  glog('ZLECENIE PRZYJĘTE', '#' + j.id + ' ' + JT[j.type].n + ': ' + j.from.name + (j.type === 'trial' ? ' · ' + j.cps.length + ' punktów · złoto ' + fmtMS(j.gold) + ' / srebro ' + fmtMS(j.silver) + ' / brąz ' + fmtMS(j.bronze) : ' → ' + j.to.name) + ' · trasa ' + f1(j.len / 1000) + ' km · dojazd ' + f1(Math.hypot(st.x - j.from.x, st.z - j.from.z) / 1000) + ' km w linii prostej · zapłata ' + zl(j.pay) + ' · termin za ' + fmtGH(j.deadline - JOBS.clock) + ' gry');
+  glog('ZLECENIE PRZYJĘTE', '#' + j.id + ' ' + JT[j.type].n + ': ' + j.from.name + (j.type === 'trial' ? ' · ' + j.cps.length + ' punktów · złoto ' + fmtMS(j.gold) + ' / srebro ' + fmtMS(j.silver) + ' / brąz ' + fmtMS(j.bronze) : ' → ' + j.to.name) + ' · trasa ' + f1(j.len / 1000) + ' km · dojazd ' + f1(Math.hypot(st.x - j.from.x, st.z - j.from.z) / 1000) + ' km w linii prostej · zapłata ' + zl(j.pay) + ' · termin za ' + fmtGH(j.deadline - JOBS.clock) + ' gry' + (j.type === 'trial' ? '' : ' · zapas ' + Math.round(jobEta(j).slack / 60) + ' min przy ' + Math.round(pace() * 3.6) + ' km/h'));
   note('Przyjęto: ' + JT[j.type].n + ' – ' + (j.type === 'trial' ? 'jedź na start: ' + j.from.name : 'odbiór: ' + j.from.name) + '. Nawigacja ustawiona.', 4000);
   autosave();
 }
@@ -4941,7 +4953,23 @@ function jobsTick(dt, nowMs) {
     }
   }
 }
-/* jedna linia na ekran motocykla / panel telefonu */
+/* v88: czasy dojazdu – odległość po drogach (zapamiętana na 3 s / 60 m) i średnie tempo gracza; czasy realne */
+const RTC = new Map();
+function roadTo(p) {
+  if (atPoint(p)) return 0;
+  const k = Math.round(p.x) + ':' + Math.round(p.z), c = RTC.get(k), n = performance.now(); if (c && n - c.t < 3000 && Math.hypot(c.x - st.x, c.z - st.z) < 60) return c.d;
+  const q = makeRoute(playerRoadRef(), navRef(p)), d = q ? q.len : Math.hypot(st.x - p.x, st.z - p.z) * 1.3; if (RTC.size > 60) RTC.clear(); RTC.set(k, { d, t: n, x: st.x, z: st.z }); return d;
+}
+const kmF = d => fmtDist(d).replace('.', ',');
+const minF = (t, up) => { if (!isFinite(t)) return '–'; if (t < 60) return up ? '1 min' : Math.max(0, Math.floor(t)) + ' s'; const m = up ? Math.ceil(t / 60 - .25) : Math.floor(t / 60); return m < 90 ? m + ' min' : Math.floor(m / 60) + ' h ' + m % 60 + ' min'; };
+const isNight = gh => Math.abs((((W.time + gh) % 24) + 24) % 24 - 12) > dayLen() / 2;
+const slackLvl = (t, L) => t < 0 ? 2 : t < Math.min(120, L * .15) ? 1 : 0; /* na styk: zapas < 2 min albo < 15% pozostałego czasu (krótkie trasy) */
+const jobDist = j => nav.route && nav.target && nav.target.jid === j.id ? nav.route.len - nav.route.cum[nav.route.i] : roadTo(jobPt(j));
+function jobEta(j) { const d = jobDist(j), rest = j.stage === 'pick' ? j.len : 0, left = realOf(j.deadline - JOBS.clock); return { d, go: d / pace(), left, slack: left - (d + rest) / pace() }; }
+const legTxt = (n, d) => '<div class="jd">' + n + ': ' + (d < 1 ? 'jesteś na miejscu' : '<b>' + kmF(d) + '</b> · ok. ' + minF(d / pace(), true) + ' (' + fmtGH(d / pace() * gameHps()) + ' gry)') + '</div>';
+const slackTxt = (t, L) => '<b class="sl' + slackLvl(t, L) + '">' + (t < 0 ? 'nie zdążysz w tym tempie' : 'zapas ok. ' + minF(t)) + '</b>';
+const untilTxt = gh => clockAt(gh) + ' ' + svgI(isNight(gh) ? 'moon' : 'sun', 'dn');
+/* jedna linia na ekran motocykla / panel telefonu (two – cztery pola etykiety w dwóch liniach) */
 function jobLine(long) {
   if (MIS.on) return misLine(long);
   const L = JOBS.list; if (!L.length) return { text: long ? '📦 Zlecenia – dotknij, żeby wybrać' : '📦 Zlecenia' };
@@ -4951,10 +4979,11 @@ function jobLine(long) {
     if (j.stage === 'wait') return { text: pre + '⏱️ start za ' + fmtDist(Math.hypot(st.x - j.from.x, st.z - j.from.z)) + (long ? ' · zostało ' + fmtGH(j.deadline - JOBS.clock) : '') };
     return { text: pre + '⏱️ ' + fmtMS(j.t) + ' · punkt ' + (j.cp + 1) + '/' + j.cps.length + (long ? ' · złoto ' + fmtMS(j.gold) : ''), alert: j.t > j.silver };
   }
-  const p = jobPt(j), routed = nav.route && nav.target && nav.target.jid === j.id;
-  const d = routed ? nav.route.len - nav.route.cum[nav.route.i] : Math.hypot(st.x - p.x, st.z - p.z), left = j.deadline - JOBS.clock;
-  if (j.stage === 'lost') return { text: pre + JT[j.type].i + ' wróć po ładunek · ' + fmtDist(d) };
-  return { text: pre + JT[j.type].i + ' ' + (j.stage === 'pick' ? 'odbiór ' : 'cel ') + fmtDist(d) + ' · ' + (left >= 0 ? fmtGH(left) : 'spóźnienie') + (j.type === 'fragile' && j.stage === 'drop' ? ' · ' + Math.round(j.cond) + '%' : ''), alert: left < 0 };
+  const E = jobEta(j), gh = j.deadline - JOBS.clock, ic = j.type === 'house' ? 'house' : j.type === 'fragile' ? 'egg' : 'pkg', cnd = j.type === 'fragile' && j.stage !== 'pick' ? ' · ' + Math.round(j.cond) + '%' : '';
+  if (j.stage === 'lost') return { text: pre + JT[j.type].i + ' wróć po ładunek · ' + kmF(E.d), lvl: 1, two: { ic, a: pre + kmF(E.d) + cnd, b: ['dojazd', minF(E.go, true)], c: ['', 'wróć po ładunek'], d: ['', 'termin stoi'] } };
+  const late = gh < 0, lvl = late ? 2 : slackLvl(E.slack, E.left), nm = j.stage === 'pick' ? 'odbiór ' : 'cel ';
+  return { text: pre + JT[j.type].i + ' ' + nm + kmF(E.d) + cnd + ' · dojazd ' + minF(E.go, true) + ' · ' + (late ? 'spóźnienie' : 'zostało ' + minF(E.left)), alert: lvl === 2, lvl,
+    two: { ic, a: pre + (j.stage === 'pick' ? nm : '') + (E.d < 1 ? 'tutaj' : kmF(E.d)) + cnd, b: E.d < 1 ? ['', 'zatrzymaj się'] : ['dojazd', minF(E.go, true)], c: late ? ['po terminie', '−50%'] : ['zostało', minF(E.left)], d: late ? ['przepada', clockAt(j.deadline * 2 - j.acc - JOBS.clock)] : ['do', clockAt(gh)], n: isNight(late ? j.deadline * 2 - j.acc - JOBS.clock : gh) ? 'moon' : 'sun' } };
 }
 function renderJobs() {
   if (offersStale()) genOffers();
@@ -4972,9 +5001,10 @@ function renderJobs() {
           : '<div class="jd">W trakcie: ' + fmtMS(j.t) + ' · następny punkt ' + (j.cp + 1) + '/' + j.cps.length + '</div>');
     } else {
       const left = j.deadline - JOBS.clock;
-      d = '<div class="jd">' + pts(j.from, j.to) + ' · ' + (j.len / 1000).toFixed(1).replace('.', ',') + ' km</div>' +
-        '<div class="jd">' + (j.stage === 'lost' ? '<b>Ładunek leży: ' + j.lost.name + '</b> – ' + fmtDist(Math.hypot(st.x - j.lost.x, st.z - j.lost.z)) + ' w linii prostej' : j.stage === 'pick' ? 'Do odbioru' : 'Ładunek odebrany – dowieź') + (j.type === 'fragile' && j.stage !== 'pick' ? ' · stan ładunku <b>' + Math.round(j.cond) + '%</b>' : '') + '</div>' +
-        (j.stage === 'lost' ? '<div class="jd">Termin stoi, dopóki nie podniesiesz ładunku (zostanie ' + fmtGH(j.deadline - j.lostC) + ' gry)</div>' : left >= 0 ? '<div class="jd">Termin: ' + clockAt(left) + ' (za ' + fmtGH(left) + ' gry ≈ ' + fmtReal(realOf(left)) + ')</div>'
+      const E = jobEta(j); d = '<div class="jd">' + pts(j.from, j.to) + '</div>' +
+        (j.stage === 'pick' ? '' : '<div class="jd">' + (j.stage === 'lost' ? '<b>Ładunek leży: ' + j.lost.name + '</b>' : j.stage === 'pick' ? 'Do odbioru' : 'Ładunek odebrany – dowieź') + (j.type === 'fragile' && j.stage !== 'pick' ? ' · stan ładunku <b>' + Math.round(j.cond) + '%</b>' : '') + '</div>') +
+        (j.stage === 'pick' ? legTxt('Do odbioru', E.d) : j.stage === 'lost' ? legTxt('Do ładunku', E.d) : '') + (j.stage === 'drop' ? legTxt('Do celu', E.d) : legTxt(j.stage === 'lost' ? 'Cała trasa zlecenia' : 'Do celu', j.len)) +
+        (j.stage === 'lost' ? '<div class="jd">Termin stoi, dopóki nie podniesiesz ładunku (zostanie ' + fmtGH(j.deadline - j.lostC) + ' gry)</div>' : left >= 0 ? '<div class="jd">Zostało: <b>' + minF(E.left) + '</b> (' + fmtGH(left) + ' gry) · do ' + untilTxt(left) + ' · ' + slackTxt(E.slack, E.left) + '</div>'
           : '<div class="jd warn">Spóźnienie – zapłata −50%; przepadnie o ' + clockAt(j.deadline * 2 - j.acc - JOBS.clock) + '</div>');
     }
     const fee = j.stage === 'lost' ? 0 : Math.round(j.pay * CFG.jobFee / 100);
@@ -4983,7 +5013,7 @@ function renderJobs() {
   }
   $('jAct').innerHTML = h || '<div class="jempty">Brak – wybierz ofertę z listy ofert.</div>';
   /* zakładki rodzajów ofert + sortowanie: odległość do odbioru / startu, potem długość trasy, potem zapłata (malejąco) */
-  const dist = o => Math.hypot(st.x - o.from.x, st.z - o.from.z), cnt = t => JOBS.offers.filter(o => o.type === t).length;
+  const dist = o => roadTo(o.from), cnt = t => JOBS.offers.filter(o => o.type === t).length;
   const TT = ['parcel', 'house', 'fragile', 'trial'];
   if (!JT[JOBS.tab] || !cnt(JOBS.tab)) JOBS.tab = TT.find(t => cnt(t)) || JOBS.tab || 'parcel'; /* pusta zakładka → pierwsza z ofertami */
   if (!JT[JOBS.tab]) JOBS.tab = 'parcel';
@@ -4992,11 +5022,11 @@ function renderJobs() {
     .sort((a, b) => Math.abs(a[1] - b[1]) > 50 ? a[1] - b[1] : Math.abs(a[0].len - b[0].len) > 50 ? a[0].len - b[0].len : b[0].pay - a[0].pay).map(x => x[0]);
   h = '';
   for (const o of offs) {
-    const da = Math.hypot(st.x - o.from.x, st.z - o.from.z), tr = o.type === 'trial', dis = moving || full || (tr && L.some(q => q.type === 'trial'));
+    const da = roadTo(o.from), tr = o.type === 'trial', dis = moving || full || (tr && L.some(q => q.type === 'trial'));
     h += '<div class="job"><div class="jt"><span>' + JT[o.type].i + ' ' + JT[o.type].n + '</span><b>' + (tr ? 'do ' : '') + zl(o.pay) + '</b></div>' +
-      (tr ? '<div class="jd">Start: ' + o.from.name + ' (' + fmtDist(da) + ' stąd) · ' + o.cps.length + ' punktów · ' + (o.len / 1000).toFixed(1).replace('.', ',') + ' km</div><div class="jd">Złoto ' + fmtMS(o.gold) + ' · srebro ' + fmtMS(o.silver) + ' (70%) · brąz ' + fmtMS(o.bronze) + ' (45%)</div>'
-        : '<div class="jd">' + pts(o.from, o.to) + ' · ' + (o.len / 1000).toFixed(1).replace('.', ',') + ' km</div><div class="jd">Odbiór ' + fmtDist(da) + ' stąd · czas ' + fmtGH(o.durS * gameHps()) + ' gry (≈ ' + fmtReal(o.durS) + ')' + (o.type === 'fragile' ? ' · zapłata × stan ładunku' : '') + '</div>') +
-      (() => { const tot = da * 1.3 + o.len, r = rangeM(); return tot > r ? '<div class="jd warn">⛽ Razem ok. ' + fmtRng(tot) + ', zasięg ~' + fmtRng(r) + ' – zatankuj przed lub po drodze</div>' : ''; })() +
+      (tr ? '<div class="jd">Start: ' + o.from.name + ' · ' + o.cps.length + ' punktów · ' + (o.len / 1000).toFixed(1).replace('.', ',') + ' km</div>' + legTxt('Do startu', da) + '<div class="jd">Złoto ' + fmtMS(o.gold) + ' · srebro ' + fmtMS(o.silver) + ' (70%) · brąz ' + fmtMS(o.bronze) + ' (45%)</div>'
+        : '<div class="jd">' + pts(o.from, o.to) + (o.type === 'fragile' ? ' · zapłata × stan ładunku' : '') + '</div>' + legTxt('Do odbioru', da) + legTxt('Do celu', o.len) + '<div class="jd">Limit: <b>' + minF(o.durS) + '</b> (' + fmtGH(o.durS * gameHps()) + ' gry) · do ' + untilTxt(o.durS * gameHps()) + ' · ' + slackTxt(o.durS - (da + o.len) / pace(), o.durS) + '</div>') +
+      (() => { const tot = da + o.len, r = rangeM(); return tot > r ? '<div class="jd warn">⛽ Razem ok. ' + fmtRng(tot) + ', zasięg ~' + fmtRng(r) + ' – zatankuj przed lub po drodze</div>' : ''; })() +
       '<div class="jbtn"><button class="go" data-a="' + o.id + '"' + (dis ? ' disabled' : '') + '>Przyjmij</button></div></div>';
   }
   $('jOff').innerHTML = h || '<div class="jempty">' + (JOBS.offers.length ? 'Brak ofert tego rodzaju w okolicy.' : 'Brak ofert w okolicy – podjedź bliżej stacji.') + '</div>';
