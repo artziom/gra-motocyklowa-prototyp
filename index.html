@@ -699,7 +699,7 @@ body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #na
 <div id="rot">Obróć telefon poziomo, żeby jechać</div>
 
 <div id="say" hidden></div>
-<style>#say{position:fixed;left:50%;transform:translateX(-50%);bottom:max(31vh,150px);max-width:min(860px,86vw);z-index:4;pointer-events:none;text-align:center;font:600 clamp(17px,2.3vw,26px)/1.35 "Barlow Condensed",system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.58);padding:.25em .7em;border-radius:6px;text-shadow:0 1px 2px #000;transition:opacity .4s}#say.out{opacity:0}#say.low{bottom:max(5vh,18px)}body.stOn #say{display:none}</style>
+<style>#say{position:fixed;left:50%;transform:translateX(-50%);bottom:max(31vh,150px);max-width:min(860px,86vw);z-index:4;pointer-events:none;text-align:center;font:600 clamp(17px,2.3vw,26px)/1.35 "Barlow Condensed",system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.58);padding:.25em .7em;border-radius:6px;text-shadow:0 1px 2px #000;transition:opacity .4s}#say.out{opacity:0}#say.low{bottom:max(5vh,18px)}body.stOn #say{display:none}body.touch:not(.tilt):not(.padOn) #say{--sl:max(226px,calc(24px + 28vw));left:calc(50% + (var(--sl) - 200px + env(safe-area-inset-left) - env(safe-area-inset-right))/2);width:max-content;max-width:calc(100vw - 200px - var(--sl) - env(safe-area-inset-left) - env(safe-area-inset-right))}body.touch.tilt:not(.padOn) #say.low{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 52px)}</style>
 <!-- ===== HTML WIZJER ===== -->
 <style>
 body{--dl:14px;--dr:0px;--dt:max(8px,env(safe-area-inset-top))}
@@ -723,6 +723,7 @@ body.touch:not(.fpv) #vNav{left:min(max(50%,calc(var(--dr) + 42px)),calc(100vw -
 body.touch:not(.fpv) #vNote{left:calc(var(--dr) + 10px);transform:none;max-width:max(190px,calc(100vw - var(--dr) - 212px))}
 body.touch:not(.fpv) #vInf{position:fixed;left:calc(50% + 24px);transform:translateX(-50%);flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 448px);bottom:max(8px,env(safe-area-inset-bottom));z-index:4}body.touch.tilt:not(.fpv):not(.padOn) #vInf{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 52px)}
 body:not(.touch) #vNav,body:not(.touch) #vL,body:not(.touch) #vNote{zoom:1.3}
+@media (max-width:1450px){body:not(.touch) #vInf{flex-direction:column;align-items:flex-start}body:not(.touch) #vInf>span+span{border-left:0}}
 #visRows .vr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,210px);align-items:center;gap:10px;margin-top:6px;font-size:16px}#visRows .seg{margin:0}#visRows .seg button{min-height:36px;font-size:15px;padding:0 4px;white-space:nowrap}
 </style>
 <div id="vNav" hidden><canvas id="vArr" width="160" height="160"></canvas><b id="vDist"></b><span id="vRoad"></span></div><div id="vL"><div id="vJob" class="vb" hidden></div><div id="vInf" class="vb" hidden></div></div><div id="vNote" class="vb" hidden></div>
@@ -2066,7 +2067,7 @@ function step(dt, thr, brk, steerIn, rb = 0) {
   /* delikatny ładunek: wstrząsy (teren, tarka, szuter przy większej prędkości) i gwałtowne hamowanie */
   if (JOBS.fragile) { const jv = Math.abs(st.suspV); let c = jv > .45 ? (jv - .45) * 22 : 0; if (st.gravel && sp > 8) c += (sp - 8) * .05; if (brD * sc > 7) c += (brD * sc - 7) * 1.5; if (c > 0) cargoHit(c * dt); }
   { const km = st.air ? 0 : sp * dt / 1000;
-    if (km > 0) { const wk = km * CFG.wear; for (const pp of PARTS) hurt(pp.id, pp.wear * wk); if (st.rpm > 9000 && thr > .8) hurt('engine', wk * CFG.revWear); if (st.off) hurt('susp', wk * .8); }
+    if (km > 0) { const wk = km * CFG.wear; for (const pp of PARTS) hurt(pp.id, pp.wear * wk); if (st.rpm > RPM_RED && thr > .8) hurt('engine', wk * CFG.revWear); if (st.off) hurt('susp', wk * .8); }
     hurt('tires', st.over * sp * dt * .002 * CFG.wear); hurt('brakes', brD * sp * dt * .0006 * CFG.wear);
     /* v78: część do jazdy nie spada poniżej PMIN – zamiast unieruchomienia tryb awaryjny (limpTick) */ }
   paceStep(sp, dt); st.odo += sp * dt; if (fUsed > 0 && sp > 3 && !st.air) { const inst = fUsed / (sp * dt), w = Math.min(1, sp * dt / RNG.win); st.lpm = (st.lpm || rngDef()) + (inst - (st.lpm || rngDef())) * w; } st.wr += v / .34 * dt; st.driveT += dt; st.maxV = Math.max(st.maxV, sp);
@@ -2840,7 +2841,7 @@ for (const b of document.querySelectorAll('#blk button')) b.addEventListener('po
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 // ===== DZIENNIK GRY =====
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v92', GAME_SEMVER = '0.33.1';
+const GAME_VER = 'v93', GAME_SEMVER = '0.33.2';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -3420,6 +3421,9 @@ const gCup = g => { g.fill(P_CUP); g.stroke(P_CUPS); };
 const gLamp = hi => g => { g.fill(P_LAMP); g.lineWidth = 2.3; g.beginPath(); for (const y of [6.5, 10, 13.5, 17]) { g.moveTo(9, y); g.lineTo(2, y + (hi ? 0 : 3)); } g.stroke(); };
 const gAbs = g => { g.lineWidth = 2; g.beginPath(); g.arc(12, 12, 7.5, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(12, 12, 11, Math.PI * .72, Math.PI * 1.28); g.stroke(); g.beginPath(); g.arc(12, 12, 11, -Math.PI * .28, Math.PI * .28); g.stroke(); g.font = '800 7.5px "Barlow Condensed", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ABS', 12, 12.4); };
 const gHaz = g => { g.lineWidth = 2.2; g.beginPath(); g.moveTo(12, 2.5); g.lineTo(22.5, 21); g.lineTo(1.5, 21); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(12, 9.5); g.lineTo(16.5, 17.5); g.lineTo(7.5, 17.5); g.closePath(); g.stroke(); };
+const gRoad = g => { g.lineWidth = 2.2; g.beginPath(); g.moveTo(9, 4); g.lineTo(3, 21); g.moveTo(15, 4); g.lineTo(21, 21); g.stroke(); g.lineWidth = 2; g.beginPath(); g.moveTo(12, 4.5); g.lineTo(12, 7.5); g.moveTo(12, 11); g.lineTo(12, 14.5); g.moveTo(12, 18); g.lineTo(12, 21); g.stroke(); }; /* v93: zasięg */
+const gLim = g => { g.lineWidth = 2.2; g.beginPath(); g.arc(12, 13.5, 9.5, Math.PI * .83, Math.PI * 2.17); g.stroke(); g.beginPath(); g.moveTo(12, 14); g.lineTo(16, 8.8); g.stroke(); g.beginPath(); g.arc(12, 14, 1.9, 0, 7); g.fill(); g.lineWidth = 3; g.beginPath(); g.moveTo(17.2, 3.2); g.lineTo(22.6, 8.6); g.stroke(); }; /* v93: ogranicznik wolnej jazdy */
+const RPM_RED = 9000, RPM_MAX = 11000; /* v93: od RPM_RED pełny gaz zużywa silnik (fizyka) */
 const gSlip = g => { g.lineWidth = 2.6; g.beginPath(); g.arc(12, 8, 5.5, 0, Math.PI * 2); g.stroke(); g.lineWidth = 2; g.beginPath(); for (const x0 of [6, 14]) { g.moveTo(x0, 15.5); g.bezierCurveTo(x0 + 4, 17, x0 - 3, 19.5, x0 + 2.5, 22.5); } g.stroke(); };
 function turnArrow(g, x, y, s, k, col) {
   g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = g.fillStyle = col; g.lineWidth = .13; g.lineCap = 'round'; g.lineJoin = 'round';
@@ -3538,34 +3542,39 @@ function drawDash() {
     g.fillStyle = c; g.font = F('700 28px'); g.textAlign = 'left'; g.fillText(pct(fv), 524, 47); }
   g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(16, 62, W_ - 32, 2);
   /* lewa część: jazda */
-  const N = 20; for (let i = 0; i < N; i++) { const on = st.rpm >= (i + .5) / N * 11000; g.fillStyle = on ? (i >= 17 ? '#ff4a32' : i >= 13 ? '#f5c542' : '#46d27a') : 'rgba(255,255,255,.08)'; g.fillRect(24 + i * 26, 76, 20, 22 + i * 1.2); }
+  { /* v93: obroty – płaski pasek z podziałką (tys.) i czerwonym polem */
+    const X = 24, RW = 516, Y = 76, HH = 20, px = r => X + RW * clamp(r / RPM_MAX, 0, 1), hot = st.rpm > RPM_RED;
+    g.fillStyle = 'rgba(255,255,255,.09)'; g.fillRect(X, Y, RW, HH); g.fillStyle = 'rgba(255,74,50,.32)'; g.fillRect(px(RPM_RED), Y, px(RPM_MAX) - px(RPM_RED), HH);
+    g.fillStyle = hot ? '#ff4a32' : '#dfe9ee'; g.fillRect(X, Y, px(st.rpm) - X, HH);
+    g.font = F('700 20px'); g.textAlign = 'center';
+    for (let k = 1; k * 1000 < RPM_MAX; k++) { const x = px(k * 1000); g.fillStyle = '#0c1317'; g.fillRect(x - 1, Y, 2, HH); g.fillStyle = k * 1000 >= RPM_RED ? '#ff6a52' : 'rgba(234,246,255,.6)'; g.fillText(k, x, Y + HH + 24); }
+    g.fillStyle = '#ff4a32'; g.fillRect(px(RPM_RED) - 2, Y - 6, 4, HH + 12); g.fillRect(px(RPM_RED), Y + HH + 2, px(RPM_MAX) - px(RPM_RED), 4); }
   g.fillStyle = '#eaf6ff';
   if (onD('speed')) { g.textAlign = 'right'; g.font = F('800 150px'); g.fillText(Math.round(Math.abs(st.v) * 3.6), 400, 262);
     g.textAlign = 'left'; g.font = F('500 34px'); g.fillText('km/h', 408, 262);
-    g.font = F('800 96px'); g.fillText(st.v < -.3 ? 'R' : Math.abs(st.v) < .5 ? 'N' : gearInfo(st.v).g, 24, 238); }
-  g.textAlign = 'left';
-  g.font = F('500 28px'); g.fillText((st.rpm / 1000).toFixed(1) + ' tys.', 24, 274);
+    g.font = F('800 96px'); g.fillText(st.v < -.3 ? 'R' : Math.abs(st.v) < .5 ? 'N' : gearInfo(st.v).g, 28, 264); }
   const f = st.fuel / FUEL.cap, low = st.fuel < 2;
-  if (onD('fuel')) { const S = 10, sh = (170 - (S - 1) * 4) / S; for (let i = 0; i < S; i++) { g.fillStyle = f * S > i + .15 ? (low ? '#ff4a32' : '#c3cdd2') : 'rgba(255,255,255,.09)'; g.fillRect(500, 290 - (i + 1) * sh - i * 4, 40, sh); } }
-  if (onD('fuel')) { g.fillStyle = '#eaf6ff'; g.font = F('600 22px'); g.textAlign = 'center'; g.fillText(st.fuel.toFixed(1) + ' l', 520, 318); }
-  if ((BLINK.d || hazard) && (BLINK.t * 1.5) % 1 < .5) { g.fillStyle = '#46d27a'; const ar = (x, d) => { g.beginPath(); g.moveTo(x + (d < 0 ? 0 : 34), 158); g.lineTo(x + (d < 0 ? 34 : 0), 138); g.lineTo(x + (d < 0 ? 34 : 0), 178); g.closePath(); g.fill(); }; if (BLINK.d < 0 || hazard) ar(414, -1); if (BLINK.d > 0 || hazard) ar(456, 1); }
+  if (onD('fuel')) { const S = 10, sh = (158 - (S - 1) * 4) / S; for (let i = 0; i < S; i++) { g.fillStyle = f * S > i + .15 ? (low ? '#ff4a32' : '#c3cdd2') : 'rgba(255,255,255,.09)'; g.fillRect(500, 290 - (i + 1) * sh - i * 4, 40, sh); } }
+  glyph(g, 520, 322, 44, low ? (st.fuel < 1 && (simT * 6 | 0) % 2 ? 'rgba(245,197,66,.35)' : '#f5c542') : 'rgba(255,255,255,.17)', gPump); /* v93: rezerwa zamiast liczby litrów */
+  { /* v93: kierunkowskazy – ◀ nad biegiem, ▶ nad km/h; światła i awaryjne między biegiem a prędkością */
+    const DIM = 'rgba(255,255,255,.17)', ph = (BLINK.t * 1.5) % 1 < .5, le = lightEff();
+    const ar = (x, d) => { g.fillStyle = (hazard || BLINK.d === d) && ph ? '#46d27a' : 'rgba(255,255,255,.12)'; g.beginPath(); g.moveTo(x + d * 26, 166); g.lineTo(x, 145); g.lineTo(x, 157); g.lineTo(x - d * 22, 157); g.lineTo(x - d * 22, 175); g.lineTo(x, 175); g.lineTo(x, 187); g.closePath(); g.fill(); };
+    ar(50, -1); ar(440, 1);
+    glyph(g, 136, 182, 46, le === 2 ? '#4aa3ff' : le === 1 ? '#46d27a' : DIM, gLamp(le === 2)); glyph(g, 136, 240, 46, hazard ? (ph ? '#ff4a32' : 'rgba(255,74,50,.3)') : DIM, gHaz); }
   if (MIS.on || limp()) { g.textAlign = 'left'; g.font = F('700 26px'); g.fillStyle = MIS.on ? '#f2b21b' : ((simT * 2 | 0) % 2 ? '#f5a020' : '#ffcf7a'); g.fillText(MIS.on ? 'MOTORYNKA · maks. 45 km/h' : 'TRYB AWARYJNY · maks. 50 km/h', 24, 308); } /* v78 */
-  if (MOD.slow && onD('speed')) { g.textAlign = 'left'; g.font = F('600 22px'); g.fillStyle = MOD.act ? '#f5c542' : 'rgba(234,246,255,.55)'; g.fillText('maks. ' + MOD.spd, 408, 222); }
+  if (MOD.slow && onD('speed')) { const c = MOD.act ? '#f5c542' : 'rgba(234,246,255,.5)'; glyph(g, 427, 210, 38, c, gLim); g.textAlign = 'left'; g.font = F('700 28px'); g.fillStyle = c; g.fillText(MOD.spd, 450, 220); }
   /* spalanie · zasięg (czerwony, gdy nie starczy do celu trasy / stacji przed tobą) */
-  if (onD('fuel')) { const cons = Math.abs(st.v) > 2 ? (st.lphS / (Math.abs(st.v) * 3.6) * 100).toFixed(1) + ' l/100 km' : st.lphS.toFixed(1) + ' l/h', rt = 'zasięg ' + fmtRng(rangeM()), sh = rngShort();
+  if (onD('fuel')) { const cons = Math.abs(st.v) > 2 ? (st.lphS / (Math.abs(st.v) * 3.6) * 100).toFixed(1) + ' l/100 km' : st.lphS.toFixed(1) + ' l/h', rt = fmtRng(rangeM()), sh = rngShort();
     g.textAlign = 'left'; g.font = F('600 28px'); g.fillStyle = '#eaf6ff'; g.fillText(cons, 24, 342);
-    g.textAlign = 'right'; g.font = F('700 28px'); g.fillStyle = sh ? '#ff4a32' : '#f5c542'; g.fillText(rt, 478, 342); }
+    g.textAlign = 'right'; g.font = F('700 28px'); g.fillStyle = sh ? '#ff4a32' : '#f5c542'; g.fillText(rt, 478, 342); glyph(g, 478 - g.measureText(rt).width - 26, 332, 34, g.fillStyle, gRoad); }
   /* kontrolki – ikonki (świeci tylko to, co ważne) */
   { const DIM = 'rgba(255,255,255,.17)', blinkF = (simT * 6 | 0) % 2 === 0, sl = Math.max(Math.abs(st.slip) / .62, st.over * 1.5), dl = dmgLevel();
     const K = [
       ['eng', gEngine, st.engine ? DIM : ENG.cranking ? '#f5c542' : '#ff4a32'],
-      ['lights', gLamp(lightEff() === 2), lightEff() === 2 ? '#4aa3ff' : lightEff() === 1 ? '#46d27a' : DIM],
-      ['haz', gHaz, hazard ? ((BLINK.t * 1.5) % 1 < .5 ? '#ff4a32' : 'rgba(255,74,50,.3)') : DIM],
       ['dmg', gWrench, dl === 2 ? '#ff4a32' : dl ? '#f5a020' : DIM],
-      ['fuel', gPump, low ? (st.fuel < 1 && !blinkF ? 'rgba(245,197,66,.35)' : '#f5c542') : DIM],
       ['slip', gSlip, sl >= .18 ? (sl > .6 ? (blinkF ? '#ff4a32' : 'rgba(255,74,50,.35)') : '#f5c542') : DIM]];
-    if (hasABS()) { const bad = DMG.abs <= 20, act = st.absT > 0; K.splice(2, 0, ['abs', gAbs, bad ? '#f5a020' : act ? ((simT * 8 | 0) % 2 ? '#f5c542' : 'rgba(245,197,66,.35)') : DIM]); }
-    const step = Math.min(78, 470 / (K.length - 1)); let kx = 48; for (const [, fn, col] of K) { glyph(g, kx, 396, K.length > 7 ? 46 : 52, col, fn); kx += step; } }
+    if (hasABS()) { const bad = DMG.abs <= 20, act = st.absT > 0; K.splice(1, 0, ['abs', gAbs, bad ? '#f5a020' : act ? ((simT * 8 | 0) % 2 ? '#f5c542' : 'rgba(245,197,66,.35)') : DIM]); }
+    let kx = 50; for (const [, fn, col] of K) { glyph(g, kx, 396, 52, col, fn); kx += 78; } } /* v93: zostaje miejsce na olej, akumulator i opony (C2) */
   /* prawa część: mapa albo przyciski na postoju */
   const mx = 580, my = 76, mw = W_ - mx - 20, mh = H_ - my - 20;
   ACT.items = actItems(); if (ACT.sel >= ACT.items.length) ACT.sel = Math.max(0, ACT.items.length - 1);
