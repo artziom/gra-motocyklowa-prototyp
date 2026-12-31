@@ -217,7 +217,8 @@ body.touch #spd{font-size:40px}
       <label class="chk"><input type="checkbox" id="afcChk"> Na postoju patrz na ekran motocykla (widok z oczu; na jezdni dopiero po zgaszeniu silnika)</label>
       <label class="chk"><input type="checkbox" id="sigChk"> Na światłach patrz na sygnalizację (widok z oczu, włączony silnik)</label>
       <label class="mgrow">Przybliżenie sygnalizacji <input type="range" id="sigZ" min="0" max="50" step="5"> <b id="sigZV"></b></label></div>
-      <div class="grp"><label>Powiadomienia na ekranie motocykla</label>
+      <div class="grp" id="visGrp"><label>W jeździe: co na ekranie, co w wizjerze kasku</label><div id="visRows"></div><p class="gnote">Mapa zostaje na ekranie motocykla zawsze.</p></div>
+      <div class="grp"><label>Powiadomienia w jeździe</label>
       <label class="mgrow">Zwykłe <input type="range" id="noteN" min="1" max="20" step="1"> <b id="noteNV"></b></label>
       <label class="mgrow">Ważne (czerwone) <input type="range" id="noteR" min="1" max="20" step="1"> <b id="noteRV"></b></label>
       <label class="chk"><input type="checkbox" id="sayChk"> Napisy kierowcy (komentarze na dole ekranu)</label></div>
@@ -698,6 +699,31 @@ body.stOn #touch,body.stOn #dash2d,body.stOn #miniw,body.stOn #act,body.stOn #na
 
 <div id="say" hidden></div>
 <style>#say{position:fixed;left:50%;transform:translateX(-50%);bottom:max(31vh,150px);max-width:min(860px,86vw);z-index:4;pointer-events:none;text-align:center;font:600 clamp(17px,2.3vw,26px)/1.35 "Barlow Condensed",system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.58);padding:.25em .7em;border-radius:6px;text-shadow:0 1px 2px #000;transition:opacity .4s}#say.out{opacity:0}#say.low{bottom:max(5vh,18px)}body.stOn #say{display:none}</style>
+<!-- ===== HTML WIZJER ===== -->
+<style>
+body{--dl:14px;--dr:0px;--dt:max(8px,env(safe-area-inset-top))}
+body.touch{--dl:max(14px,env(safe-area-inset-left))}body.touch.tilt{--dl:max(110px,calc(env(safe-area-inset-left) + 96px))}body.touch.tilt.padOn{--dl:max(14px,env(safe-area-inset-left))}
+#vNav,#vL,#vNote{position:fixed;z-index:4;pointer-events:none;color:#fff;font-family:"Barlow Condensed",system-ui,sans-serif;text-shadow:0 1px 3px #000}
+#vNav[hidden],#vNote[hidden],#vL [hidden],#vRoad[hidden],body.stOn #vNav,body.stOn #vL,body.stOn #vNote{display:none!important}
+#vNav{top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);text-align:center;line-height:1;white-space:nowrap}
+#vArr{position:static;display:block;width:54px;height:54px;margin:0 auto -5px}#vDist{display:block;font-size:25px;font-weight:700}#vRoad{font-size:17px;font-weight:500}
+.vb{display:flex;align-items:center;gap:9px;padding:5px 13px 6px 10px;border-radius:10px;background:rgba(10,16,20,.74);line-height:1.08}.vb svg{width:28px;height:28px;flex:none}.vb b{display:block;font-size:23px;font-weight:700}.vb span{font-size:19px;font-weight:500}
+#vL{top:var(--dt);left:var(--dl);display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#vJob.l0 span,#vJob.l0 svg{color:#6fe39a}#vJob.l1 span,#vJob.l1 svg{color:#ffd166}#vJob.l2 span,#vJob.l2 svg{color:#ff9d8c}
+#vInf{gap:0;padding:4px 4px;white-space:nowrap}#vInf>span{display:flex;align-items:baseline;gap:4px;padding:0 9px;font-size:18px}#vInf>span+span{border-left:1px solid rgba(255,255,255,.25)}#vInf b{font-size:24px}#vInf i{font-style:normal;font-weight:700;opacity:.75;margin-right:4px}#vInf svg{width:18px;height:18px;align-self:center}#vInf em{font-style:normal;font-weight:700}#vInf .y{color:#ffd166}#vInf .r{color:#ff8d7a}
+#vNote{top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:min(400px,46vw);padding-top:3px;padding-bottom:4px}body.touch:not(.padOn) #vNote{top:calc(max(8px,env(safe-area-inset-top)) + 56px)}body.touch.vnav:not(.x) #vNote,body.vnav #vNote{top:calc(max(6px,env(safe-area-inset-top)) + 77px)}
+#vNote span{display:block}#vNote.lg b{font-size:19px}#vNote.lg span{font-size:17px}#vNote.ninf{background:rgba(20,32,40,.88)}#vNote.nred{background:rgba(120,24,17,.93)}#vNote.namb{background:rgba(84,64,10,.93)}#vNote.nok{background:rgba(16,68,41,.92)}
+body.touch.fpv #vNote{max-width:min(400px,46vw,calc(100vw - 400px))}body.touch.tilt.fpv #vNote{max-width:290px}body.touch.fpv #vInf{flex-direction:column;align-items:flex-start}body.touch.fpv #vInf>span+span{border-left:0}
+body.touch:not(.fpv){--dr:calc(var(--dl) + min(50vw,520px)*var(--dsc,1))}
+body.touch:not(.fpv) #vL{top:calc(var(--dt) + min(50vw,520px)*.4375*var(--dsc,1) + 3px)}
+body.touch:not(.fpv) #vJob{padding:3px 11px 4px 9px}body.touch:not(.fpv) #vJob b{font-size:21px}body.touch:not(.fpv) #vJob span{font-size:17px}body.touch:not(.fpv) #vJob svg{width:24px;height:24px}
+body.touch:not(.fpv) #vNav{left:min(max(50%,calc(var(--dr) + 42px)),calc(100vw - 316px))}
+body.touch:not(.fpv) #vNote{left:calc(var(--dr) + 10px);transform:none;max-width:max(190px,calc(100vw - var(--dr) - 212px))}
+body.touch:not(.fpv) #vInf{position:fixed;left:calc(50% + 24px);transform:translateX(-50%);flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 448px);bottom:max(8px,env(safe-area-inset-bottom));z-index:4}body.touch.tilt:not(.fpv):not(.padOn) #vInf{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 52px)}
+body:not(.touch) #vNav,body:not(.touch) #vL,body:not(.touch) #vNote{zoom:1.3}
+#visRows .vr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,210px);align-items:center;gap:10px;margin-top:6px;font-size:16px}#visRows .seg{margin:0}#visRows .seg button{min-height:36px;font-size:15px;padding:0 4px;white-space:nowrap}
+</style>
+<div id="vNav" hidden><canvas id="vArr" width="160" height="160"></canvas><b id="vDist"></b><span id="vRoad"></span></div><div id="vL"><div id="vJob" class="vb" hidden></div><div id="vInf" class="vb" hidden></div></div><div id="vNote" class="vb" hidden></div>
 <!-- ===== HTML SKRYPTY ===== -->
 <script>
 window.addEventListener('error', function (e) { var m = document.getElementById('msg'); if (m) m.textContent = 'Błąd: ' + e.message; });
@@ -2584,7 +2610,7 @@ for (const b of document.querySelectorAll('#blk button')) b.addEventListener('po
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 // ===== DZIENNIK GRY =====
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v88', GAME_SEMVER = '0.31.1';
+const GAME_VER = 'v89', GAME_SEMVER = '0.32.0';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -2843,7 +2869,7 @@ function tutText(i, d) {
     ? '<p>' + k('RT') + ' gaz, ' + k('LT') + ' hamulec, ' + k('B') + ' tylny hamulec (ciasne zakręty), lewa gałka – skręt, prawa gałka – rozglądanie (wciśnij – zmiana widoku).</p><p>Krzyżak ◀ ▶ – kierunkowskazy, ▼ – awaryjne, ▲ – mignięcie drogowymi. ' + k('X') + ' światła (przytrzymaj – drogowe), ' + k('LB') + ' klakson.</p>'
     : '<p>' + k('W') + ' / ' + k('S') + ' gaz i hamulec, ' + k('A') + ' / ' + k('D') + ' skręt, ' + k('Spacja') + ' pełny hamulec, ' + k('G') + ' tylny hamulec (ciasne zakręty). Mysz z wciśniętym przyciskiem – rozglądanie, ' + k('V') + ' – widok.</p>' + (MOD.mode === 'unlock' ? '<p>Bez ' + k('Shift') + ' jedziesz spokojnie (do ' + MOD.spd + ' km/h, hamulec do ' + MOD.brk + '%), z ' + k('Shift') + ' – bez ograniczeń.</p>' : '') + '<p>' + k('Z') + ' / ' + k('X') + ' kierunkowskazy, ' + k('C') + ' awaryjne, ' + k('L') + ' światła, ' + k('B') + ' drogowe, ' + k('H') + ' klakson.</p>')
     + '<p style="opacity:.75">Hamuj z wyczuciem na mokrym i na śniegu. Zbyt mocne zderzenie albo poślizg = upadek.</p>';
-  if (i === 3) return '<h2>Ekran motocykla</h2><p>Wszystko ważne masz na ekranie: prędkość, bieg, <b>paliwo i zasięg</b>, kontrolki, mapę z nawigacją i powiadomienia.</p><p>' + I('zoom') + ' <b>Skup wzrok na ekranie</b>: ' + (d === 'tel' ? '<b>przeciągnij palcem w dół</b>' : d === 'pad' ? '<b>prawą gałką w dół</b>' : '<b>przeciągnij myszą w dół</b>') + ' – spojrzysz na kierownicę, a kamera przybliży się do ekranu (w widoku z oczu). Łatwiej wtedy czytać i trafiać w przyciski. Po chwili wzrok sam wraca na drogę.</p><p>' + I('map') + ' ' + (d === 'pad' ? k('View') + ' otwiera dużą mapę. Gałką najedź krzyżykiem na stację, ' + k('A') + ' ją zaznaczy, a drugie ' + k('A') + ' włączy prowadzenie GPS (' + k('Y') + ' – najbliższa stacja).' : d === 'tel' ? 'Dotknij mapy na ekranie – otworzy się duża mapa. Dotknij stacji lub drogi – zaznaczysz ją, dotknij drugi raz – GPS poprowadzi.' : 'Kliknij mapę na ekranie albo naciśnij ' + k('M') + ' – otworzy się duża mapa. Kliknij stację lub drogę – zaznaczysz ją, kliknij drugi raz – GPS poprowadzi (' + k('N') + ' – najbliższa stacja). Podpowiedzi klawiszy są na dole mapy.') + '</p>';
+  if (i === 3) return '<h2>Ekran motocykla</h2><p>' + (d === 'tel' ? 'Na ekranie: prędkość, bieg, <b>paliwo i zasięg</b>, kontrolki i mapa. W <b>wizjerze kasku</b> (u góry obrazu): strzałka nawigacji, zlecenie i powiadomienia.' : 'Wszystko ważne masz na ekranie: prędkość, bieg, <b>paliwo i zasięg</b>, kontrolki, mapę z nawigacją i powiadomienia.') + ' Co gdzie pokazać, wybierzesz w Ustawieniach (ekran, wizjer albo oba).</p><p>' + I('zoom') + ' <b>Skup wzrok na ekranie</b>: ' + (d === 'tel' ? '<b>przeciągnij palcem w dół</b>' : d === 'pad' ? '<b>prawą gałką w dół</b>' : '<b>przeciągnij myszą w dół</b>') + ' – spojrzysz na kierownicę, a kamera przybliży się do ekranu (w widoku z oczu). Łatwiej wtedy czytać i trafiać w przyciski. Po chwili wzrok sam wraca na drogę.</p><p>' + I('map') + ' ' + (d === 'pad' ? k('View') + ' otwiera dużą mapę. Gałką najedź krzyżykiem na stację, ' + k('A') + ' ją zaznaczy, a drugie ' + k('A') + ' włączy prowadzenie GPS (' + k('Y') + ' – najbliższa stacja).' : d === 'tel' ? 'Dotknij mapy na ekranie – otworzy się duża mapa. Dotknij stacji lub drogi – zaznaczysz ją, dotknij drugi raz – GPS poprowadzi.' : 'Kliknij mapę na ekranie albo naciśnij ' + k('M') + ' – otworzy się duża mapa. Kliknij stację lub drogę – zaznaczysz ją, kliknij drugi raz – GPS poprowadzi (' + k('N') + ' – najbliższa stacja). Podpowiedzi klawiszy są na dole mapy.') + '</p>';
   if (i === 4) return '<h2>Na postoju</h2><p>Gdy staniesz, w miejscu mapy pojawiają się przyciski: przy dystrybutorze ' + I('pump') + ' <b>tankowanie</b> (najpierw wyłącz silnik, potem przytrzymaj) i ' + I('wrench') + ' <b>serwis</b>, na placu stacji ' + I('cup') + ' <b>kawa</b> i ' + I('bed') + ' <b>motel</b>, poza stacją ' + I('moon') + ' <b>drzemka</b>. ' + I('exit') + ' wraca do mapy.</p><p>Pod nimi skróty: ' + I('map') + ' duża mapa, ' + I('list') + ' zlecenia, ' + I('gear') + ' ustawienia.</p><p>' + (d === 'tel' ? 'Dotknij przycisku.' : d === 'pad' ? k('A') + ' – wybór przycisków, krzyżak – przejście, ' + k('A') + ' – naciśnij, ' + k('B') + ' – wyjście.' : 'Kliknij przycisk albo naciśnij ' + k('1') + '–' + k('9') + '; skróty: ' + k('M') + ' mapa, ' + k('J') + ' zlecenia, ' + k('P') + ' ustawienia.') + '</p>';
   return '<h2>Pierwsze zlecenie</h2><p>Otwórz ' + I('list') + ' <b>Zlecenia</b> ' + (d === 'pad' ? '(' + k('Menu') + ')' : d === 'pc' ? '(' + k('J') + ')' : '') + ' i na postoju przyjmij ofertę. Nawigacja poprowadzi do odbioru, potem do celu. Stań w punkcie i ' + (d === 'tel' ? 'dotknij' : 'naciśnij') + ' przycisku z ' + I('pkg') + ' paczką.</p><p>Pilnuj terminów. Upadek to koszt naprawy i utrata ładunku. Gdy oczy się kleją – kawa, motel albo drzemka na poboczu.</p><p><b>Szerokiej drogi!</b></p>';
 }
@@ -3182,6 +3208,79 @@ function wrapLines(g, t, w, max) {
   if (out.length > max) { out.length = max; let l = out[max - 1]; while (g.measureText(l + '…').width > w && l.length > 2) l = l.slice(0, -1); out[max - 1] = l + '…'; }
   return out;
 }
+// ===== WIZJER =====
+/* v89: wyświetlacz w wizjerze kasku – gracz wybiera dla każdego elementu: d = ekran motocykla, v = wizjer, b = oba (mg_vis_*) */
+const VIS_K = [['nav', 'Strzałka nawigacji'], ['job', 'Zlecenie'], ['note', 'Powiadomienia'], ['speed', 'Prędkość i bieg'], ['fuel', 'Paliwo i zasięg'], ['sta', 'Następna stacja']];
+const VIS_DEF = { nav: isTouch ? 'v' : 'd', job: isTouch ? 'v' : 'd', note: isTouch ? 'v' : 'd', speed: 'd', fuel: 'd', sta: 'd' };
+const VIS = {}; for (const [k] of VIS_K) { const v = pref('vis_' + k, ''); VIS[k] = /^[dvb]$/.test(v) ? v : VIS_DEF[k]; }
+const onD = k => VIS[k] !== 'v' || renderer.xr.isPresenting, onV = k => VIS[k] !== 'd'; /* w VR nie ma wizjera (HTML) – wszystko na ekranie */
+function visSet(k, v) { VIS[k] = v; setPref('vis_' + k, v); visUI(); hudT = 1; }
+function visUI() { for (const b of $('visRows').querySelectorAll('button')) { const on = VIS[b.dataset.k] === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } }
+$('visRows').innerHTML = VIS_K.map(([k, n]) => '<div class="vr"><span>' + n + '</span><div class="seg">' + [['d', 'Ekran'], ['v', 'Wizjer'], ['b', 'Oba']].map(([v, t]) => '<button data-k="' + k + '" data-v="' + v + '">' + t + '</button>').join('') + '</div></div>').join('');
+$('visRows').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { visSet(b.dataset.k, b.dataset.v); glog('USTAWIENIA', 'w jeździe: ' + VIS_K.map(([k, n]) => n.toLowerCase() + ' – ' + { d: 'ekran', v: 'wizjer', b: 'oba' }[VIS[k]]).join(', ')); } });
+visUI();
+/* krótkie wersje komunikatów w jeździe: [co się stało, co zrobić]; pełny tekst zostaje w dzienniku */
+const NOTE_S = [
+  [/^Zderzenie!\s*(.*)$/, m => ['Zderzenie!', m[1]]],
+  [/^Silnik zgasł/, () => ['Brak paliwa', 'pchaj do stacji albo wezwij pomoc']],
+  [/^Przejazd na czerwonym/, () => ['Przejazd na czerwonym!', '']],
+  [/znakiem STOP/, () => ['Znak STOP!', 'nie zatrzymałeś się']],
+  [/^Pad nierozpoznany/, () => ['Pad nierozpoznany', 'zamknij grę i podłącz go ponownie']],
+  [/^Pad podłączony – /, () => ['Pad podłączony', 'przyciski dotykowe ukryte']],
+  [/^Pad odłączony – /, () => ['Pad odłączony', 'przyciski dotykowe wracają']],
+  [/^Bak jest pusty – zatankuj/, () => ['Pusty bak', 'zatankuj, żeby uruchomić silnik']],
+  [/^Przytrzymaj STOP/, () => ['Przytrzymaj STOP 1 s', 'wtedy silnik zgaśnie']],
+  [/^Jakość grafiki: (\S+)/, m => ['Grafika: ' + m[1].toLowerCase(), 'dobrana automatycznie']],
+  [/^Gra działa wolno/, () => ['Gra działa wolno', 'dobieram jakość grafiki']],
+  [/^Robisz się senny/, () => ['Robisz się senny', 'zrób przerwę']],
+  [/^Kleją ci się oczy/, () => ['Kleją ci się oczy', 'widzisz coraz węziej']],
+  [/^Jesteś bardzo zmęczony/, () => ['Duże zmęczenie', 'reagujesz wolniej']],
+  [/^Zasypiasz/, () => ['Zasypiasz!', 'zatrzymaj się']],
+  [/zanim zaśniesz/, () => ['Zaraz zaśniesz', 'zjedź na pobocze']],
+  [/^(Wznowiono grę \d+)/, m => [m[1], 'silnik wyłączony']],
+  [/^Tryb awaryjny: (.*) na minimum/, m => ['Tryb awaryjny, maks. 50 km/h', 'napraw: ' + m[1]]],
+  [/^Misja z warsztatu/, () => ['Rozwieź części', '2 adresy i powrót, maks. 45 km/h']],
+  [/^Warsztat: dzięki.*?(pełny bak[^.]*)/, m => ['Motocykl gotowy', m[1] + ', uruchom silnik']],
+  [/^(Przyjęto: .*?) – (.*?)\. Nawigacja/, m => [m[1], m[2]]],
+  [/^Spóźnienie!/, () => ['Spóźnienie!', 'zapłata spada o połowę']],
+  [/^Wczytano (?:nowszy zapis )?gr[yę] (\d).*?\((.*)\)/, m => ['Gra ' + m[1] + ' z chmury', m[2]]],
+  [/^Gra (\d) ma nowszy zapis.*?postęp z tego urządzenia od (.*?) przepadł/, m => ['Gra ' + m[1] + ': wersja z chmury', 'postęp stąd od ' + m[2] + ' przepadł']],
+  [/^Dźwięk wyłączony/, () => ['Dźwięk wyłączony', isTouch ? 'dotknij ekranu, żeby włączyć' : 'kliknij, żeby włączyć']]];
+function noteShort(t) {
+  for (const [r, f] of NOTE_S) { const m = t.match(r); if (m) return f(m); }
+  const m = t.match(/^(.{4,44}?)( – |: |\. |! )(.+?)\.?$/); /* reszta: podział na pierwszym myślniku / dwukropku / kropce */
+  return m && !/(maks|min|ok|nr)$/i.test(m[1]) ? [m[1] + (m[2] === '! ' ? '!' : ''), m[3]] : [t.replace(/\.$/, ''), ''];
+}
+const noteJoin = ([a, b]) => b ? a + (/[!?]$/.test(a) ? ' ' : ' – ') + b : a;
+/* jedno powiadomienie naraz: najpierw czerwone, potem najnowsze */
+function noteTop() { const now = performance.now(), L = NOTES.list.filter(n => n.until > now); return L.filter(n => n.lv === 'red').pop() || L.pop() || null; }
+const VC = {};
+function visPut(id, cls, html) { const el = $(id); el.hidden = !html; if (!html) return; if (VC[id] !== cls + html) { VC[id] = cls + html; el.className = cls; el.innerHTML = html; } }
+const kmPl = t => t.replace(/(\d)\.(\d)/, '$1,$2');
+function visTick() {
+  const on = running && !st.crashed && !MAP.open && !GAR.open && !FAT.mode && !renderer.xr.isPresenting && $('info').hidden && $('over').hidden, B = document.body.classList;
+  const two = (ic, a, b) => (ic ? svgI(ic) : '') + '<div><b>' + escH(a) + '</b>' + (b ? '<span>' + escH(b) + '</span>' : '') + '</div>';
+  const n = on && onV('note') ? noteTop() : null, nv = on && onV('nav') && !$('navb').hidden && !!$('navTxt').textContent;
+  $('vNav').hidden = !nv; B.toggle('vnav', nv);
+  if (nv) {
+    const a = $('navArrow').textContent, k = a === '↱' ? 'R' : a === '↰' ? 'L' : a === '↶' ? 'U' : 'S', t = $('navTxt').textContent, m = t.match(/za ([\d.,]+ k?m)/);
+    if (VC.arr !== k) { VC.arr = k; const g = $('vArr').getContext('2d'); g.clearRect(0, 0, 160, 160); g.save(); g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 12; for (let i = 0; i < 2; i++) turnArrow(g, 80, 80, 136, k, k === 'U' ? '#f5c542' : '#fff'); g.restore(); }
+    $('vDist').textContent = m ? kmPl(m[1]) : t; $('vRoad').textContent = k === 'U' ? 'zawróć' : k === 'S' ? 'do celu' : t.split(' · ')[1] || ''; $('vRoad').hidden = !!n;
+  }
+  let J = '', jc = 'vb';
+  if (on && onV('job') && (JOBS.list.length || MIS.on)) {
+    const jl = jobLine(false), Q = jl.two; jc = 'vb l' + (jl.lvl || (jl.alert ? 2 : 0));
+    if (Q) J = two(Q.ic, Q.a, Q.b[0] === '' ? (Q.b[1] || Q.c[1]) : Q.c[0] ? Q.c.join(' ') : Q.c[1]);
+    else { const p = jl.text.replace(/\p{Extended_Pictographic}\uFE0F?\s?/gu, '').trim().split(' · '); J = two(MIS.on ? 'pkg' : 'watch', p[0], p.slice(1).join(' · ')); }
+  }
+  visPut('vJob', jc, J);
+  const ns = n && noteShort(n.t); visPut('vNote', 'vb n' + (n ? n.lv + (Math.max(ns[0].length, ns[1].length) > 34 ? ' lg' : '') : ''), n ? two(n.ic, ...ns) : '');
+  const I = [];
+  if (on && onV('speed')) I.push('<i>' + (st.v < -.3 ? 'R' : Math.abs(st.v) < .5 ? 'N' : gearInfo(st.v).g) + '</i><b>' + Math.round(Math.abs(st.v) * 3.6) + '</b> km/h');
+  if (on && onV('fuel')) I.push('<em class="' + (st.fuel < 2 ? 'r' : '') + '">' + st.fuel.toFixed(1).replace('.', ',') + ' l</em> · <em class="' + (rngShort() ? 'r' : 'y') + '">' + fmtRng(rangeM()) + '</em>');
+  if (on && onV('sta')) { const sd = nextStation(); if (sd != null) I.push(svgI('pump') + (sd < 950 ? Math.max(0, Math.round(sd / 10) * 10) + ' m' : (sd / 1000).toFixed(1).replace('.', ',') + ' km')); }
+  visPut('vInf', 'vb', I.map(q => '<span>' + q + '</span>').join(''));
+}
 // ===== EKRAN MOTOCYKLA – RYSOWANIE =====
 const ACT_DEF = [['bTank', 'pump'], ['bJob', 'pkg'], ['bRepair', 'wrench'], ['bCoffee', 'cup'], ['bMotel', 'bed'], ['bNap', 'moon'], ['bTow', 'tow']];
 function actItems() {
@@ -3209,18 +3308,20 @@ function drawDash() {
   g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(16, 62, W_ - 32, 2);
   /* lewa część: jazda */
   const N = 20; for (let i = 0; i < N; i++) { const on = st.rpm >= (i + .5) / N * 11000; g.fillStyle = on ? (i >= 17 ? '#ff4a32' : i >= 13 ? '#f5c542' : '#46d27a') : 'rgba(255,255,255,.08)'; g.fillRect(24 + i * 26, 76, 20, 22 + i * 1.2); }
-  g.fillStyle = '#eaf6ff'; g.textAlign = 'right'; g.font = F('800 150px'); g.fillText(Math.round(Math.abs(st.v) * 3.6), 400, 262);
-  g.textAlign = 'left'; g.font = F('500 34px'); g.fillText('km/h', 408, 262);
-  g.font = F('800 96px'); g.fillText(st.v < -.3 ? 'R' : Math.abs(st.v) < .5 ? 'N' : gearInfo(st.v).g, 24, 238);
+  g.fillStyle = '#eaf6ff';
+  if (onD('speed')) { g.textAlign = 'right'; g.font = F('800 150px'); g.fillText(Math.round(Math.abs(st.v) * 3.6), 400, 262);
+    g.textAlign = 'left'; g.font = F('500 34px'); g.fillText('km/h', 408, 262);
+    g.font = F('800 96px'); g.fillText(st.v < -.3 ? 'R' : Math.abs(st.v) < .5 ? 'N' : gearInfo(st.v).g, 24, 238); }
+  g.textAlign = 'left';
   g.font = F('500 28px'); g.fillText((st.rpm / 1000).toFixed(1) + ' tys.', 24, 274);
   const f = st.fuel / FUEL.cap, low = st.fuel < 2;
-  { const S = 10, sh = (170 - (S - 1) * 4) / S; for (let i = 0; i < S; i++) { g.fillStyle = f * S > i + .15 ? (low ? '#ff4a32' : '#c3cdd2') : 'rgba(255,255,255,.09)'; g.fillRect(500, 290 - (i + 1) * sh - i * 4, 40, sh); } }
-  g.fillStyle = '#eaf6ff'; g.font = F('600 22px'); g.textAlign = 'center'; g.fillText(st.fuel.toFixed(1) + ' l', 520, 318);
+  if (onD('fuel')) { const S = 10, sh = (170 - (S - 1) * 4) / S; for (let i = 0; i < S; i++) { g.fillStyle = f * S > i + .15 ? (low ? '#ff4a32' : '#c3cdd2') : 'rgba(255,255,255,.09)'; g.fillRect(500, 290 - (i + 1) * sh - i * 4, 40, sh); } }
+  if (onD('fuel')) { g.fillStyle = '#eaf6ff'; g.font = F('600 22px'); g.textAlign = 'center'; g.fillText(st.fuel.toFixed(1) + ' l', 520, 318); }
   if ((BLINK.d || hazard) && (BLINK.t * 1.5) % 1 < .5) { g.fillStyle = '#46d27a'; const ar = (x, d) => { g.beginPath(); g.moveTo(x + (d < 0 ? 0 : 34), 158); g.lineTo(x + (d < 0 ? 34 : 0), 138); g.lineTo(x + (d < 0 ? 34 : 0), 178); g.closePath(); g.fill(); }; if (BLINK.d < 0 || hazard) ar(414, -1); if (BLINK.d > 0 || hazard) ar(456, 1); }
   if (MIS.on || limp()) { g.textAlign = 'left'; g.font = F('700 26px'); g.fillStyle = MIS.on ? '#f2b21b' : ((simT * 2 | 0) % 2 ? '#f5a020' : '#ffcf7a'); g.fillText(MIS.on ? 'MOTORYNKA · maks. 45 km/h' : 'TRYB AWARYJNY · maks. 50 km/h', 24, 308); } /* v78 */
-  if (MOD.slow) { g.textAlign = 'left'; g.font = F('600 22px'); g.fillStyle = MOD.act ? '#f5c542' : 'rgba(234,246,255,.55)'; g.fillText('maks. ' + MOD.spd, 408, 222); }
+  if (MOD.slow && onD('speed')) { g.textAlign = 'left'; g.font = F('600 22px'); g.fillStyle = MOD.act ? '#f5c542' : 'rgba(234,246,255,.55)'; g.fillText('maks. ' + MOD.spd, 408, 222); }
   /* spalanie · zasięg (czerwony, gdy nie starczy do celu trasy / stacji przed tobą) */
-  { const cons = Math.abs(st.v) > 2 ? (st.lphS / (Math.abs(st.v) * 3.6) * 100).toFixed(1) + ' l/100 km' : st.lphS.toFixed(1) + ' l/h', rt = 'zasięg ' + fmtRng(rangeM()), sh = rngShort();
+  if (onD('fuel')) { const cons = Math.abs(st.v) > 2 ? (st.lphS / (Math.abs(st.v) * 3.6) * 100).toFixed(1) + ' l/100 km' : st.lphS.toFixed(1) + ' l/h', rt = 'zasięg ' + fmtRng(rangeM()), sh = rngShort();
     g.textAlign = 'left'; g.font = F('600 28px'); g.fillStyle = '#eaf6ff'; g.fillText(cons, 24, 342);
     g.textAlign = 'right'; g.font = F('700 28px'); g.fillStyle = sh ? '#ff4a32' : '#f5c542'; g.fillText(rt, 478, 342); }
   /* kontrolki – ikonki (świeci tylko to, co ważne) */
@@ -3255,28 +3356,29 @@ function drawDash() {
     });
   } else {
     reg(0, 0, mw, ah, () => openMap(true));
-    paintMini(g, mw, ah, 4, 2);
+    const JL = onD('job') ? jobLine(false) : null, jh = JL ? (JL.two ? 112 : 52) : 0; /* wysokość etykiety zlecenia na samym dole mapy (v89) */
+    paintMini(g, mw, ah, 4, 2, ah - 8 - jh - 28);
     /* nawigacja: strzałka i następny manewr */
     let navH = 0;
-    if (!$('navArrow').closest('#navb').hidden) {
-      navH = 62; g.fillStyle = 'rgba(10,16,20,.88)'; g.fillRect(0, 0, mw, navH);
+    if (!$('navArrow').closest('#navb').hidden && onD('nav')) {
+      navH = 72; g.fillStyle = 'rgba(10,16,20,.88)'; g.fillRect(0, 0, mw, navH);
       const a = $('navArrow').textContent, k = a === '↱' ? 'R' : a === '↰' ? 'L' : a === '↶' ? 'U' : 'S';
-      turnArrow(g, 36, 31, 50, k, k === 'U' ? '#f5c542' : '#7fb6ff');
-      const nt = $('navTxt').textContent; let fs = 28; for (; fs > 20; fs--) { g.font = F('700 ' + fs + 'px'); if (g.measureText(nt).width <= mw - 82) break; } g.fillStyle = '#eaf6ff'; g.textAlign = 'left'; g.fillText(wrapLines(g, nt, mw - 82, 1)[0] || '', 70, 41);
+      turnArrow(g, 38, 36, 58, k, k === 'U' ? '#f5c542' : '#7fb6ff');
+      const nt = $('navTxt').textContent; let fs = 39; for (; fs > 22; fs--) { g.font = F('700 ' + fs + 'px'); if (g.measureText(nt).width <= mw - 82) break; } g.fillStyle = '#eaf6ff'; g.textAlign = 'left'; g.fillText(wrapLines(g, nt, mw - 82, 1)[0] || '', 76, 49);
     }
     if (ACT.show) { const it0 = ACT.items[0]; if (it0) { it0.cx = mw - 39; it0.cy = navH + 36; } g.fillStyle = 'rgba(16,22,20,.88)'; rrect(g, mw - 70, navH + 8, 62, 56, 10); g.fill(); g.strokeStyle = padSel(0) ? '#fff' : 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.stroke(); icon(g, mw - 39, navH + 36, 34, '#eaf2f5', 'grid'); reg(mw - 70, navH + 8, 62, 56, () => { ACT.peek = false; }); }
     /* zlecenie (dotknięcie – aplikacja Zlecenia), stacja i nazwa drogi */
-    { const jl = jobLine(false), E = { '📦': 'pkg', '🏠': 'house', '🥚': 'egg', '⏱': 'watch' }, em = (jl.text.match(/\p{Extended_Pictographic}/u) || [])[0];
-      if (jl.two) { const Q = jl.two, lh = 78, ly = ah - 58 - lh, lw = mw - 16, cx2 = 8 + 48 + (lw - 48) * .52; g.fillStyle = ['rgba(30,104,58,.94)', 'rgba(122,86,10,.95)', 'rgba(170,40,28,.94)'][jl.lvl]; rrect(g, 8, ly, lw, lh, 10); g.fill(); icon(g, 34, ly + lh / 2, 32, '#fff', Q.ic, 2);
+    if (JL) { const jl = JL, E = { '📦': 'pkg', '🏠': 'house', '🥚': 'egg', '⏱': 'watch' }, em = (jl.text.match(/\p{Extended_Pictographic}/u) || [])[0];
+      if (jl.two) { const Q = jl.two, lh = 104, ly = ah - 8 - lh, lw = mw - 16, cx2 = 8 + 48 + (lw - 48) * .54; g.fillStyle = ['rgba(30,104,58,.94)', 'rgba(122,86,10,.95)', 'rgba(170,40,28,.94)'][jl.lvl]; rrect(g, 8, ly, lw, lh, 10); g.fill(); icon(g, 34, ly + lh / 2, 32, '#fff', Q.ic, 2);
         g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-        const cell = (x, y, w, q, end) => { const [a, b] = Array.isArray(q) ? q : ['', q], t = a ? a + ' ' : ''; let f = 28, wa = 0; for (; f > 17; f--) { g.font = F('500 ' + Math.round(f * .82) + 'px'); wa = t ? g.measureText(t).width : 0; g.font = F('700 ' + f + 'px'); if (wa + g.measureText(b).width + (end ? 28 : 0) <= w) break; }
+        const cell = (x, y, w, q, end) => { const [a, b] = Array.isArray(q) ? q : ['', q], t = a ? a + ' ' : ''; let f = 39, wa = 0; for (; f > 17; f--) { g.font = F('500 ' + Math.round(f * .82) + 'px'); wa = t ? g.measureText(t).width : 0; g.font = F('700 ' + f + 'px'); if (wa + g.measureText(b).width + (end ? 28 : 0) <= w) break; }
           if (t) { g.font = F('500 ' + Math.round(f * .82) + 'px'); g.fillStyle = 'rgba(255,255,255,.82)'; g.fillText(t, x, y); } g.font = F('700 ' + f + 'px'); g.fillStyle = '#fff'; g.fillText(b, x + wa, y); if (end) icon(g, x + wa + g.measureText(b).width + 17, y - 9, 24, '#ffe9a8', end, 2.2); };
-        cell(56, ly + 32, cx2 - 64, Q.a); cell(cx2, ly + 32, 8 + lw - cx2 - 8, Q.b); cell(56, ly + 66, cx2 - 64, Q.c); cell(cx2, ly + 66, 8 + lw - cx2 - 8, Q.d, Q.n);
+        cell(56, ly + 43, cx2 - 64, Q.a); cell(cx2, ly + 43, 8 + lw - cx2 - 8, Q.b); cell(56, ly + 88, cx2 - 64, Q.c); cell(cx2, ly + 88, 8 + lw - cx2 - 8, Q.d, Q.n);
         reg(8, ly, lw, lh, () => openMap(true, 'jobs')); } else {
-      const t = jl.text.replace(/\p{Extended_Pictographic}\uFE0F?\s?/gu, '').trim(), [x0, w] = chip(g, F, 8, ah - 100, 44, E[em] || 'pkg', t, jl.alert ? 'rgba(170,40,28,.92)' : JOBS.list.length ? 'rgba(30,104,58,.92)' : 'rgba(16,22,20,.85)', '#fff', false, mw - 16);
-      reg(x0, ah - 100, w, 44, () => openMap(true, 'jobs')); } }
-    { const rn = curRoad(), [rx] = chip(g, F, mw - 8, ah - 50, 42, null, rn, 'rgba(16,22,20,.85)', '#fff', true, mw / 2);
-      const sd = nextStation(); if (sd != null) chip(g, F, 8, ah - 50, 42, 'pump', sd < 950 ? Math.max(0, Math.round(sd / 10) * 10) + ' m' : (sd / 1000).toFixed(1) + ' km', 'rgba(16,22,20,.85)', '#eaf2f5', false, rx - 16); }
+      const t = jl.text.replace(/\p{Extended_Pictographic}\uFE0F?\s?/gu, '').trim(), [x0, w] = chip(g, F, 8, ah - 52, 44, E[em] || 'pkg', t, jl.alert ? 'rgba(170,40,28,.92)' : JOBS.list.length ? 'rgba(30,104,58,.92)' : 'rgba(16,22,20,.85)', '#fff', false, mw - 16);
+      reg(x0, ah - 52, w, 44, () => openMap(true, 'jobs')); } }
+    { const cy = ah - 50 - jh, rn = curRoad(), [rx] = chip(g, F, mw - 8, cy, 42, null, rn, 'rgba(16,22,20,.85)', '#fff', true, mw / 2);
+      const sd = onD('sta') ? nextStation() : null; if (sd != null) chip(g, F, 8, cy, 42, 'pump', sd < 950 ? Math.max(0, Math.round(sd / 10) * 10) + ' m' : (sd / 1000).toFixed(1) + ' km', 'rgba(16,22,20,.85)', '#eaf2f5', false, rx - 16); }
   }
   /* rząd skrótów: Duża mapa | Zlecenia | Ustawienia (niebieskawy – inny niż przyciski akcji) */
   if (ROW.e > .005) {
@@ -3290,16 +3392,18 @@ function drawDash() {
   }
   g.restore(); g.textBaseline = 'alphabetic';
   /* powiadomienia (jak w telefonie): na całą szerokość pod paskiem statusu, najnowsze na górze, najwyżej 2 */
-  { NOTES.list = NOTES.list.filter(n => n.until > now); let y = 70;
+  { NOTES.list = NOTES.list.filter(n => n.until > now); const y = 70;
     const AC = { red: '#ff4a32', amb: '#f5c542', ok: '#46d27a', inf: '#9fc4ff' }, BG = { red: 'rgba(78,18,14,.97)', amb: 'rgba(58,46,14,.97)', ok: 'rgba(16,48,30,.97)', inf: 'rgba(20,30,36,.97)' };
-    for (const n of [...NOTES.list].reverse()) {
-      g.font = F('700 34px'); const L = wrapLines(g, n.t, W_ - 32 - 110, 2), h = 24 + L.length * 40, ac = AC[n.lv];
-      const a = Math.min(1, (n.until - now) / 300), sl = Math.min(1, (now - n.born) / 220); g.globalAlpha = Math.max(0, a);
-      const yy = y - (1 - sl) * (h + 8);
+    const n = onD('note') ? noteTop() : null; /* v89: jedno naraz, większe, nad cyframi prędkości */
+    if (n) {
+      const full = noteJoin(noteShort(n.t)), ac = AC[n.lv], h = 76, tw = W_ - 142; let f = 48, L;
+      for (; f >= 36; f--) { g.font = F('700 ' + f + 'px'); if (g.measureText(full).width <= tw) { L = [full]; break; } }
+      if (!L) { f = 32; g.font = F('700 32px'); L = wrapLines(g, full, tw, 2); }
+      const yy = y - (1 - Math.min(1, (now - n.born) / 220)) * (h + 8); g.globalAlpha = clamp((n.until - now) / 300, 0, 1);
       g.fillStyle = BG[n.lv]; rrect(g, 16, yy, W_ - 32, h, 12); g.fill(); g.fillStyle = ac; g.fillRect(16, yy + 8, 7, h - 16);
-      icon(g, 66, yy + h / 2, 44, ac, n.ic, 2.1);
-      g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; L.forEach((l, i) => g.fillText(l, 108, yy + h / 2 + 2 + (i - (L.length - 1) / 2) * 40)); g.textBaseline = 'alphabetic';
-      g.globalAlpha = 1; DH.push({ x: 16, y: yy, w: W_ - 32, h, fn: () => { n.until = 0; } }); y += h + 8;
+      icon(g, 66, yy + h / 2, 50, ac, n.ic, 2.1);
+      g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; L.forEach((l, i) => g.fillText(l, 108, yy + h / 2 + 2 + (i - (L.length - 1) / 2) * 33)); g.textBaseline = 'alphabetic';
+      g.globalAlpha = 1; DH.push({ x: 16, y: yy, w: W_ - 32, h, fn: () => { n.until = 0; } });
     } }
   /* czerwona ramka przy groźnym powiadomieniu / zderzeniu */
   if (now < NOTES.flash && ((now / 150) | 0) % 2 === 0) { g.strokeStyle = '#ff4a32'; g.lineWidth = 10; g.strokeRect(5, 5, W_ - 10, H_ - 10); }
@@ -3691,7 +3795,7 @@ function updateHud(dt) {
   if (FAT.mode) renderRest();
   { const fb = $('fatb'); fb.style.width = (FAT.v * 100) + '%'; fb.style.background = fatCol(FAT.v); $('fatP').textContent = pct(FAT.v); }
   if (renderer.xr.isPresenting) drawPanel();
-  drawDash(); if (!fpv) { const g2 = $('dash2d').getContext('2d'); g2.drawImage(dcv, 0, 0); } updateNav();
+  drawDash(); visTick(); if (!fpv) { const g2 = $('dash2d').getContext('2d'); g2.drawImage(dcv, 0, 0); } updateNav();
   $('money').textContent = Math.floor(WALLET.money).toLocaleString('pl-PL') + ' zł';
   { const jl = jobLine(false); $('mjobT').textContent = jl.text; $('mjob').style.background = jl.alert ? 'rgba(227,65,42,.45)' : JOBS.list.length ? 'rgba(43,157,85,.4)' : ''; }
   { const dl = dmgLevel(), di = $('dmgI'); di.hidden = !dl; di.classList.toggle('warn', dl === 1); di.classList.toggle('bad', dl === 2); }
@@ -3780,8 +3884,8 @@ function drawRangeCircle(g, P, sc) {
 }
 function playerMark(g, x, y, ang, r) { g.save(); g.translate(x, y); g.rotate(ang); g.fillStyle = '#e8452c'; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, -r); g.lineTo(r * .7, r * .75); g.lineTo(0, r * .35); g.lineTo(-r * .7, r * .75); g.closePath(); g.fill(); g.stroke(); g.restore(); }
 function fitCanvas(c) { const d = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, w, h]; }
-function paintMini(g, w, h, lw = 2.2, ps = 1) {
-  const sc = w / 900, rr = Math.hypot(w, h) / 2 / sc + 60, cy = h * .58;
+function paintMini(g, w, h, lw = 2.2, ps = 1, cy0 = 1e9) {
+  const sc = w / 900, rr = Math.hypot(w, h) / 2 / sc + 60, cy = Math.min(h * .58, cy0);
   g.fillStyle = gpsDark ? 'rgba(6,8,12,.55)' : '#7dc257'; g.fillRect(0, 0, w, h);
   g.save(); g.translate(w / 2, cy); g.rotate(st.yaw);
   const P = (x, z) => [-(x - st.x) * sc, -(z - st.z) * sc];
@@ -5420,6 +5524,7 @@ $('setDef').addEventListener('click', e => { const b = e.currentTarget; twoStep(
   setTilt(false); chk('tInv', false);
   Object.assign(MOD, { mode: 'unlock', spd: 90, brk: 60, pad: false }); setPref('modMode', 'unlock'); setPref('modSpd', 90); setPref('modBrk', 60); setPref('modPad', '0'); applyMod();
   setGps(false); if (!fpv) toggleView(); chk('afcChk', true); chk('sigChk', true); rng('sigZ', 25);
+  for (const [k] of VIS_K) visSet(k, VIS_DEF[k]);
   rng('noteN', 5); rng('noteR', 8); chk('sayChk', true); setVol(100); chk('fpvBtnChk', true); chk('fpsChk', false); setVrLean(false);
   const pn = GFX.panel; gfxDefaults(); GFX.panel = pn; gfxSave(); gfxUI(); gfxLog();
   glog('USTAWIENIA', 'przywrócone domyślne'); note('Przywrócono domyślne ustawienia gry.', 3000); }); });
