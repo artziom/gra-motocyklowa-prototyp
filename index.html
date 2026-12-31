@@ -233,6 +233,7 @@ body.touch #spd{font-size:40px}
       <label class="chk"><input type="checkbox" id="fsChk"> Pełny ekran</label>
       <label class="chk tonly"><input type="checkbox" id="fpvBtnChk"> Przyciski zapłonu, świateł, klaksonu i kierunkowskazów w widoku z oczu</label>
       <label class="chk"><input type="checkbox" id="bloomChk"> Poświata (bloom)</label>
+      <label class="chk"><input type="checkbox" id="mirChk"> Odbicie w lusterkach (widok z oczu)</label>
       <label class="chk"><input type="checkbox" id="fpsChk"> Licznik FPS</label></div>
       </div><div class="scol">
       <div class="grp" id="vrGrp" hidden><label class="chk"><input type="checkbox" id="vrLeanChk"> VR: kamera przechyla się z motocyklem</label>
@@ -1010,6 +1011,151 @@ const CLOUD_N = 40, clouds = [];
 const cloudM = new THREE.InstancedMesh(cloudGeo, cloudMat, CLOUD_N); cloudM.frustumCulled = false; scene.add(cloudM);
 for (let i = 0; i < CLOUD_N; i++) { const a = rnd() * 6.283, r = 200 + rnd() * 850; clouds.push({ x: Math.sin(a) * r, z: Math.cos(a) * r, y: 85 + rnd() * 80, s: .7 + rnd() * .9, rot: rnd() * 6.283 }); }
 
+// ===== KLOCKI MODELI =====
+/* v91: budowniczy brył low-poly z fazowanymi krawędziami i przekrojami (próba stylu 31.12 – plan/styl-modeli.md).
+   Klucz „m” = liczba (kolor wierzchołków) albo materiał THREE. Modele pojazdów pisane przodem w +x, geo()/put() obracają je do układu gry (przód +z, lewa +x). */
+const KV = a => new THREE.Vector3(...a);
+class Kit {
+  constructor(s = 1, turn = true) { this.b = new Map(); this.s = s; this.turn = turn; }
+  add(m, g, p, r) {
+    if (g.index) g = g.toNonIndexed(); for (const n of Object.keys(g.attributes)) if (n !== 'position') g.deleteAttribute(n);
+    if (r) g.rotateX(r[0]).rotateY(r[1]).rotateZ(r[2]); if (p) g.translate(p[0], p[1], p[2]);
+    if (!this.b.has(m)) this.b.set(m, []); this.b.get(m).push(g); return this;
+  }
+  box(m, p, [w, h, d], r, c = Math.min(w, h, d) * .18) {
+    if (!c) return this.add(m, new THREE.BoxGeometry(w, h, d), p, r);
+    const x = w / 2 - c, y = h / 2 - c, s = new THREE.Shape([[-x, -y], [x, -y], [x, y], [-x, y]].map(q => new THREE.Vector2(...q)));
+    const g = new THREE.ExtrudeGeometry(s, { depth: d - 2 * c, bevelEnabled: true, bevelThickness: c, bevelSize: c, bevelSegments: 1 }); g.translate(0, 0, -(d / 2 - c)); return this.add(m, g, p, r);
+  }
+  cyl(m, a, b, r1, r2 = r1, n = 8) {
+    a = KV(a); b = KV(b); const d = b.clone().sub(a), g = new THREE.CylinderGeometry(r2, r1, d.length(), n);
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); a.add(b).multiplyScalar(.5); g.translate(a.x, a.y, a.z); return this.add(m, g);
+  }
+  tube(m, pts, r, seg = pts.length * 4, n = 6) { return this.add(m, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(KV), false, 'centripetal'), seg, r, n)); }
+  plate(m, pts, z, t, c = .012, ry = 0) {
+    const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(q => new THREE.Vector2(...q))), { depth: Math.max(t - 2 * c, .001), bevelEnabled: c > 0, bevelThickness: c, bevelSize: c, bevelOffset: -c, bevelSegments: 1 });
+    g.translate(0, 0, z - t / 2 + c); return this.add(m, g, null, [0, ry, 0]);
+  }
+  /* przekroje wzdłuż x: [x dołu, x góry, y dołu, y góry, pół szerokości, szer. góry, szer. dołu, wys. barku] */
+  loft(m, secs, sub = 2, p, r) {
+    const S = [], n = secs.length, cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+    for (let i = 0; i < n - 1; i++) for (let j = 0; j < sub; j++) { const t = j / sub, q = [-1, 0, 1, 2].map(o => secs[clamp(i + o, 0, n - 1)]); S.push(q[0].map((_, k) => cr(q[0][k], q[1][k], q[2][k], q[3][k], t))); }
+    S.push(secs[n - 1]);
+    return this.skin(m, S.map(([xb, xt, yb, yt, w, tk, bk, ms]) => { const f = [[0, 1], [tk, .95], [1, ms], [lerp(bk, 1, .72), ms * .42], [bk, 0]]; return [...f, ...f.slice(1).reverse().map(([a, b]) => [-a, b])].map(([z, y]) => [lerp(xb, xt, y), lerp(yb, yt, y), z * w]); }), p, r);
+  }
+  /* poszycie między pierścieniami punktów (z denkami) */
+  skin(m, R, p, r) {
+    const v = [], k = R[0].length;
+    for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < k; j++) { const a = R[i][j], b = R[i + 1][j], c = R[i + 1][(j + 1) % k], d = R[i][(j + 1) % k]; v.push(...a, ...b, ...c, ...a, ...c, ...d); }
+    [R[0], R[R.length - 1]].forEach((e, q) => { const c = [0, 1, 2].map(j => e.reduce((s, o) => s + o[j], 0) / k); for (let j = 0; j < k; j++) q ? v.push(...e[(j + 1) % k], ...e[j], ...c) : v.push(...e[j], ...e[(j + 1) % k], ...c); });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); return this.add(m, g, p, r);
+  }
+  ell(m, L, n = 8) { return this.skin(m, L.map(([x, y, z, a, b]) => Array.from({ length: n }, (_, i) => { const t = -i / n * Math.PI * 2; return [x + Math.cos(t) * a, y, z + Math.sin(t) * b]; }))); }
+  lathe(m, pts, c, n = 24) { const g = new THREE.LatheGeometry(pts.map(q => new THREE.Vector2(...q)), n); g.rotateX(Math.PI / 2); return this.add(m, g, c); }
+  quad(m, q, u0 = 0, u1 = 1, v0 = 0, v1 = 1, off = .008) {
+    const [a, b, c, d] = q.map(KV), P = (u, v) => a.clone().lerp(b, u).lerp(d.clone().lerp(c, u), v), nn = b.clone().sub(a).cross(d.clone().sub(a)).normalize().multiplyScalar(off);
+    const [p, r, s, t] = [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)].map(o => o.add(nn)), g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute([p, r, s, p, s, t].flatMap(o => o.toArray()), 3)); return this.add(m, g);
+  }
+  fender(m, cx, cy, r, w, a0, a1, n = 8, h = .045) {
+    const pr = [[-1, -h], [-.8, 0], [.8, 0], [1, -h]], v = [], P = (i, k) => { const a = lerp(a0, a1, i / n), e = Math.min(1, Math.min(i, n - i) * .35 + .75), R = r + pr[k][1]; return [cx + Math.cos(a) * R, cy + Math.sin(a) * R, pr[k][0] * w * e]; };
+    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { const a = P(i, k), b = P(i + 1, k), c = P(i + 1, k + 1), d = P(i, k + 1); v.push(...a, ...d, ...c, ...a, ...c, ...b); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); return this.add(m, g);
+  }
+  fit(g) { if (this.turn) g.rotateY(-Math.PI / 2); if (this.s !== 1) g.scale(this.s, this.s, this.s); return g; }
+  parts() { const o = []; for (const [m, l] of this.b) for (const g of l) o.push([g, m]); return o; }
+  geo() { return this.fit(merged(this.parts())); } /* jedna geometria z kolorami wierzchołków (modele instancjonowane) */
+  put(parent, vc, z = 0) { /* siatki: jedna z kolorami wierzchołków + po jednej na materiał */
+    const vcp = this.parts().filter(q => typeof q[1] === 'number'), mk = (g, m) => { this.fit(g).translate(0, 0, z); const o = new THREE.Mesh(g, m); o.castShadow = true; parent.add(o); };
+    if (vcp.length) mk(merged(vcp), vc);
+    for (const [m, l] of this.b) if (typeof m !== 'number') { const g = l.length > 1 ? mergeGeometries(l) : l[0]; g.computeVertexNormals(); mk(g, m); }
+  }
+}
+/* kolory modeli; 0xffffff w pojazdach = miejsce na lakier (kolor sztuki) */
+const KC = { blk: 0x33333d, pls: 0x44444f, rub: 0x26262d, seat: 0x2f272c, eng: 0x8b8e9a, engD: 0x565863, chr: 0xe4e8ee, alu: 0xc2c8d2, gold: 0xe0a53a, disc: 0xbcc2cc, brk: 0xcc3a26, crm: 0xf6e6c6, yel: 0xf0b02c, glass: 0x35586a, lamp: 0xfff2cf, red: 0xb8241a, amb: 0xff9a2a, scr: 0x5fc4e2, steel: 0x8f96a3 };
+
+/* ===== motocykl klasy naked: kF – to, co skręca z kierownicą, kB – reszta, wF / wR – koła (środek w 0,0), hi – pełne szczegóły */
+const NK = { ax: .72, r: .31 };
+function nkWheel(k, x, R, w, y, hi, discs) {
+  const c = [x, y, 0], ri = R * .71, n = hi ? 28 : 9;
+  k.lathe(KC.rub, hi ? [[ri, w * .8], [R * .86, w], [R * .95, w * .8], [R, 0], [R * .95, -w * .8], [R * .86, -w], [ri, -w * .8]] : [[ri, w * .8], [R, 0], [ri, -w * .8]], c, n);
+  if (hi) k.lathe(KC.blk, [[ri * 1.02, -w * .85], [ri * .92, -w * .7], [ri * .9, 0], [ri * .92, w * .7], [ri * 1.02, w * .85]], c, n);
+  k.cyl(KC.blk, [x, y, -w * .95], [x, y, w * .95], .042, .042, 8);
+  for (let i = 0; i < 5; i++) for (const s of hi ? [-.13, .13] : [0]) { const a = i * Math.PI * .4 + .3, b = a + s; k.cyl(KC.alu, [x + Math.cos(a) * .03, y + Math.sin(a) * .03, 0], [x + Math.cos(b) * ri * .95, y + Math.sin(b) * ri * .95, 0], hi ? .017 : .022, .012, hi ? 5 : 3); }
+  if (hi) for (const s of discs) k.lathe(KC.disc, [[.09, -.004], [.15, -.004], [.15, .004], [.09, .004], [.09, -.004]], [x, y, s * w * 1.15], 20);
+}
+function nkCaliper(k, x, R, w, discs) { for (const s of discs) { k.box(KC.brk, [x - .123, R + .063, s * w * 1.15], [.055, .095, .045], [0, 0, .5]); k.cyl(KC.alu, [x, R, 0], [x, R, s * w * 1.9], .017, .017, 6); } }
+/* front: goleń, widelec, lampa, błotnik; tx, ty – góra widelca */
+function nkFront(k, P, L, I, tx, ty, hi) {
+  const ax = NK.ax, ay = NK.r, an = Math.atan2(ty - ay, tx - ax) - Math.PI / 2, mx = (ax + tx) / 2, my = (ay + ty) / 2;
+  for (const s of [-1, 1]) {
+    k.cyl(KC.chr, [ax, ay, s * .1], [mx, my, s * .1], .022, .022, hi ? 8 : 4); k.cyl(KC.gold, [mx, my, s * .1], [tx, ty, s * .1], .03, .03, hi ? 10 : 4);
+    if (hi) { k.box(KC.engD, [ax, ay, s * .1], [.06, .07, .045]); k.box(I[s > 0 ? 1 : 0], [tx + .06, ty - .1, s * .2], [.035, .032, .07]); k.cyl(KC.blk, [tx + .05, ty - .1, 0], [tx + .06, ty - .1, s * .18], .008, .008, 5); }
+  }
+  if (hi) { for (const t of [.7, .98]) k.box(KC.engD, [lerp(ax, tx, t), lerp(ay, ty, t), 0], [.075, .035, .28], [0, 0, an]); nkCaliper(k, ax, ay, .058, [-1, 1]); }
+  const lx = tx + .075, ly = ty - .07, r = .095;
+  k.cyl(KC.blk, [lx - .06, ly, 0], [lx, ly, 0], r * .55, r, hi ? 16 : 8); k.cyl(KC.blk, [lx, ly, 0], [lx + .05, ly, 0], r, r, hi ? 16 : 8); k.cyl(KC.chr, [lx + .046, ly, 0], [lx + .056, ly, 0], r * 1.05, r, hi ? 16 : 8); k.cyl(L, [lx + .05, ly, 0], [lx + .063, ly, 0], r * .9, r * .8, hi ? 16 : 8);
+  k.plate(P, [[lx - .05, ly + .1], [lx + .03, ly + .115], [lx + .085, ly + .1], [lx + .02, ly + .175]], 0, .15, .01);
+  k.fender(KC.blk, ax, ay, .335, .075, .75, 2.5, hi ? 9 : 4);
+}
+function nkBody(k, P, T, I, hi) {
+  if (hi) {
+    /* silnik */
+    k.loft(KC.eng, [[-.21, -.21, .32, .51, .1, .8, .8, .5], [-.09, -.11, .28, .55, .13, .85, .8, .5], [.11, .08, .28, .53, .14, .85, .75, .5], [.23, .2, .33, .47, .12, .8, .7, .5]], 1);
+    const c = Math.cos(-.35), s = Math.sin(-.35), at = h => [.1 - s * h, .5 + c * h, 0];
+    for (let i = 0; i < 6; i++) k.box(i % 2 ? KC.engD : KC.eng, at(.03 + i * .026), [.2 - (i % 2) * .022, .024, .3 - (i % 2) * .022], [0, 0, -.35], 0);
+    k.box(KC.engD, at(.225), [.21, .085, .31], [0, 0, -.35], .02);
+    for (const z of [-1, 1]) { k.cyl(KC.engD, [.13, .41, z * .12], [.13, .41, z * .18], .085, .07, 12); k.cyl(KC.alu, [.13, .41, z * .178], [.13, .41, z * .19], .045, .04, 10); k.cyl(KC.engD, [-.07, .42, z * .11], [-.07, .42, z * .165], .1, .085, 12); }
+    /* wahacz, łańcuch, amortyzator */
+    for (const q of [-1, 1]) k.loft(KC.engD, [[-.25, -.25, .395, .485, .02, .9, .9, .5], [-.72, -.72, .285, .345, .017, .9, .9, .5]], 1, [0, 0, q * .125]);
+    k.lathe(KC.steel, [[.05, -.004], [.098, -.004], [.098, .004], [.05, .004]], [-.72, .315, -.09], 14); for (const d of [.092, -.092]) k.cyl(KC.steel, [-.72, .315 + d, -.09], [-.19, .44 + d * .42, -.09], .009, .009, 4);
+    k.cyl(KC.yel, [-.3, .5, 0], [-.2, .72, 0], .034, .034, 8);
+    /* rama kratownicowa */
+    for (const q of [-1, 1]) {
+      const A = [.42, .88, q * .05], B = [-.18, .72, q * .15], D = [-.24, .46, q * .14], E = [.16, .62, q * .17];
+      for (const [a, b] of [[A, B], [[.4, .76, q * .05], E], [E, D], [B, D], [[.2, .82, q * .105], E], [E, [-.02, .765, q * .13]]]) k.cyl(P, a, b, .0165, .0165, 6);
+      k.cyl(KC.blk, B, [-.7, .86, q * .08], .013, .013, 5); k.cyl(KC.blk, D, [-.55, .82, q * .09], .012, .012, 5);
+      k.cyl(KC.alu, [-.27, .38, q * .14], [-.27, .38, q * .24], .013, .013, 6); k.plate(KC.engD, [[-.32, .35], [-.22, .35], [-.19, .5], [-.29, .52]], q * .14, .014, 0);
+    }
+    k.box(KC.engD, [.37, .58, 0], [.045, .25, .3], [0, 0, .14]); for (let i = 0; i < 5; i++) k.box(KC.steel, [.396 - i * .007, .5 + i * .042, 0], [.006, .007, .27], [0, 0, .14], 0);
+    for (const z of [-.09, -.03, .03, .09]) k.tube(KC.gold, [[.22, .56, z], [.33, .48, z], [.3, .33, z * .9], [.16, .255, z * .6 + .02], [0, .24, .04]], .018, 12);
+    k.tube(KC.engD, [[0, .24, .04], [-.2, .25, .08], [-.34, .31, .17]], .034, 8); nkCaliper(k, -.72, .315, .088, [1]);
+    k.fender(KC.blk, -.72, .315, .34, .1, .9, 2.2);
+    k.tube(KC.blk, [[-.7, .88, 0], [-.82, .78, 0], [-.86, .68, 0]], .014, 6, 5); k.box(KC.crm, [-.875, .63, 0], [.008, .12, .17], [0, 0, -.25], 0);
+    for (const q of [-1, 1]) { k.cyl(KC.blk, [-.78, .81, 0], [-.8, .81, q * .13], .007, .007, 5); k.box(I[q > 0 ? 1 : 0], [-.8, .81, q * .15], [.035, .032, .07]); }
+    k.cyl(KC.chr, [.13, 1.045, 0], [.13, 1.063, 0], .038, .034, 12);
+    k.loft(P, [[.28, .26, .82, 1.0, .15, .6, .9, .5], [.36, .35, .84, .965, .125, .65, .9, .5], [.45, .43, .87, .93, .075, .7, .9, .5]], 1); /* osłona przed bakiem – z oczu nie widać jezdni między bakiem a półką */
+  } else {
+    k.box(KC.engD, [.02, .47, 0], [.46, .36, .28], null, 0); k.box(KC.engD, [-.48, .38, 0], [.5, .06, .24], [0, 0, .27], 0); k.cyl(KC.gold, [.3, .56, 0], [.25, .28, 0], .06, .06, 5);
+    k.box(I[0], [-.8, .81, -.15], [.035, .03, .07], null, 0); k.box(I[1], [-.8, .81, .15], [.035, .03, .07], null, 0);
+  }
+  k.loft(KC.blk, [[-.3, -.3, .27, .35, .04, .7, .7, .5], [-.36, -.36, .27, .4, .055, .7, .7, .5], [-.62, -.6, .36, .5, .06, .7, .7, .5], [-.68, -.66, .4, .51, .045, .7, .7, .5]], 1, [0, 0, .2]);
+  k.loft(P, [[.36, .33, .84, .93, .07, .6, .9, .5], [.28, .26, .8, 1.02, .17, .55, .8, .55], [.08, .08, .78, 1.055, .185, .5, .75, .55], [-.1, -.1, .78, .99, .14, .5, .8, .5], [-.2, -.19, .79, .89, .09, .6, .9, .5]], hi ? 3 : 1);
+  for (const q of [-1, 1]) { k.plate(P, [[.5, .84], [.36, .96], [.12, .93], [.04, .82], [.2, .74], [.36, .72]], q * .185, .035, hi ? .012 : 0, q * -.1); if (hi) k.plate(KC.crm, [[.4, .83], [.3, .91], [.14, .89], [.2, .83]], q * .207, .008, 0, q * -.1); }
+  k.loft(KC.seat, [[-.14, -.12, .8, .9, .08, .7, .9, .6], [-.26, -.26, .8, .865, .13, .75, .9, .6], [-.42, -.42, .82, .885, .13, .75, .9, .6], [-.5, -.48, .84, .95, .1, .75, .9, .6], [-.7, -.7, .9, .985, .085, .7, .9, .6]], hi ? 2 : 1);
+  k.loft(P, [[-.36, -.36, .79, .83, .12, .9, .8, .6], [-.6, -.6, .82, .905, .115, .8, .6, .6], [-.84, -.86, .91, .965, .05, .7, .6, .5]], hi ? 2 : 1); k.box(T, [-.85, .93, 0], [.03, .028, .1], [0, 0, -.3], 0);
+}
+/* kierowca na motocyklu (wymiary w metrach gry, bez skali motocykla); kaskiem steruje widok */
+function nkRider(k, suit, trim, hi) {
+  const n = hi ? 10 : 5;
+  k.ell(suit, [[-.42, .9, 0, .15, .18], [-.38, 1.05, 0, .125, .17], [-.27, 1.24, 0, .145, .2], [-.15, 1.41, 0, .125, .215], [-.09, 1.5, 0, .08, .1]], n); if (hi) k.ell(trim, [[-.255, 1.27, 0, .152, .21], [-.225, 1.32, 0, .148, .215]], n);
+  k.cyl(suit, [-.09, 1.47, 0], [-.05, 1.56, 0], .065, .06, hi ? 8 : 4);
+  for (const s of [-1, 1]) {
+    k.cyl(suit, [-.36, .95, s * .12], [.1, .85, s * .25], .1, .075, n); k.cyl(suit, [.1, .86, s * .25], [-.25, .52, s * .25], .076, .058, n);
+    if (hi) { k.box(KC.pls, [.135, .83, s * .255], [.06, .13, .11], [0, 0, .5]); k.cyl(KC.blk, [-.2, .57, s * .25], [-.31, .47, s * .25], .066, .06, 8); } k.box(KC.blk, [-.23, .435, s * .25], [.27, .08, .1], [0, 0, -.12], hi ? .025 : 0);
+    k.cyl(suit, [-.12, 1.42, s * .19], [.12, 1.17, s * .4], .078, .06, n); k.cyl(suit, [.12, 1.17, s * .4], [.385, 1.085, s * .355], .06, .046, n);
+    if (!hi) k.box(KC.blk, [.45, 1.075, s * .345], [.1, .08, .1], null, 0);
+  }
+}
+/* rękawica na manetce: dłoń, cztery palce, kciuk */
+function nkHand(k, s) {
+  k.cyl(KC.pls, [.355, 1.092, s * .36], [.4, 1.086, s * .352], .052, .05, 8); k.box(KC.blk, [.425, 1.093, s * .345], [.075, .045, .1], [0, 0, -.12], .016);
+  for (let i = 0; i < 4; i++) { const z = s * (.306 + i * .026); k.cyl(KC.blk, [.45, 1.098, z], [.487, 1.079, z], .0145, .0135, 6); k.cyl(KC.blk, [.487, 1.079, z], [.478, 1.044, z], .0135, .012, 6); k.box(KC.pls, [.45, 1.111, z], [.026, .012, .02], [0, 0, -.35], .003); }
+  k.cyl(KC.blk, [.415, 1.08, s * .3], [.455, 1.052, s * .285], .015, .013, 6);
+}
+function helmet(k, col, x, y, n) { k.ell(col, [[x, y - .15, 0, .1, .1], [x, y - .1, 0, .15, .13], [x, y, 0, .172, .142], [x, y + .08, 0, .155, .128], [x - .01, y + .14, 0, .1, .085], [x - .01, y + .165, 0, .035, .03]], n); k.box(col, [x + .135, y - .095, 0], [.09, .075, .16], [0, 0, .1], .025); }
+const visorTo = (k, m, x, y) => k.skin(m, [[-1, .135], [-.55, .172], [0, .186], [.55, .172], [1, .135]].map(([z, d]) => [[x + d * (Math.abs(z) === 1 ? .55 : 1), y - .045, z * .128], [x + d * (Math.abs(z) === 1 ? .5 : .94), y + .055, z * .122], [x + d * .5, y + .05, z * .1], [x + d * .5, y - .04, z * .1]]));
+
 // ===== TEREN =====
 /* ================= teren low-poly ================= */
 const TSEG = 160, TSTEP = 10, TN = TSEG + 1;
@@ -1250,9 +1396,49 @@ function signTex(lines, big) {
 }
 /* stacje (v65): wiata z podświetlonym obrzeżem, lampy w suficie ze snopami światła, ekrany dystrybutorów, wysoki pylon, znaki 2 km / 500 m.
    Bez prawdziwych świateł – materiały świecące (MeshBasic) i półprzezroczyste snopy, jasność wg pory dnia (updateSky). */
-const canopyGeo = merged([Bx(13.4, .66, 18.4, 0xf4efe2, 0, 5.45, 0), Bx(13.6, .38, 18.6, 0xe8452c, 0, 5.0, 0), Bx(13.2, .04, 18.2, 0xcfc9bd, 0, 4.79, 0), ...[-1, 1].flatMap(a => [-1, 1].map(b => Bx(.5, 4.8, .5, 0xf4efe2, a * 5.6, 2.4, b * 7.6)))]);
-const islandGeo = merged([Bx(1.2, .25, 12.4, 0xbdb6aa, 0, .12, 0), ...[-3.5, 3.5].flatMap(z => [Bx(.9, 1.8, .6, 0x22a39a, 0, 1.15, z), Bx(.94, .45, .5, 0x23242c, 0, 1.62, z), Bx(1, .22, .7, 0xe8452c, 0, 2.15, z), Bx(.08, .7, .08, 0x23242c, .5, 1.0, z + .2)])]);
-const shopGeo = merged([Bx(7, 3.6, 12, 0xf3dcb0, 0, 1.8, 0), Bx(7.6, .4, 12.6, 0x2b3a7a, 0, 3.8, 0), Bx(1.6, .15, 12.6, 0x22a39a, -4.3, 2.9, 0), Bx(.12, 2.2, 1.6, 0x2f8f8f, -3.52, 1.1, 0), Bx(.12, 1.2, 3, 0x2f8f8f, -3.52, 1.8, -3.6), Bx(.12, 1.2, 3, 0x2f8f8f, -3.52, 1.8, 3.6)]);
+/* v91: nowe modele stacji (styl z próby 31.12) w tych samych wymiarach i miejscach co dotąd – kolizje i dystrybutory bez zmian */
+const kStat = f => { const k = new Kit(1, false); f(k); return k.geo(); };
+const SCOL = { white: 0xfaf0dc, red: 0xe03c28, redD: 0xb92c1f, trim: 0xfff0d2, wall: 0xdd9450, wall2: 0xc67c42, wood: 0x8a4d2c, conc: 0xcdbfa9, dark: 0x2f3038, steel: 0x969ca8, yel: 0xf2b52c, leaf: 0x8fb33c, leaf2: 0x5f9440, blue: 0x2f6fb0, glass: 0x3b7c84 };
+const canopyGeo = kStat(k => { const C = SCOL;
+  k.box(C.white, [0, 5.45, 0], [13.4, .66, 18.4], null, .05); k.box(C.trim, [0, 5.83, 0], [13.66, .12, 18.66], null, .03); k.box(C.red, [0, 5.0, 0], [13.6, .38, 18.6], null, .05); k.box(0xd9d2c4, [0, 4.79, 0], [13.2, .04, 18.2], null, 0);
+  for (const z of [-7.6, -4.4, 0, 4.4, 7.6]) k.box(0xc6bfb2, [0, 4.75, z], [13, .05, .1], null, 0);
+  for (const [x, z] of [-3, 3].flatMap(x => [-6.5, -2.2, 2.2, 6.5].map(z => [x, z]))) k.box(C.steel, [x, 4.755, z], [2.36, .05, .56], null, .012);
+  for (const x of [-5.6, 5.6]) for (const z of [-7.6, 7.6]) { k.box(C.white, [x, 2.4, z], [.5, 4.8, .5], null, .06); k.box(C.red, [x, .62, z], [.6, .85, .6], null, .06); k.box(C.steel, [x, .1, z], [.84, .12, .84], null, .03); k.box(C.red, [x, 4.5, z], [.56, .16, .56], null, .03); }
+});
+const islandGeo = kStat(k => { const C = SCOL;
+  k.box(0xe6dac4, [0, .12, 0], [1.2, .25, 12.4], null, .05); k.box(C.yel, [0, .13, 6.12], [1.21, .16, .18], null, 0); k.box(C.yel, [0, .13, -6.12], [1.21, .16, .18], null, 0);
+  for (const z of [-3.5, 3.5]) {
+    k.box(C.white, [0, 1.2, z], [.62, 1.75, 1.02], null, .05); k.box(C.red, [0, .5, z], [.67, .5, 1.07], null, .04); k.box(C.red, [0, 2.16, z], [.72, .26, 1.14], null, .05);
+    for (const s of [-1, 1]) {
+      k.box(C.dark, [s * .315, 1.68, z], [.03, .5, .74], null, .008);
+      [[-1, C.leaf2], [0, C.dark], [1, C.yel]].forEach(([i, c]) => { const a = z + i * .27; k.box(C.steel, [s * .33, 1.12, a], [.06, .32, .16], null, .012); k.box(c, [s * .4, 1.18, a], [.08, .17, .07], [0, 0, s * -.2], .015); k.cyl(C.steel, [s * .4, 1.12, a], [s * .46, .98, a], .015, .012, 5);
+        k.tube(C.dark, [[s * .4, 1.26, a], [s * .53, .85, a + .05], [s * .48, .42, a + .03], [s * .38, .56, a + .07], [s * .33, .82, a + .08]], .019, 9, 4); });
+    }
+  }
+  for (const z of [-5.5, 5.5]) for (const x of [-.36, .36]) { k.cyl(C.yel, [x, .2, z], [x, 1.1, z], .065, .065, 7); for (const y of [.5, .82]) k.cyl(C.dark, [x, y, z], [x, y + .13, z], .069, .069, 7); }
+  k.cyl(C.steel, [0, .24, 0], [0, .95, 0], .21, .24, 9); k.cyl(C.dark, [0, .95, 0], [0, 1.04, 0], .25, .17, 9); k.cyl(C.blue, [0, .24, -1.1], [0, .5, -1.1], .12, .16, 8); k.cyl(C.red, [0, .24, 1.6], [0, .74, 1.6], .085, .085, 8); k.cyl(C.dark, [0, .74, 1.6], [0, .84, 1.6], .035, .035, 5);
+});
+const SHOP_W = [[0, 1.75, 2.35, 1.3], [-3.7, 3.1, 1.75, 1.72], [3.7, 3.1, 1.75, 1.72]]; /* okna frontu: z, szerokość, wysokość, środek y */
+const shopGeo = kStat(k => { const C = SCOL, F = -3.5;
+  k.box(C.conc, [-.3, .1, 0], [8.2, .22, 12.7], null, .05); k.box(C.wall, [0, 1.9, 0], [7, 3.5, 12], null, .04); for (let i = 0; i < 9; i++) k.box(C.wall2, [0, .42 + i * .37, 0], [7.05, .035, 12.05], null, 0);
+  for (const x of [-3.5, 3.5]) for (const z of [-6, 6]) k.box(C.trim, [x, 1.9, z], [.24, 3.5, .24], null, .03);
+  k.box(C.red, [0, 3.78, 0], [7.9, .5, 12.9], null, .07); k.box(C.trim, [0, 4.08, 0], [7.5, .16, 12.5], null, .04);
+  for (const [z, w, h, y] of SHOP_W) {
+    k.box(C.trim, [F - .02, y, z], [.12, h + .26, w + .26], null, .03); const n = z ? 3 : 2; for (let i = 1; i < n; i++) k.box(C.trim, [F - .15, y, z - w / 2 + w * i / n], [.05, h, .07], null, 0); k.box(C.trim, [F - .15, y + h * .24, z], [.05, .06, w], null, 0);
+    if (z) { k.box(C.wood, [F - .17, y - h / 2 - .18, z], [.3, .1, w + .3]); for (let i = 0; i < 9; i++) k.box(i % 2 ? C.trim : C.red, [F - .5, y + h / 2 + .1, z - w / 2 - .12 + (w + .24) * (i + .5) / 9], [.95, .05, (w + .24) / 9], [0, 0, .4], 0); }
+  }
+  for (const s of [-1, 1]) k.cyl(C.steel, [F - .2, .95, s * .13], [F - .2, 1.6, s * .13], .02, .02, 6); k.box(C.dark, [F - .55, .225, 0], [.8, .03, 1.7], null, 0);
+  /* boczne okna, dach: klimatyzacja i komin */
+  for (const s of [-1, 1]) { k.box(C.trim, [.6, 2, s * 6.02], [2.1, 1.3, .1], null, .03); k.box(C.glass, [.6, 2, s * 6.08], [1.86, 1.06, .03], null, 0); }
+  k.box(C.steel, [.8, 4.6, 2.6], [1.1, .95, 1.5], null, .07); k.cyl(C.dark, [.24, 4.6, 2.6], [.21, 4.6, 2.6], .36, .36, 12); k.box(C.wood, [1.6, 4.9, -3.6], [.75, 1.7, .75], null, .04); k.box(C.trim, [1.6, 5.75, -3.6], [.95, .16, .95], null, .04);
+  /* przed sklepem: ławka, lodówka z lodem, opony, donice, kosz */
+  const P = F - .55;
+  for (let i = 0; i < 3; i++) k.box(C.wood, [P + .12 - i * .17, .66, -3.7], [.14, .05, 1.9], null, 0); for (const y of [.88, 1.06]) k.box(C.wood, [P + .24, y, -3.7], [.05, .13, 1.9], null, 0); for (const z of [-4.45, -2.95]) { k.box(C.dark, [P, .42, z], [.44, .42, .07], null, 0); k.box(C.dark, [P + .27, .85, z], [.06, .5, .06], null, 0); }
+  k.box(C.white, [P + .1, .82, 3.2], [.72, 1.2, 1.5], null, .05); k.box(C.blue, [P - .27, 1.12, 3.2], [.03, .34, 1.25], null, 0); k.box(C.steel, [P + .1, 1.44, 3.2], [.76, .07, 1.54], null, .02);
+  for (let i = 0; i < 4; i++) k.add(C.dark, new THREE.TorusGeometry(.24, .1, 6, 12), [P + (i % 2) * .04, .32 + i * .2, 5.05], [Math.PI / 2, 0, 0]);
+  for (const z of [-1.55, 1.55]) { k.cyl(C.red, [P, .22, z], [P, .68, z], .2, .28, 8); for (let i = 0; i < 4; i++) k.add(i % 2 ? C.leaf : C.leaf2, new THREE.IcosahedronGeometry(.2 + (i % 3) * .04, 0), [P + ((i * 7) % 5 - 2) * .06, .85 + i * .07, z + ((i * 3) % 5 - 2) * .06]); }
+  k.cyl(C.dark, [P, .22, -5.4], [P, 1.05, -5.4], .22, .26, 9); k.cyl(C.leaf2, [P, 1.05, -5.4], [P, 1.17, -5.4], .28, .2, 9);
+});
 const spostGeo = merged([Cy(.07, .08, 3.2, 6, 0x8a8f96, 0, 1.6, 0)]);
 const PYL_Y = 10.5;
 const pylonGeo = merged([Bx(.32, PYL_Y - 1.7, .32, 0x3a3f48, -.8, (PYL_Y - 1.7) / 2, 0), Bx(.32, PYL_Y - 1.7, .32, 0x3a3f48, .8, (PYL_Y - 1.7) / 2, 0), Bx(2.7, 3.9, .34, 0x2b2f36, 0, PYL_Y, 0), Bx(2.8, .22, .44, 0xe8452c, 0, PYL_Y + 2.05, 0)]);
@@ -1261,7 +1447,7 @@ const stGlowGeo = merged([
   Bx(13.5, .62, .04, 0xfff8ea, 0, 5.45, 9.23), Bx(13.5, .62, .04, 0xfff8ea, 0, 5.45, -9.23), Bx(.04, .62, 18.5, 0xfff8ea, 6.73, 5.45, 0), Bx(.04, .62, 18.5, 0xfff8ea, -6.73, 5.45, 0),
   Bx(13.7, .34, .04, 0xff3b22, 0, 5.0, 9.33), Bx(13.7, .34, .04, 0xff3b22, 0, 5.0, -9.33), Bx(.04, .34, 18.7, 0xff3b22, 6.83, 5.0, 0), Bx(.04, .34, 18.7, 0xff3b22, -6.83, 5.0, 0),
   ...ST_LAMPS.map(([x, z]) => Bx(2.2, .05, .42, 0xfffbea, x, 4.745, z))]);
-const pumpGlowGeo = merged([-3.5, 3.5].flatMap(z => [Bx(.02, .3, .4, 0x8fe3ff, .48, 1.62, z), Bx(.02, .3, .4, 0x8fe3ff, -.48, 1.62, z)]));
+const pumpGlowGeo = merged([-3.5, 3.5].flatMap(z => [-1, 1].flatMap(q => [Bx(.02, .2, .6, 0x8fe3ff, q * .335, 1.77, z), Bx(.02, .1, .6, 0xfff3d6, q * .335, 1.55, z)])));
 /* snopy pod lampami i plamy światła na płycie (dodawane, gaśnie w dzień) */
 const coneGeo = (() => {
   const pos = [], col = [], quad = (a, b, c, d, ca, cb) => { pos.push(...a, ...b, ...c, ...a, ...c, ...d); col.push(ca, ca, ca, cb, cb, cb, ca, ca, ca, cb, cb, cb, ca, ca, ca, cb, cb, cb); };
@@ -1281,7 +1467,7 @@ const coneGeo = (() => {
     pos.push(x, .13, z, x + Math.cos(a0) * 2.6, .13, z + Math.sin(a0) * rz, x + Math.cos(a1) * 2.6, .13, z + Math.sin(a1) * rz); col.push(k, k * .85, k * .55, 0, 0, 0, 0, 0, 0); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g;
 })();
-const shopWinGeo = merged([Bx(.04, 2.1, 1.5, 0xffffff, -3.6, 1.1, 0), Bx(.04, 1.1, 2.9, 0xffffff, -3.6, 1.8, -3.6), Bx(.04, 1.1, 2.9, 0xffffff, -3.6, 1.8, 3.6)]);
+const shopWinGeo = merged(SHOP_W.map(([z, w, h, y]) => Bx(.04, h, w, 0xffffff, -3.6, y, z)));
 const stGlowMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 const coneMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false, side: THREE.DoubleSide, color: 0xfff1c8 });
 const MAXS = 6, MAXP = 10, MAXSG = 12;
@@ -1302,6 +1488,13 @@ function pylTex() {
 const pylMat = new THREE.MeshBasicMaterial({ map: pylTex(), toneMapped: false });
 const pylPanelGeo = (() => { const a = new THREE.PlaneGeometry(2.4, 3.6); a.translate(0, PYL_Y, .18); const b = new THREE.PlaneGeometry(2.4, 3.6); b.rotateY(Math.PI); b.translate(0, PYL_Y, -.18); return mergeGeometries([a, b]); })();
 const pylPanelM = new THREE.InstancedMesh(pylPanelGeo, pylMat, MAXP); pylPanelM.frustumCulled = false; pylPanelM.count = 0; scene.add(pylPanelM);
+/* napisy na wiacie i sklepie (v91) – jedna tekstura, jasność jak pylon */
+const stSignMat = new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, depthWrite: false, map: (() => {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const g = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const draw = () => { g.clearRect(0, 0, 1024, 256); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 118px "Barlow Condensed", system-ui, sans-serif'; g.fillStyle = '#c0261a'; g.fillText('STACJA PALIW', 512, 68, 1000); g.font = '800 92px "Barlow Condensed", system-ui, sans-serif'; g.fillStyle = '#fff6e2'; g.fillText('SKLEP · KAWA · MOTEL · SERWIS', 512, 196, 1010); t.needsUpdate = true; };
+  draw(); if (document.fonts) document.fonts.load('800 118px "Barlow Condensed"').then(draw).catch(() => {}); return t; })() });
+const signPl = (w, h, v0, x, y, z, ry) => { const g = new THREE.PlaneGeometry(w, h), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setY(i, v0 + u.getY(i) * .5); g.rotateY(ry); g.translate(x, y, z); return g; };
+const stSignM = instD(mergeGeometries([signPl(4.7, .588, .5, -6.77, 5.45, 0, -Math.PI / 2), signPl(4.7, .588, .5, 6.77, 5.45, 0, Math.PI / 2), signPl(4.7, .588, .5, 0, 5.45, 9.27, 0), signPl(4.7, .588, .5, 0, 5.45, -9.27, Math.PI)]), MAXS, stSignMat, false), shopSignM = instD(signPl(4.0, .5, 0, -3.97, 3.78, 0, -Math.PI / 2), MAXS, stSignMat, false);
 function roadSignTex(dist) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 320; const g = c.getContext('2d');
   g.fillStyle = '#1f5fb8'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#fff'; g.fillRect(34, 34, 188, 188);
@@ -1462,9 +1655,9 @@ function buildStations() {
     m.geometry.attributes.position.needsUpdate = true; m.geometry.attributes.color.needsUpdate = true; m.geometry.computeVertexNormals();
     const at = (mesh, idx, lx, lz, yaw = s.yaw) => { const [x, z] = toWorld(s, lx, lz); placeObj(mesh, idx, x, R(x, z) + .06, z, yaw); };
     at(canopyM, i, 0, 0); at(islandM, i * 2, -3, 0); at(islandM, i * 2 + 1, 3, 0); at(shopM, i, 12, 0);
-    at(stGlowM, i, 0, 0); at(coneM, i, 0, 0); at(shopWinM, i, 12, 0); at(pumpGlowM, i * 2, -3, 0); at(pumpGlowM, i * 2 + 1, 3, 0);
+    at(stGlowM, i, 0, 0); at(stSignM, i, 0, 0); at(shopSignM, i, 12, 0); at(coneM, i, 0, 0); at(shopWinM, i, 12, 0); at(pumpGlowM, i * 2, -3, 0); at(pumpGlowM, i * 2 + 1, 3, 0);
   });
-  canopyM.count = shopM.count = stGlowM.count = coneM.count = shopWinM.count = stationsNow.length; islandM.count = pumpGlowM.count = stationsNow.length * 2;
+  canopyM.count = shopM.count = stSignM.count = shopSignM.count = stGlowM.count = coneM.count = shopWinM.count = stationsNow.length; islandM.count = pumpGlowM.count = stationsNow.length * 2;
   /* pylony widoczne z daleka (do ~1,7 km) i znaki 2 km / 500 m przed stacjami (także dalszymi niż 800 m) */
   let np = 0, ny = 0, n5 = 0, n2 = 0;
   for (const k of activeSpines) for (let m = Math.floor((cz - 2900) / SSEG); m <= Math.floor((cz + 2900) / SSEG); m++) {
@@ -1480,7 +1673,7 @@ function buildStations() {
     }
   }
   spostM.count = np; pylonM.count = pylPanelM.count = ny; sign500M.count = n5; sign2kM.count = n2;
-  for (const m of [canopyM, islandM, shopM, spostM, pylonM, pylPanelM, sign500M, sign2kM, stGlowM, pumpGlowM, coneM, shopWinM]) m.instanceMatrix.needsUpdate = true;
+  for (const m of [canopyM, islandM, shopM, stSignM, shopSignM, spostM, pylonM, pylPanelM, sign500M, sign2kM, stGlowM, pumpGlowM, coneM, shopWinM]) m.instanceMatrix.needsUpdate = true;
 }
 function nextStation() {
   const P = st.road; if (!P || Math.abs(P.a.lat) > P.a.hw + 60) return null;
@@ -1661,52 +1854,48 @@ function updateDeco(dt) {
 
 // ===== MOTOCYKL – MODEL =====
 /* ================= motocykl i kierowca (low-poly) ================= */
+/* v91: motocykl gracza klasy naked i kierowca (klocki: dział KLOCKI MODELI); skala 1,08, osie ±0,78 m */
 const bike = new THREE.Group(); scene.add(bike);
 const body = new THREE.Group(); bike.add(body);
-const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .55, metalness: .1, flatShading: true, ...o });
-const mRed = mat(0xe8452c, { roughness: .35, metalness: .25 }), mBlack = mat(0x23242c, { roughness: .85 }), mGrey = mat(0x5a5f73, { metalness: .5, roughness: .45 });
-const mChrome = mat(0xdfe3e8, { metalness: .85, roughness: .25 }), mSuit = mat(0x2b3550, { roughness: .9 }), mHelm = mat(0x22a39a, { roughness: .3 }), mCream = mat(0xf3dcb0, { roughness: .6 });
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .55, metalness: .1, flatShading: true, side: THREE.DoubleSide, ...o });
+const mRed = mat(0xe8452c, { roughness: .35, metalness: .15 }), mBlack = mat(0x33333d, { roughness: .8 }), mHelm = mat(0x22a39a, { roughness: .3 });
+const mBikeV = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .12, flatShading: true, side: THREE.DoubleSide });
 const mTail = mat(0x550000, { emissive: 0xff1a00, emissiveIntensity: .6 }), mLamp = mat(0xfff6e0, { emissive: 0xfff1c8, emissiveIntensity: 1.2 }), mInd = mat(0x8a5200, { emissive: 0xffa316, emissiveIntensity: .5 });
 const mIndL = mInd.clone(), mIndR = mInd.clone(); /* kierunkowskazy: lewa strona motocykla = +x */
-const add = (geo, m, x, y, z, parent = body) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; parent.add(o); return o; };
-const box = (w, h, d, m, x, y, z, parent) => add(new THREE.BoxGeometry(w, h, d), m, x, y, z, parent);
-const limb = (a, b, t, m, parent = body) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b); const o = add(new THREE.BoxGeometry(t, t, A.distanceTo(B)), m, (A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2, parent); o.lookAt(B); return o; };
-function wheel() {
-  const g = new THREE.Group();
-  const tire = add(new THREE.TorusGeometry(.262, .085, 5, 12), mBlack, 0, 0, 0, g); tire.rotation.y = Math.PI / 2;
-  const rim = add(new THREE.TorusGeometry(.19, .025, 4, 12), mChrome, 0, 0, 0, g); rim.rotation.y = Math.PI / 2;
-  const hub = add(new THREE.CylinderGeometry(.06, .06, .12, 6), mGrey, 0, 0, 0, g); hub.rotation.z = Math.PI / 2;
-  for (let i = 0; i < 5; i++) { const sp = box(.03, .19, .03, mChrome, 0, 0, 0, g); sp.rotation.x = i / 5 * Math.PI * 2; sp.position.set(0, Math.cos(sp.rotation.x) * .095, Math.sin(sp.rotation.x) * .095); }
-  return g;
+const NKS = 1.08, wheelR = new THREE.Group(), fork = new THREE.Group(), wheelF = new THREE.Group();
+wheelR.position.set(0, .315 * NKS, -.72 * NKS); bike.add(wheelR); fork.position.set(0, 0, .7); bike.add(fork); wheelF.position.set(0, .31 * NKS, .72 * NKS - .7); fork.add(wheelF);
+{ const I = [mIndL, mIndR]; /* w modelu z < 0 = lewa strona */
+  let k = new Kit(NKS); nkBody(k, mRed, mTail, I, true); k.put(body, mBikeV);
+  k = new Kit(NKS); nkFront(k, mRed, mLamp, I, .463, .945, true); k.put(fork, mBikeV, -.7);
+  k = new Kit(NKS); nkWheel(k, 0, .31, .058, 0, true, [-1, 1]); k.put(wheelF, mBikeV); k = new Kit(NKS); nkWheel(k, 0, .315, .088, 0, true, [1]); k.put(wheelR, mBikeV);
+  /* kierownica: rura, mostek, gumy, klamki, zbiorniczek, lusterka, dłonie – w metrach gry, pod istniejące manetki i ekran */
+  k = new Kit();
+  for (const s of [-1, 1]) {
+    k.tube(KC.pls, [[.5, 1.075, 0], [.5, 1.072, s * .1], [.49, 1.066, s * .2], [.468, 1.068, s * .29], [.432, 1.07, s * .43]], .0145, 14, 8);
+    k.cyl(KC.rub, [.466, 1.069, s * .285], [.434, 1.07, s * .425], .0215, .0215, 10); k.cyl(KC.alu, [.434, 1.07, s * .425], [.428, 1.07, s * .45], .024, .02, 10); k.cyl(KC.blk, [.469, 1.069, s * .272], [.465, 1.069, s * .286], .03, .03, 10);
+    k.box(KC.engD, [.505, 1.07, s * .262], [.05, .034, .045], null, .008); k.tube(KC.alu, [[.525, 1.068, s * .262], [.555, 1.06, s * .3], [.55, 1.055, s * .37], [.528, 1.055, s * .44]], .0075, 9, 6);
+    k.box(KC.engD, [.5, 1.05, s * .05], [.062, .07, .042], null, .01); for (const x of [.483, .517]) k.cyl(KC.steel, [x, 1.085, s * .05], [x, 1.092, s * .05], .007, .007, 6);
+    k.cyl(KC.blk, [.495, 1.07, s * .275], [.497, 1.09, s * .28], .013, .013, 7);
+    nkHand(k, s);
+    k.tube(KC.rub, [[.5, 1.055, s * .255], [.53, .99, s * .19], [.52, .9, s * .11]], .008, 8, 5);
+  }
+  k.box(KC.engD, [.5, 1.02, 0], [.09, .035, .3], null, .012); k.cyl(KC.steel, [.5, 1.035, 0], [.5, 1.046, 0], .026, .022, 10);
+  k.cyl(KC.crm, [.545, 1.08, .262], [.545, 1.112, .262], .021, .021, 10); k.cyl(KC.blk, [.545, 1.112, .262], [.545, 1.124, .262], .024, .022, 10);
+  k.put(fork, mBikeV, -.7); }
+/* szkła lusterek (odbicie → dział LUSTERKA) */
+const mirMat = new THREE.MeshBasicMaterial({ color: 0x9fb4c4 }), mirG = (u0, u1) => { const g = new THREE.PlaneGeometry(.172, .092), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) ? u1 : u0); return g; };
+const mirL = new THREE.Mesh(mirG(1, .42), mirMat), mirR = new THREE.Mesh(mirG(.58, 0), mirMat), MIRP = { sig: '', arm: [] };
+for (const [m, s] of [[mirL, 1], [mirR, -1]]) { const h = new THREE.Mesh(new Kit(1, false).box(mBlack, [0, 0, -.0185], [.186, .106, .034], null, .005).b.get(mBlack)[0], mBlack); h.castShadow = true; m.add(h); fork.add(m);
+  const a = new THREE.Mesh(new THREE.CylinderGeometry(.0065, .0075, 1, 7).translate(0, .5, 0), mBlack); a.position.set(s * .275, 1.085, -.205); a.castShadow = true; fork.add(a); MIRP.arm.push(a); }
+/* położenie: zwykłe, a na telefonie (bez pada) bliżej ekranu i mniejsze – inaczej zasłaniają je przyciski */
+function mirPlace(near) {
+  const sg = near ? 'n' : 'f'; if (sg === MIRP.sig) return; MIRP.sig = sg; const [x, y, z, k, r] = near ? [.262, 1.352, -.1, .74, .08] : [.427, 1.245, -.1885, 1, .16];
+  [mirL, mirR].forEach((m, i) => { const s = i ? -1 : 1, a = MIRP.arm[i], d = KV([s * x * (near ? 1.12 : .92), y - .05 * k, z + .015]).sub(a.position); m.scale.setScalar(k); m.rotation.y = Math.PI + s * r; m.position.set(s * x, y, z); a.scale.set(1, d.length(), 1); a.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); });
 }
-const wheelR = wheel(); wheelR.position.set(0, .34, -.7); bike.add(wheelR);
-const fork = new THREE.Group(); fork.position.set(0, 0, .7); bike.add(fork);
-const wheelF = wheel(); wheelF.position.set(0, .34, 0); fork.add(wheelF);
-for (const sx of [-.11, .11]) { const l = box(.06, .8, .06, mChrome, sx, .72, -.1, fork); l.rotation.x = -.3; }
-add(new THREE.CylinderGeometry(.02, .02, .74, 5), mBlack, 0, 1.06, -.2, fork).rotation.z = Math.PI / 2;
-box(.4, .1, .5, mRed, 0, .66, .02, fork);
-const cowl = add(new THREE.IcosahedronGeometry(.22, 0), mRed, 0, .98, -.02, fork); cowl.scale.set(1, .9, .7);
-const lamp = add(new THREE.CylinderGeometry(.085, .085, .06, 8), mLamp, 0, .95, .13, fork); lamp.rotation.x = Math.PI / 2;
-for (const s of [-1, 1]) {
-  limb([s * .3, 1.06, -.2], [s * .36, 1.24, -.16], .025, mBlack, fork); box(.09, .055, .02, mChrome, s * .37, 1.26, -.15, fork);
-  const mi = s > 0 ? mIndL : mIndR; box(.06, .05, .08, mi, s * .2, .95, .06, fork); box(.06, .05, .08, mi, s * .14, .88, -.84);
-}
-box(.16, .22, 1.0, mGrey, 0, .62, -.05);
-const eng = add(new THREE.CylinderGeometry(.2, .2, .34, 6), mGrey, 0, .46, .05); eng.rotation.z = Math.PI / 2;
-const tank = add(new THREE.SphereGeometry(.26, 7, 5), mRed, 0, .88, .2); tank.scale.set(1.15, .8, 1.6);
-box(.18, .03, .4, mCream, 0, 1.0, .2);
-box(.3, .1, .55, mBlack, 0, .87, -.32); box(.26, .12, .36, mRed, 0, .89, -.68); box(.15, .06, .04, mTail, 0, .89, -.87);
-const exh = add(new THREE.CylinderGeometry(.055, .07, .75, 7), mChrome, .2, .42, -.45); exh.rotation.x = Math.PI / 2;
-const torso = box(.38, .6, .26, mSuit, 0, 1.2, -.18); torso.rotation.x = .45;
-box(.4, .12, .27, mCream, 0, 1.12, -.2).rotation.x = .45;
-const helm = add(new THREE.IcosahedronGeometry(.165, 1), mHelm, 0, 1.56, 0);
-const visor = box(.24, .08, .08, mBlack, 0, 1.57, .13);
-for (const s of [-1, 1]) {
-  limb([s * .2, 1.42, -.04], [s * .3, 1.06, .5], .1, mSuit); box(.09, .09, .1, mBlack, s * .3, 1.06, .5);
-  limb([s * .15, .98, -.3], [s * .21, .9, .12], .14, mSuit);
-  limb([s * .21, .9, .12], [s * .21, .42, -.06], .12, mSuit);
-  box(.11, .09, .24, mBlack, s * .21, .38, -.02);
-}
+mirPlace(false);
+const helm = new THREE.Group(), visor = new THREE.Group(); body.add(helm, visor);
+{ const suit = 0x3a4a6c; let k = new Kit(); nkRider(k, suit, KC.crm, true); k.put(body, mBikeV);
+  k = new Kit(); helmet(k, mHelm, 0, 1.63, 12); k.put(helm, mBikeV); k = new Kit(); visorTo(k, KC.rub, 0, 1.63); k.put(visor, mBikeV); }
 // ===== EKRAN I MANETKI – MODEL 3D =====
 /* cyfrowy licznik na kierownicy (widoczny z oczu kierowcy) */
 const dcv = document.createElement('canvas'); dcv.width = 1024; dcv.height = 448;
@@ -1721,9 +1910,9 @@ const mgL = new THREE.Mesh(new THREE.PlaneGeometry(.15, .12), new THREE.MeshBasi
 const mgR = new THREE.Mesh(new THREE.PlaneGeometry(.15, .12), new THREE.MeshBasicMaterial({ map: mgRTex, toneMapped: false, transparent: true }));
 mgL.rotation.set(1.0, Math.PI - .25, 0); mgR.rotation.set(1.0, Math.PI + .25, 0);
 /* obudowy: manetki osadzone na rurze kierownicy, ekran w obudowie z uchwytem */
-for (const m of [mgL, mgR]) { const hb = new THREE.Mesh(new THREE.BoxGeometry(.15, .12, .05), mBlack); hb.position.z = -.029; m.add(hb);
+for (const m of [mgL, mgR]) { const hb = new THREE.Mesh(new Kit(1, false).box(mBlack, [0, 0, 0], [.158, .128, .05], null, .012).b.get(mBlack)[0], mBlack); hb.position.z = -.029; m.add(hb);
   const cl = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .16, 8), mBlack); cl.rotation.z = Math.PI / 2; cl.position.set(0, -.03, -.05); m.add(cl); }
-{ const hb = new THREE.Mesh(new THREE.BoxGeometry(.49, .23, .035), mBlack); hb.position.z = -.022; dash.add(hb);
+{ const hb = new THREE.Mesh(new Kit(1, false).box(mBlack, [0, 0, 0], [.496, .236, .036], null, .011).b.get(mBlack)[0], mBlack); hb.position.z = -.022; dash.add(hb);
   const st_ = new THREE.Mesh(new THREE.BoxGeometry(.05, .03, .16), mBlack); st_.position.set(0, -.08, -.1); dash.add(st_); } fork.add(mgL, mgR);
 /* przełącznik ENGINE STOP jak w motocyklu: czerwony kołyskowy, u góry ⊘ (stop), na dole ↻ (praca) */
 function runSym(g, x, y, r, col, cross) {
@@ -2002,7 +2191,7 @@ function applySky() {
   const lit = Math.max(nightF, cl * .5 * (1 - dayF * .6), fg * .4);
   glowMat.color.copy(CC.glowDay).lerp(cTmp.setRGB(1.8, 1.25, .55), lit);
   winMat.color.copy(CC.win).lerp(CC.winN, Math.max(nightF, cl * .35));
-  stGlowMat.color.setScalar(.92).lerp(cTmp.setRGB(1.75, 1.65, 1.5), lit); pylMat.color.setScalar(.9).lerp(cTmp.setRGB(1.4, 1.35, 1.3), lit);
+  stGlowMat.color.setScalar(.92).lerp(cTmp.setRGB(1.75, 1.65, 1.5), lit); pylMat.color.setScalar(.9).lerp(cTmp.setRGB(1.4, 1.35, 1.3), lit); stSignMat.color.setScalar(1 - .1 * lit);
   coneMat.opacity = .7 * lit; sign500M.material.emissive.setScalar(.12 + .38 * lit); sign2kM.material.emissive.copy(sign500M.material.emissive); coneM.visible = lit > .03;
 }
 
@@ -2043,34 +2232,76 @@ function updatePrecip(dt) {
 
 // ===== RUCH DROGOWY =====
 /* ================= ruch drogowy ================= */
-const Wh = (r, w, hex, x, y, z) => P_(new THREE.CylinderGeometry(r, r, w, 8), hex, x, y, z, Math.PI / 2);
-const GLASS = 0x182029, TIRE = 0x111111;
-const carParts = [Bx(1.8, .62, 4.4, 0xffffff, 0, .6, 0), Bx(1.82, .18, 4.46, 0x16181b, 0, .32, 0), Bx(1.56, .5, 2.2, GLASS, 0, 1.15, -.25), Bx(1.6, .08, 2.0, 0xffffff, 0, 1.43, -.3)];
-const truckParts = [Bx(2.5, 2.7, 2.3, 0xffffff, 0, 1.95, 5.25), Bx(2.2, 1.0, .06, GLASS, 0, 2.6, 6.41), Bx(2.5, .4, .1, 0x222222, 0, .75, 6.42), Bx(2.55, 3.1, 10.0, 0xe8e8e8, 0, 2.35, -1.2), Bx(2.1, .35, 12.6, 0x1d1d1d, 0, .75, 0)];
-const motoParts = [Bx(.3, .35, 1.1, 0xffffff, 0, .65, .05), Bx(.26, .1, .5, TIRE, 0, .86, -.3), Bx(.38, .55, .26, 0x2a2f38, 0, 1.18, -.15), Bx(.34, .2, .55, 0x2a2f38, 0, .88, -.05), P_(new THREE.SphereGeometry(.15, 10, 8), 0xffffff, 0, 1.55, 0), Wh(.32, .12, TIRE, 0, .32, .72), Wh(.32, .12, TIRE, 0, .32, -.72)];
-for (const s of [-1, 1]) {
-  carParts.push(Bx(.4, .14, .06, 0xd8d4c8, s * .6, .68, 2.21), Bx(.4, .12, .06, 0x6a1010, s * .62, .72, -2.21));
-  for (const z of [1.4, -1.4]) carParts.push(Wh(.34, .26, TIRE, s * .83, .34, z));
-  for (const z of [5.1, 2.6, -4.0, -5.2]) truckParts.push(Wh(.5, .4, TIRE, s * 1.05, .5, z));
+/* ===== modele pojazdów (v91): każdy typ ma wersję z bliska (hi) i uproszczoną na odległość; biały 0xffffff = lakier sztuki */
+function carModel(hi) {
+  const k = new Kit(1.025), W = 0xffffff, s = new THREE.Shape(), arc = (x, r) => { s.lineTo(x + r, .3); s.absarc(x, .33, r, 0, Math.PI, false); s.lineTo(x - r, .3); };
+  s.moveTo(-2.1, .36); s.lineTo(-2.14, .62); s.lineTo(-2.08, .93); s.lineTo(.78, .95); s.lineTo(1.85, .84); s.lineTo(2.08, .74); s.lineTo(2.12, .4); s.lineTo(2.02, .3); arc(1.32, .385); arc(-1.28, .385); s.lineTo(-2, .3); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: hi ? 1.54 : 1.72, bevelEnabled: hi, bevelThickness: .09, bevelSize: .05, bevelOffset: -.05, bevelSegments: 1, curveSegments: hi ? 6 : 2 }); g.translate(0, 0, hi ? -.77 : -.86); k.add(W, g);
+  k.box(KC.rub, [0, .42, 0], [3.9, .3, 1.3], null, 0);
+  const B = (x, z) => [x, .93, z], T = (x, z) => [x, 1.43, z], b0 = -2.06, b1 = .86, t0 = -1.86, t1 = .12, zb = .8, zt = .63;
+  const f = [[B(b0, zb), B(b1, zb), T(t1, zt), T(t0, zt)], [B(b1, -zb), B(b0, -zb), T(t0, -zt), T(t1, -zt)], [B(b1, zb), B(b1, -zb), T(t1, -zt), T(t1, zt)], [B(b0, -zb), B(b0, zb), T(t0, zt), T(t0, -zt)]];
+  for (const q of f) k.quad(W, q, 0, 1, 0, 1, 0); k.box(W, [(t0 + t1) / 2, 1.44, 0], [t1 - t0 + .06, .06, zt * 2 + .05], null, hi ? .028 : 0);
+  if (hi) [[[.06, .35], [.38, .68], [.71, .96]], [[.04, .29], [.32, .62], [.65, .94]]].forEach((w, i) => w.forEach(([a, b]) => k.quad(KC.glass, f[i], a, b, .1, .88))); else { k.quad(KC.glass, f[0], .06, .96, .1, .88, .01); k.quad(KC.glass, f[1], .04, .94, .1, .88, .01); }
+  k.quad(KC.glass, f[2], .07, .93, .06, .93, .01); k.quad(KC.glass, f[3], .1, .9, .12, .88, .01);
+  for (const q of [-1, 1]) {
+    for (const x of [1.32, -1.28]) {
+      if (hi) { k.lathe(KC.rub, [[.2, .1], [.3, .1], [.32, .06], [.32, -.06], [.3, -.1], [.2, -.1]], [x, .32, q * .76], 16); k.cyl(KC.alu, [x, .32, q * .76], [x, .32, q * .83], .21, .2, 12); k.cyl(KC.steel, [x, .32, q * .83], [x, .32, q * .85], .07, .05, 6); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; k.box(KC.blk, [x + Math.cos(a) * .135, .32 + Math.sin(a) * .135, q * .832], [.05, .05, .01], [0, 0, a], 0); } }
+      else { k.cyl(KC.rub, [x, .32, q * .66], [x, .32, q * .86], .32, .32, 8); k.cyl(KC.alu, [x, .32, q * .85], [x, .32, q * .866], .19, .19, 6); }
+    }
+    k.box(KC.lamp, [2.08, .65, q * .6], [.07, .15, .3], [0, q * -.1, .12], 0); k.box(KC.red, [-2.12, .72, q * .7], [.05, .26, .15], null, 0);
+    if (hi) {
+      const z = q * .862; k.box(KC.blk, [.02, .38, z], [2.05, .1, .03], null, 0); k.box(KC.chr, [-.1, .66, z], [3.5, .018, .014], null, 0); for (const x of [.8, -.12, -.98]) k.box(KC.rub, [x, .68, z], [.012, .46, .006], null, 0); for (const x of [.02, -.88]) k.box(KC.chr, [x, .82, z + q * .012], [.15, .025, .025], null, 0);
+      k.box(W, [.66, 1.02, q * .9], [.1, .12, .15], [0, q * -.2, 0], .025); k.box(KC.amb, [2.05, .65, q * .79], [.07, .12, .07], null, 0); k.cyl(KC.steel, [t0 + .1, 1.52, q * .5], [t1 - .15, 1.52, q * .5], .016, .016, 5); for (const x of [-1.5, -.3]) k.box(KC.steel, [x, 1.49, q * .5], [.05, .06, .04], null, 0);
+    }
+  }
+  k.box(KC.blk, [2.1, .65, 0], [.05, .13, .86], null, 0); if (hi) for (let i = 0; i < 4; i++) k.box(KC.chr, [2.125, .6 + i * .032, 0], [.012, .009, .82], null, 0);
+  k.box(KC.pls, [2.1, .42, 0], [.12, .15, 1.66], null, hi ? .035 : 0); k.box(KC.pls, [-2.1, .44, 0], [.12, .15, 1.66], null, hi ? .035 : 0); k.box(KC.crm, [2.162, .43, 0], [.01, .09, .42], null, 0); k.box(KC.crm, [-2.15, .66, 0], [.02, .1, .42], null, 0);
+  return k.geo();
 }
-const vMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .08, flatShading: true });
-const vMatL = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }); /* tańsze materiały (v61) */
-const vMesh = (parts, n) => { const m = new THREE.InstancedMesh(merged(parts), vMat, n); m.castShadow = true; m.frustumCulled = false; m.count = 0; m.setColorAt(0, new THREE.Color()); scene.add(m); return m; };
+/* bagaże na dachu – część aut, tylko z bliska */
+const bagGeo = (() => { const k = new Kit(1.025); for (const x of [-1.5, -.85, -.2]) k.cyl(KC.steel, [x, 1.52, -.56], [x, 1.52, .56], .014, .014, 5); k.box(0x7a4327, [-.62, 1.64, .14], [.7, .22, .46], null, .035); for (const x of [-.8, -.44]) k.box(KC.gold, [x, 1.64, .14], [.04, .226, .466], null, 0); k.box(0x2f6fb0, [-1.3, 1.62, -.05], [.5, .18, .62], [0, .06, 0], .05); k.cyl(KC.yel, [-1, 1.61, -.42], [-.2, 1.61, -.42], .085, .085, 8); return k.geo(); })();
+function truckModel(hi) {
+  const k = new Kit(), W = 0xffffff, c = hi ? .07 : 0;
+  k.box(W, [5.25, 1.45, 0], [2.3, 1.7, 2.5], null, c); const q = [[4.1, 2.28, 1.24], [6.4, 2.28, 1.24], [6.12, 3.3, 1.14], [4.1, 3.3, 1.14]], m = p => [p[0], p[1], -p[2]];
+  const f = [q, [m(q[1]), m(q[0]), m(q[3]), m(q[2])], [q[1], m(q[1]), m(q[2]), q[2]], [m(q[0]), q[0], q[3], m(q[3])]]; for (const a of f) k.quad(W, a, 0, 1, 0, 1, 0); k.box(W, [5.1, 3.32, 0], [2.06, .1, 2.32], null, hi ? .04 : 0);
+  k.quad(KC.glass, f[0], .3, .92, .08, .82, .012); k.quad(KC.glass, f[1], .08, .7, .08, .82, .012); k.quad(KC.glass, f[2], .05, .95, .06, .86, .012);
+  k.box(KC.pls, [6.38, .72, 0], [.16, .46, 2.5], null, c); k.box(KC.blk, [6.41, 1.45, 0], [.05, .7, 1.7], null, 0); if (hi) for (let i = 0; i < 5; i++) k.box(KC.chr, [6.44, 1.2 + i * .13, 0], [.02, .025, 1.6], null, 0);
+  /* naczepa */
+  k.box(0xe6dfd0, [-1.2, 2.4, 0], [10, 3, 2.55], null, c); k.box(KC.rub, [0, .75, 0], [12.4, .3, 1.5], null, 0); k.box(W, [-1.2, 1.12, 0], [10.04, .34, 2.6], null, 0);
+  if (hi) { for (let i = 0; i < 9; i++) for (const s of [-1, 1]) k.box(0xcfc7b7, [-5.7 + i * 1.12, 2.58, s * 1.285], [.06, 2.6, .03], null, 0); for (const z of [-.6, .6]) { k.box(KC.steel, [-6.22, 2.5, z - .3], [.03, 2.5, .04], null, 0); k.box(KC.steel, [-6.22, 2.5, z + .3], [.03, 2.5, .04], null, 0); } k.box(KC.rub, [-6.22, 2.5, 0], [.02, 2.7, .03], null, 0); k.cyl(KC.chr, [3.95, 1, 1.0], [3.95, 3.5, 1.0], .07, .07, 8); }
+  for (const s of [-1, 1]) {
+    for (const x of [5.1, 2.6, -4, -5.2]) { if (hi) { k.lathe(KC.rub, [[.28, .2], [.47, .2], [.5, .13], [.5, -.13], [.47, -.2], [.28, -.2]], [x, .5, s * 1.05], 16); k.cyl(KC.alu, [x, .5, s * 1.02], [x, .5, s * 1.17], .29, .27, 12); k.cyl(KC.steel, [x, .5, s * 1.17], [x, .5, s * 1.23], .1, .08, 8); } else { k.cyl(KC.rub, [x, .5, s * .85], [x, .5, s * 1.25], .5, .5, 8); k.cyl(KC.alu, [x, .5, s * 1.24], [x, .5, s * 1.256], .27, .27, 6); } }
+    k.box(KC.lamp, [6.42, .87, s * .9], [.06, .2, .42], null, 0); k.box(KC.red, [-6.2, .95, s * .95], [.05, .2, .42], null, 0); if (hi) { k.cyl(KC.blk, [6.2, 3.0, s * 1.15], [6.45, 2.9, s * 1.38], .02, .02, 5); k.box(KC.blk, [6.45, 2.65, s * 1.4], [.09, .55, .2], null, .025); k.box(KC.pls, [.6, .75, s * 1.05], [2.6, .5, .3], null, .05); }
+  }
+  return k.geo();
+}
+function motoModel(hi) {
+  const k = new Kit(), W = 0xffffff, I = [KC.amb, KC.amb];
+  nkBody(k, W, KC.red, I, hi); nkFront(k, W, KC.lamp, I, .46, .92, hi); nkWheel(k, .72, .31, .058, .31, hi, [-1, 1]); nkWheel(k, -.72, .315, .088, .315, hi, [1]);
+  k.tube(KC.blk, [[.36, 1.09, .42], [.44, 1.07, .2], [.45, 1.05, 0], [.44, 1.07, -.2], [.36, 1.09, -.42]], .016, 8, 4);
+  nkRider(k, 0x3a4152, W, hi); if (hi) for (const s of [-1, 1]) k.box(KC.blk, [.44, 1.075, s * .345], [.1, .07, .1], null, .02); helmet(k, W, 0, 1.63, hi ? 10 : 5); visorTo(k, KC.rub, 0, 1.63); return k.geo();
+}
+const vMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: .08, flatShading: true, side: THREE.DoubleSide });
+const vMatL = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }); /* tańsze materiały (v61) */
+/* lakier tylko na białych częściach – szyby, chrom, światła i opony nie barwią się kolorem auta (v91) */
+for (const m of [vMat, vMatL]) m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <color_vertex>', 'vColor = color;\n#ifdef USE_INSTANCING_COLOR\nvColor *= mix(vec3(1.), instanceColor.xyz, step(.985, min(color.r, min(color.g, color.b))));\n#endif'); };
+const vMesh = (geo, n) => { const m = new THREE.InstancedMesh(geo, vMat, n); m.castShadow = true; m.frustumCulled = false; m.count = 0; m.setColorAt(0, new THREE.Color()); scene.add(m); return m; };
 const lMesh = (parts, hex, n, vc) => { const m = new THREE.InstancedMesh(merged(parts), new THREE.MeshBasicMaterial(vc ? { vertexColors: true, toneMapped: false } : { color: hex, toneMapped: false }), n); m.frustumCulled = false; m.count = 0; scene.add(m); return m; };
 const hexes = a => a.map(h => new THREE.Color(h));
 const VT = [
-  { L: 4.4, W: 1.8, v0: 25, a: 1.6, cap: 320, mesh: vMesh(carParts, 320), pal: hexes([0x22a39a, 0x1d6b55, 0xd8433a, 0xe8b63c, 0xf4e6c8, 0x4c94cf, 0x2b3a7a, 0x2f8f6a]) },
-  { L: 12.8, W: 2.5, v0: 21.5, a: .8, cap: 90, mesh: vMesh(truckParts, 90), pal: hexes([0xf4e6c8, 0x22a39a, 0xd8433a, 0xe8b63c, 0x4c94cf, 0x1d6b55]) },
-  { L: 2.1, W: .8, v0: 28, a: 2.6, cap: 70, mesh: vMesh(motoParts, 70), pal: hexes([0xe8452c, 0x22a39a, 0xf4e6c8, 0x2b3a7a, 0xe8b63c]) }
+  { L: 4.4, W: 1.8, v0: 25, a: 1.6, cap: 320, mesh: vMesh(carModel(false), 320), hi: vMesh(carModel(true), 48), pal: hexes([0x22a39a, 0x1d6b55, 0xd8433a, 0xe8b63c, 0xf4e6c8, 0x4c94cf, 0x2b3a7a, 0x2f8f6a]) },
+  { L: 12.8, W: 2.5, v0: 21.5, a: .8, cap: 90, mesh: vMesh(truckModel(false), 90), hi: vMesh(truckModel(true), 16), pal: hexes([0xf4e6c8, 0x22a39a, 0xd8433a, 0xe8b63c, 0x4c94cf, 0x1d6b55]) },
+  { L: 2.1, W: .8, v0: 28, a: 2.6, cap: 70, mesh: vMesh(motoModel(false), 70), hi: vMesh(motoModel(true), 16), pal: hexes([0xe8452c, 0x22a39a, 0xf4e6c8, 0x2b3a7a, 0xe8b63c]) }
 ];
+const bagM = vMesh(bagGeo, 16), HI_D = { low: 26, mid: 45, high: 60 }; /* z jakiej odległości pełny model; liczba i położenie aut bez zmian */
 const sideL = (w, h, d, x, y, z) => Bx(w, h, d, 0, x, y, z);
 const LIGHTS = [
-  { brake: [sideL(.42, .15, .05, -.62, .72, -2.255), sideL(.42, .15, .05, .62, .72, -2.255)], left: [sideL(.14, .13, .05, .88, .72, -2.255), sideL(.14, .1, .05, .86, .68, 2.255)], right: [sideL(.14, .13, .05, -.88, .72, -2.255), sideL(.14, .1, .05, -.86, .68, 2.255)],
-    night: [Bx(.36, .13, .05, 0xfff4d8, -.6, .68, 2.245), Bx(.36, .13, .05, 0xfff4d8, .6, .68, 2.245), Bx(.38, .1, .05, 0x9a1208, -.62, .72, -2.24), Bx(.38, .1, .05, 0x9a1208, .62, .72, -2.24)] },
+  { brake: [sideL(.16, .25, .05, -.717, .74, -2.185), sideL(.16, .25, .05, .717, .74, -2.185)], left: [sideL(.1, .13, .06, .83, .74, -2.18), sideL(.09, .13, .08, .81, .667, 2.115)], right: [sideL(.1, .13, .06, -.83, .74, -2.18), sideL(.09, .13, .08, -.81, .667, 2.115)],
+    night: [Bx(.3, .14, .05, 0xfff4d8, -.615, .667, 2.155), Bx(.3, .14, .05, 0xfff4d8, .615, .667, 2.155), Bx(.15, .2, .05, 0x9a1208, -.717, .74, -2.18), Bx(.15, .2, .05, 0x9a1208, .717, .74, -2.18)] },
   { brake: [sideL(.4, .2, .06, -.95, .95, -6.23), sideL(.4, .2, .06, .95, .95, -6.23)], left: [sideL(.14, .2, .06, 1.17, .95, -6.23), sideL(.16, .12, .06, 1.1, 1.3, 6.44)], right: [sideL(.14, .2, .06, -1.17, .95, -6.23), sideL(.16, .12, .06, -1.1, 1.3, 6.44)],
     night: [Bx(.4, .2, .06, 0xfff4d8, -.9, .85, 6.44), Bx(.4, .2, .06, 0xfff4d8, .9, .85, 6.44), Bx(.36, .16, .05, 0x9a1208, -.95, .95, -6.215), Bx(.36, .16, .05, 0x9a1208, .95, .95, -6.215)] },
-  { brake: [sideL(.16, .08, .05, 0, .8, -.58)], left: [sideL(.06, .06, .05, .16, .8, -.56), sideL(.06, .06, .05, .16, .85, .62)], right: [sideL(.06, .06, .05, -.16, .8, -.56), sideL(.06, .06, .05, -.16, .85, .62)],
-    night: [Bx(.14, .1, .05, 0xfff4d8, 0, .95, .62), Bx(.1, .06, .05, 0x9a1208, 0, .8, -.565)] }
+  { brake: [sideL(.12, .05, .05, 0, .93, -.855)], left: [sideL(.075, .035, .04, .15, .81, -.8), sideL(.075, .035, .04, .2, .82, .53)], right: [sideL(.075, .035, .04, -.15, .81, -.8), sideL(.075, .035, .04, -.2, .82, .53)],
+    night: [Bx(.15, .15, .03, 0xfff4d8, 0, .85, .595), Bx(.11, .04, .05, 0x9a1208, 0, .93, -.85)] }
 ];
 VT.forEach((d, i) => { d.bm = lMesh(LIGHTS[i].brake, 0xff2414, d.cap); d.lm = lMesh(LIGHTS[i].left, 0xffa316, d.cap); d.rm = lMesh(LIGHTS[i].right, 0xffa316, d.cap); d.nm = lMesh(LIGHTS[i].night, 0, d.cap, true); });
 
@@ -2274,7 +2505,7 @@ function updateTraffic(dt) {
       }
     }
   }
-  const cnt = [0, 0, 0], bc = [0, 0, 0], lc = [0, 0, 0], rc = [0, 0, 0];
+  const cnt = [0, 0, 0], ch = [0, 0, 0], hiD = HI_D[gfxQ()] || 60, bc = [0, 0, 0], lc = [0, 0, 0], rc = [0, 0, 0], nc = [0, 0, 0]; let nb = 0;
   for (const a of vehicles) {
     const d = VT[a.t], tgtLat = a.park ? a.pLat : a.mad ? a.mLat : lanePos(a.rt, a.dir, a.lane) + (a.t === 2 ? (a.rt ? 1 : -1) * a.dir * .7 : 0);
     if (!a.turn) a.latCur += clamp(tgtLat - a.latCur, -1.3 * dt, 1.3 * dt);
@@ -2288,7 +2519,8 @@ function updateTraffic(dt) {
     const sy = Math.sin(yaw), cy = Math.cos(yaw), y = R(x, z) + .03;
     const hf = R(x + sy * d.L / 2, z + cy * d.L / 2), hb = R(x - sy * d.L / 2, z - cy * d.L / 2);
     E.set(-Math.atan2(hf - hb, d.L), yaw, 0, 'YXZ'); Q.setFromEuler(E); V.set(x, y, z); S.set(1, 1, 1); M4.compose(V, Q, S);
-    d.mesh.setMatrixAt(cnt[a.t], M4); d.mesh.setColorAt(cnt[a.t], a.c); d.nm.setMatrixAt(cnt[a.t], M4); cnt[a.t]++;
+    const hi = Math.hypot(x - camW.x, z - camW.z) < hiD && ch[a.t] < d.hi.instanceMatrix.count, me = hi ? d.hi : d.mesh, q = hi ? ch[a.t]++ : cnt[a.t]++;
+    me.setMatrixAt(q, M4); me.setColorAt(q, a.c); d.nm.setMatrixAt(nc[a.t]++, M4); if (hi && !a.t && (a.f * 1e4 | 0) % 6 === 0 && nb < 16) bagM.setMatrixAt(nb++, M4);
     const ph = (simT * 2.4 + a.f * 7) % 1 < .5, hz = a.haz > 0 && ph;
     if (!a.park && (a.acc < -.6 || a.v < .4)) d.bm.setMatrixAt(bc[a.t]++, M4);
     if (hz || (a.blinkT > 0 && a.blink < 0 && ph)) d.lm.setMatrixAt(lc[a.t]++, M4);
@@ -2309,11 +2541,12 @@ function updateTraffic(dt) {
       const [tx, tz, ty] = a.tri; E.set(-.12, ty + (a.dir > 0 ? Math.PI : 0), 0, 'YXZ'); Q.setFromEuler(E); V.set(tx, R(tx, tz) + .03, tz); S.set(1, 1, 1); M4.compose(V, Q, S); triM.setMatrixAt(n++, M4); }
     triM.count = n; triM.instanceMatrix.needsUpdate = true; }
   VT.forEach((d, i) => {
-    d.mesh.count = d.nm.count = cnt[i]; d.bm.count = bc[i]; d.lm.count = lc[i]; d.rm.count = rc[i];
-    for (const m of [d.mesh, d.nm, d.bm, d.lm, d.rm]) m.instanceMatrix.needsUpdate = true;
-    if (d.mesh.instanceColor) d.mesh.instanceColor.needsUpdate = true;
+    d.mesh.castShadow = hiD < 55; /* cień sięga ~55 m – dalej nic nie rzuca */ d.mesh.count = cnt[i]; d.hi.count = ch[i]; d.nm.count = nc[i]; d.bm.count = bc[i]; d.lm.count = lc[i]; d.rm.count = rc[i];
+    for (const m of [d.mesh, d.hi, d.nm, d.bm, d.lm, d.rm]) m.instanceMatrix.needsUpdate = true;
+    for (const m of [d.mesh, d.hi]) if (m.instanceColor) m.instanceColor.needsUpdate = true;
     d.nm.visible = true;
   });
+  bagM.count = nb; bagM.instanceMatrix.needsUpdate = true;
 }
 
 // ===== STEROWANIE – STAN =====
@@ -2611,7 +2844,7 @@ for (const b of document.querySelectorAll('#blk button')) b.addEventListener('po
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 // ===== DZIENNIK GRY =====
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v90', GAME_SEMVER = '0.32.1';
+const GAME_VER = 'v91', GAME_SEMVER = '0.33.0';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -3568,7 +3801,7 @@ function drawMG() {
 }
 function mgHit(mesh, uv) { const x = uv.x * 360, y = (1 - uv.y) * 288; for (const r of mesh.userData.R || []) if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return r; return null; }
 function mgPlace() {
-  const s = MG.size; for (const [m, sd] of [[mgL, 1], [mgR, -1]]) { m.scale.setScalar(s); m.position.set(sd * (.255 - .075 * s), 1.075 + .06 * s * .5, -.2 - .06 * s * .3); }
+  const s = MG.size; for (const [m, sd] of [[mgL, 1], [mgR, -1]]) { m.scale.setScalar(s); m.position.set(sd * (.255 - .075 * s), 1.083 + .06 * s * .5, -.21 - .06 * s * .3); }
   dash.position.set(0, 1.27 + MG.dashY, -.06 + MG.dashY * .35); dash.scale.setScalar(MG.so); document.documentElement.style.setProperty('--dsc', MG.sz);
   $('mgSizeV').textContent = Math.round(s * 100) + '%'; $('mgZoomV').textContent = Math.round(MG.zoom * 100) + '%'; $('mgFocusV').textContent = Math.round(MG.focus * 100) + '%';
   $('dScOV').textContent = Math.round(MG.so * 100) + '%'; $('dScZV').textContent = Math.round(MG.sz * 100) + '%'; $('dashYV').textContent = (MG.dashY >= 0 ? '+' : '') + Math.round(MG.dashY * 100) + ' cm';
@@ -3699,6 +3932,27 @@ function perfFrame(now) {
     'przebudowa świata ' + f0(PERF.rb) + ' ms w ' + (PERF.rbF || 1) + ' kl. (najdł. ' + f0(PERF.rbMx || PERF.rb) + ' ms) · ' + PERF.rbN + '×\nkarta: ' + gpuTxt();
 }
 function perfSeg() { const t = PERF.segT > 0 ? ' · FPS śr. ' + f0(PERF.segN * 1000 / PERF.segT) + ', min ' + (PERF.segMin < 1e9 ? f0(PERF.segMin) : '–') : ''; PERF.segN = PERF.segT = 0; PERF.segMin = 1e9; return t; }
+// ===== LUSTERKA =====
+/* v91: odbicie w lusterkach (tylko widok z oczu): jedna kamera do tyłu na oba lusterka, mały obraz bez poświaty i bez przeliczania cieni, co 2. klatkę (Niska: co 3.).
+   Auta są w odbiciu zawsze; z roślin tylko kafle bliżej niż 260 m (Niska: żadne) – jakość grafiki nie zmienia tego, co gracz wie o ruchu. */
+const MIR = { on: pref('mir', '1') === '1', n: 0, rt: null, cam: new THREE.PerspectiveCamera(25, 3.22, .3, 2600), v: new THREE.Vector3() };
+MIR.cam.rotation.order = 'YXZ';
+function mirSee() { for (const m of [mirL, mirR]) { m.getWorldPosition(MIR.v).project(camera); if (MIR.v.z < 1 && Math.abs(MIR.v.x) < 1.12 && Math.abs(MIR.v.y) < 1.15) return true; } return false; }
+function mirTick() {
+  mirPlace(isTouch && fpv && !START.on && !PADB.on);
+  const act = MIR.on && fpv && !START.on && !st.crashed && !renderer.xr.isPresenting;
+  if (act !== !!mirMat.map) { if (act && !MIR.rt) MIR.rt = new THREE.WebGLRenderTarget(640, 200, { type: THREE.HalfFloatType }); mirMat.map = act ? MIR.rt.texture : null; mirMat.color.setHex(act ? 0xe9eef2 : 0x9fb4c4); mirMat.needsUpdate = true; MIR.n = 0; }
+  const low = gfxQ() === 'low'; if (!act || MIR.n++ % (low ? 3 : 2) || !mirSee()) return;
+  const c = MIR.cam; c.position.set(st.x - Math.sin(st.yaw) * .9, st.y + 1.3 + st.susp, st.z - Math.cos(st.yaw) * .9); c.rotation.set(-st.pitch - .035, st.yaw, st.lean + st.wLean); c.updateMatrixWorld();
+  const hid = [bike, rainMesh, snowMesh], was = hid.map(o => o.visible), veg = []; hid.forEach(o => { o.visible = false; });
+  for (const m of VEGT.used) if (m.visible) { const b = m.boundingSphere; if (low || m.userData.k === 'tuft' || Math.hypot(b.center.x - st.x, b.center.z - st.z) - b.radius > 100) { m.visible = false; veg.push(m); } }
+  const su = renderer.shadowMap.autoUpdate, mu = scene.matrixWorldAutoUpdate, ac = renderer.autoClear; renderer.shadowMap.autoUpdate = false; scene.matrixWorldAutoUpdate = false; renderer.autoClear = true;
+  renderer.setRenderTarget(MIR.rt); renderer.render(scene, c); renderer.setRenderTarget(null);
+  renderer.shadowMap.autoUpdate = su; scene.matrixWorldAutoUpdate = mu; renderer.autoClear = ac;
+  hid.forEach((o, i) => { o.visible = was[i]; }); for (const m of veg) m.visible = true;
+}
+$('mirChk').checked = MIR.on; $('mirChk').addEventListener('change', e => { MIR.on = e.target.checked; setPref('mir', MIR.on ? '1' : '0'); });
+
 // ===== KAMERA =====
 /* v72: autofocus – na postoju (widok z oczu) wzrok sam przechodzi na ekran motocykla po ~1,2 s; po rozglądaniu wraca na ekran, przy ruszeniu od razu na drogę */
 const AFC = { on: true, t: 0, p: .26, fp: .8 }, AFV = new THREE.Vector3();
@@ -5441,6 +5695,7 @@ function frame(now) {
       camera.layers.set(5); renderer.render(scene, camera); camera.layers.set(0);
       renderer.autoClear = ac; renderer.shadowMap.autoUpdate = su; scene.matrixWorldAutoUpdate = mu;
     }
+    mirTick();
   }
   PERF.lg += tL - tF; PERF.rn += performance.now() - tL; PERF.k++; PERF.calls = renderer.info.render.calls; PERF.tris = renderer.info.render.triangles;
 }
@@ -5525,7 +5780,7 @@ $('setDef').addEventListener('click', e => { const b = e.currentTarget; twoStep(
   const chk = (id, v) => { if ($(id).checked !== v) { $(id).checked = v; $(id).dispatchEvent(new Event('change')); } }, rng = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('input')); };
   setTilt(false); chk('tInv', false);
   Object.assign(MOD, { mode: 'unlock', spd: 90, brk: 60, pad: false }); setPref('modMode', 'unlock'); setPref('modSpd', 90); setPref('modBrk', 60); setPref('modPad', '0'); applyMod();
-  setGps(false); if (!fpv) toggleView(); chk('afcChk', true); chk('sigChk', true); rng('sigZ', 25);
+  setGps(false); if (!fpv) toggleView(); chk('afcChk', true); chk('sigChk', true); chk('mirChk', true); rng('sigZ', 25);
   for (const [k] of VIS_K) visSet(k, VIS_DEF[k]);
   rng('noteN', 5); rng('noteR', 8); chk('sayChk', true); setVol(100); chk('fpvBtnChk', true); chk('fpsChk', false); setVrLean(false);
   const pn = GFX.panel; gfxDefaults(); GFX.panel = pn; gfxSave(); gfxUI(); gfxLog();
