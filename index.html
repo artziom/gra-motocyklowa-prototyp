@@ -1884,15 +1884,11 @@ wheelR.position.set(0, .315 * NKS, -.72 * NKS); bike.add(wheelR); fork.position.
   k.put(fork, mBikeV, -.7); }
 /* szkła lusterek (odbicie → dział LUSTERKA) */
 const mirMat = new THREE.MeshBasicMaterial({ color: 0x9fb4c4 }), mirG = (u0, u1) => { const g = new THREE.PlaneGeometry(.172, .092), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) ? u1 : u0); return g; };
-const mirL = new THREE.Mesh(mirG(1, .42), mirMat), mirR = new THREE.Mesh(mirG(.58, 0), mirMat), MIRP = { sig: '', arm: [] };
+const mirL = new THREE.Mesh(mirG(1, .42), mirMat), mirR = new THREE.Mesh(mirG(.58, 0), mirMat), mirArm = [];
 for (const [m, s] of [[mirL, 1], [mirR, -1]]) { const h = new THREE.Mesh(new Kit(1, false).box(mBlack, [0, 0, -.0185], [.186, .106, .034], null, .005).b.get(mBlack)[0], mBlack); h.castShadow = true; m.add(h); fork.add(m);
-  const a = new THREE.Mesh(new THREE.CylinderGeometry(.0065, .0075, 1, 7).translate(0, .5, 0), mBlack); a.position.set(s * .275, 1.085, -.205); a.castShadow = true; fork.add(a); MIRP.arm.push(a); }
-/* położenie: zwykłe, a na telefonie (bez pada) bliżej ekranu i mniejsze – inaczej zasłaniają je przyciski */
-function mirPlace(near) {
-  const sg = near ? 'n' : 'f'; if (sg === MIRP.sig) return; MIRP.sig = sg; const [x, y, z, k, r] = near ? [.262, 1.352, -.1, .74, .08] : [.427, 1.245, -.1885, 1, .16];
-  [mirL, mirR].forEach((m, i) => { const s = i ? -1 : 1, a = MIRP.arm[i], d = KV([s * x * (near ? 1.12 : .92), y - .05 * k, z + .015]).sub(a.position); m.scale.setScalar(k); m.rotation.y = Math.PI + s * r; m.position.set(s * x, y, z); a.scale.set(1, d.length(), 1); a.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); });
-}
-mirPlace(false);
+  const a = new THREE.Mesh(new THREE.CylinderGeometry(.0065, .0075, 1, 7).translate(0, .5, 0), mBlack); a.position.set(s * .275, 1.085, -.205); a.castShadow = true; fork.add(a); mirArm.push(a); }
+/* położenie jedno dla wszystkich widoków i urządzeń (v92 – decyzja Artura: na telefonie też jak w modelu) */
+[mirL, mirR].forEach((m, i) => { const s = i ? -1 : 1, a = mirArm[i], d = KV([s * .393, 1.195, -.1735]).sub(a.position); m.rotation.y = Math.PI + s * .16; m.position.set(s * .427, 1.245, -.1885); a.scale.set(1, d.length(), 1); a.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); });
 const helm = new THREE.Group(), visor = new THREE.Group(); body.add(helm, visor);
 { const suit = 0x3a4a6c; let k = new Kit(); nkRider(k, suit, KC.crm, true); k.put(body, mBikeV);
   k = new Kit(); helmet(k, mHelm, 0, 1.63, 12); k.put(helm, mBikeV); k = new Kit(); visorTo(k, KC.rub, 0, 1.63); k.put(visor, mBikeV); }
@@ -2844,7 +2840,7 @@ for (const b of document.querySelectorAll('#blk button')) b.addEventListener('po
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 // ===== DZIENNIK GRY =====
 /* ===== dziennik gry: zdarzenia od początku gry (do wklejenia przy zgłaszaniu problemów) ===== */
-const GAME_VER = 'v91', GAME_SEMVER = '0.33.0';
+const GAME_VER = 'v92', GAME_SEMVER = '0.33.1';
 const LOG = { a: [], dirty: false, km: 0, dt0: 0, tank: 0, cfg: '', lastN: '', lastNT: 0 };
 const LKEY = i => 'mg_log_' + i, LMAX = 2500;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -3939,7 +3935,6 @@ const MIR = { on: pref('mir', '1') === '1', n: 0, rt: null, cam: new THREE.Persp
 MIR.cam.rotation.order = 'YXZ';
 function mirSee() { for (const m of [mirL, mirR]) { m.getWorldPosition(MIR.v).project(camera); if (MIR.v.z < 1 && Math.abs(MIR.v.x) < 1.12 && Math.abs(MIR.v.y) < 1.15) return true; } return false; }
 function mirTick() {
-  mirPlace(isTouch && fpv && !START.on && !PADB.on);
   const act = MIR.on && fpv && !START.on && !st.crashed && !renderer.xr.isPresenting;
   if (act !== !!mirMat.map) { if (act && !MIR.rt) MIR.rt = new THREE.WebGLRenderTarget(640, 200, { type: THREE.HalfFloatType }); mirMat.map = act ? MIR.rt.texture : null; mirMat.color.setHex(act ? 0xe9eef2 : 0x9fb4c4); mirMat.needsUpdate = true; MIR.n = 0; }
   const low = gfxQ() === 'low'; if (!act || MIR.n++ % (low ? 3 : 2) || !mirSee()) return;
